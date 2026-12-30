@@ -21,6 +21,9 @@ public class ViewportTest {
             ViewGroup content = controller.get().findViewById(android.R.id.content);
             ViewGroup frame = (ViewGroup) content.getChildAt(0);
             assertTrue(frame.getChildAt(0) instanceof WebView);
+            // Drive layout manually so the simulated window cannot redispatch
+            // its own zero-inset values when the padding requests layout.
+            content.removeView(frame);
             check(frame, 0, 72, 0, 144, 0);    // three-button navigation
             check(frame, 0, 72, 0, 144, 810);  // keyboard covers navigation
             check(frame, 0, 72, 0, 144, 0);    // keyboard dismissed
@@ -36,7 +39,10 @@ public class ViewportTest {
                 .setInsets(WindowInsets.Type.displayCutout(), Insets.of(left, 0, 0, 0))
                 .setInsets(WindowInsets.Type.ime(), Insets.of(0, 0, 0, keyboard))
                 .build();
-        frame.dispatchApplyWindowInsets(insets);
+        assertEquals("injected status bar", top, insets.getInsets(WindowInsets.Type.statusBars()).top);
+        assertTrue("parent consumed insets", frame.dispatchApplyWindowInsets(insets).isConsumed());
+        assertEquals("container padding", top, frame.getPaddingTop());
+        frame.forceLayout();
         frame.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY));
         frame.layout(0, 0, 1080, 1920);
