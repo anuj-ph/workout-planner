@@ -1,7 +1,13 @@
 package dev.anujph.workoutplanner;
 
 import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.os.Build;
 import android.os.Bundle;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.widget.FrameLayout;
 import android.webkit.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -10,12 +16,33 @@ public class MainActivity extends Activity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         WebView page = new WebView(this);
-        setContentView(page);
-        page.setOnApplyWindowInsetsListener((view, insets) -> {
-            view.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-            return insets;
-        });
+        // WebView padding does not constrain HTML dialogs. Size the entire
+        // browser viewport inside the safe area instead.
+        FrameLayout viewport = new FrameLayout(this);
+        viewport.setBackgroundColor(Color.WHITE);
+        viewport.addView(page, FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            getWindow().setDecorFitsSystemWindows(false);
+            getWindow().setStatusBarColor(Color.TRANSPARENT);
+            getWindow().setNavigationBarColor(Color.TRANSPARENT);
+            viewport.setOnApplyWindowInsetsListener((view, insets) -> {
+                // IME and navigation bar overlap. Take their union once.
+                Insets safe = insets.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        // On API 26–29 the decor fits system windows and adjustResize handles the IME.
+        setContentView(viewport);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            int darkIcons = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) controller.setSystemBarsAppearance(darkIcons, darkIcons);
+            viewport.requestApplyInsets();
+        }
         page.getSettings().setJavaScriptEnabled(true);
         page.getSettings().setDomStorageEnabled(true);
         page.getSettings().setAllowFileAccess(false);

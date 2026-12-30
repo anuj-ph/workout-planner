@@ -51,11 +51,11 @@ label{margin:12px 0;flex:1;min-width:0}
 .empty{text-align:center;padding:40px 12px}
 body:has(dialog[open]){overflow:hidden}
 #picker{border:0;padding:0;width:min(100%,580px);max-width:100%;height:100%;max-height:100%;background:#f5f6f1;color:inherit}
-#picker[open]{display:flex;flex-direction:column}
+#picker[open]{display:flex;overflow:hidden;flex-direction:column}
 #picker::backdrop{background:#162d2599}
-#picker>div.row,#picker footer{padding:12px 16px;background:white}
+#picker>div.row,#picker footer{flex:none;padding:12px 16px;background:white}
 #picker input{margin:0;min-width:0}
-#results{overflow:auto;flex:1;padding:0 14px 12px;overscroll-behavior:contain}
+#results{min-height:0;overflow:auto;flex:1;padding:0 14px 12px;overscroll-behavior:contain}
 #results h3{font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:#52665b;margin:18px 4px 10px}
 .option{background:white;border-radius:16px;margin-bottom:9px;padding:10px 12px 2px}
 .pick{width:100%;text-align:left;padding:0;gap:12px;font-size:16px}

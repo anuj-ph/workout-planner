@@ -59,6 +59,23 @@ with sync_playwright() as playwright:
     picks = picker.locator(".pick")
     assert picks.count() == 21
     assert picker.locator("figure svg").count() == 42
+    # Simulate the reduced WebView area with the keyboard up, then restored.
+    picks.first.click()
+    picker.locator("summary").first.click()
+    for width, height in [(320, 295), (640, 240), (360, 720)]:
+        page.set_viewport_size({"width": width, "height": height})
+        for edge in ("bottom", "top"):
+            picker.locator("#results").evaluate(
+                "(list, edge) => list.scrollTop = edge === 'bottom' ? list.scrollHeight : 0", edge)
+            for control in picker.locator("input, .link, #apply").all():
+                assert control.evaluate("""el => {
+                    const r = el.getBoundingClientRect()
+                    return r.top >= 0 && r.bottom <= innerHeight &&
+                        r.left >= 0 && r.right <= innerWidth &&
+                        document.elementFromPoint(r.x + r.width/2, r.y + r.height/2) === el
+                }""")
+    picker.locator("summary").first.click()
+    picks.first.click()
     for option in picker.locator(".option").all():
         option.locator("summary").click()
         assert option.locator("figure").last.is_visible()

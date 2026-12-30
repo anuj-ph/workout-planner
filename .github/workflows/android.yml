@@ -32,6 +32,8 @@ jobs:
           VERSION="$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-rc[0-9]+)?$ ]]
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Check Android WebView bounds with system bars and keyboard
+        run: gradle testDebugUnitTest --stacktrace
       - name: Build and lint test APK
         env:
           PULL: ${{ github.event.pull_request.number }}
