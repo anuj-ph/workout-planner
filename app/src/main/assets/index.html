@@ -1,13 +1,15 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Repweek</title>
+<title>Yet Another Workout Trainer</title>
 <style>
 *{box-sizing:border-box}
 body{background:#f5f6f1;color:#18251f;margin:0;font:16px system-ui,sans-serif}
 main{max-width:580px;margin:auto;padding:22px 18px 48px}
 header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header{margin-bottom:26px;font-size:22px;font-weight:850;letter-spacing:-1px}
+header{flex-wrap:wrap;margin-bottom:22px;font-size:clamp(16px,5.4vw,21px);font-weight:800;letter-spacing:-.65px}
+header>span{display:flex;align-items:center;gap:8px}
+@media(max-width:500px){nav{width:100%}nav button{flex:1}}
 svg{vertical-align:middle}
 button,input{font:inherit;color:inherit;border:none;border-radius:14px;min-height:46px}
 button{background:white;cursor:pointer;font-size:14px;font-weight:650;padding:0 14px}
@@ -72,7 +74,7 @@ function toggle(i,j){
  save()
 }
 function render(){
- main.innerHTML='<header><span>'+logo+' Repweek</span><nav>'+['Plan','History'].map((t,i)=>'<button class="'+(historyOpen===!!i?'active':'')+'" onclick="historyOpen='+!!i+';render()">'+t+'</button>').join('')+'</nav></header>'
+ main.innerHTML='<header><span>'+logo+' Yet Another Workout Trainer</span><nav>'+['Plan','History'].map((t,i)=>'<button class="'+(historyOpen===!!i?'active':'')+'" onclick="historyOpen='+!!i+';render()">'+t+'</button>').join('')+'</nav></header>'
  if(historyOpen){
   main.innerHTML+='<h1>Workout history</h1>'
   const dates=Object.keys(plans).filter(k=>count(plans[k])).sort((a,b)=>parseDate(b)-parseDate(a))

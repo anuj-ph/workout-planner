@@ -1,4 +1,4 @@
-# Repweek
+# Yet Another Workout Trainer
 
 A single-user, offline Android workout planner. Select a date to plan one workout, then tap each set to log or undo it. History shows sessions with logged sets by scheduled date. The first launch creates an editable full-body session for today.
 

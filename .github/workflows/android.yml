@@ -20,7 +20,7 @@ jobs:
       - run: gradle :app:assembleDebug :app:bundleRelease
       - uses: actions/upload-artifact@v6
         with:
-          name: Repweek
+          name: Yet-Another-Workout-Trainer
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/bundle/release/*.aab
