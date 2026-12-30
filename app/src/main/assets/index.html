@@ -115,7 +115,21 @@ const library=[
  ['Hip Abduction Machine','Glutes','out','Sit tall with your back supported and the pads outside your knees. Start with knees close together.','Press your knees apart without rocking. Pause and bring them back together under control.'],
  ['Hip Adduction Machine','Adductors','in','Place the pads inside your knees. Start with your thighs comfortably apart and your back supported.','Squeeze your thighs together. Slowly reopen to a comfortable range without forcing a stretch.'],
  ['Rear Delt Machine','Rear deltoids','rear','Face the chest pad. Align the handles with your shoulders and keep a soft bend in your elbows.','Sweep your arms out to the sides without shrugging. Keep your chest against the pad and return slowly.'],
- ['Triceps Pushdown V-Bar Attachment','Triceps','press','Face a high cable with the V-bar at your lower chest. Keep your elbows tucked and wrists neutral.','Extend your elbows to press the bar toward your thighs. Let it rise slowly with your upper arms still.']
+ ['Triceps Pushdown V-Bar Attachment','Triceps','press','Face a high cable with the V-bar at your lower chest. Keep your elbows tucked and wrists neutral.','Extend your elbows to press the bar toward your thighs. Let it rise slowly with your upper arms still.'],
+ ['Wide Grip Barbell Bench Press','Chest','bench','Lie on a flat bench with feet planted. Use a spotter or safety arms. Take a comfortable grip wider than shoulder width and hold the bar above your shoulders.','Lower toward your chest with wrists over elbows and shoulders supported. Press back up without bouncing.'],
+ ['Wide Grip Decline Barbell Bench Press','Chest','decline','Secure your legs on a decline bench. With spotter assistance, hold the bar above your shoulders using a comfortably wide grip.','Lower slowly toward your lower chest, keeping forearms upright. Press up and have your spotter help you rack the bar.'],
+ ['Wide Grip Decline Barbell Pullover','Chest · Lats','pullover','Secure your legs on a decline bench. Start with a light bar over your chest, hands comfortably wide and elbows slightly bent.','Move the bar in an arc behind your head. Stop before your ribs lift or shoulders feel strained. Reverse the arc.'],
+ ['Wide Stance Barbell Squat','Legs · Quads · Glutes','squat','Set the rack safeties. Rest the bar across your upper back, clear of your neck. Stand wider than shoulder width with toes turned slightly out.','Brace and bend your hips and knees together. Track knees over toes, keep heels down and push through your whole feet to stand.'],
+ ['Wide Stance Stiff Legs Deadlift','Hamstrings · Glutes','hinge','Stand wide with a light bar against your thighs. Keep knees soft and your spine neutral.','Push your hips back, sliding the bar close to your legs. Stop when you feel a hamstring stretch. Drive your hips forward to stand.'],
+ ['Windmill Toe Touches','Hamstrings','wind','Stand wide with knees soft and arms out at shoulder height.','Hinge and rotate, reaching one hand toward the opposite shin or foot while the other reaches up. Return to standing and alternate sides.'],
+ ['Wood Chop','Core · Hips','chop','Hold a light weight in both hands beside one hip. Bend slightly at your hips and knees.','Stand and rotate through your hips, pivoting your back foot as the weight travels toward the opposite shoulder. Reverse slowly and switch sides.'],
+ ["World's Greatest Stretch",'Full body','stretch','Step your right foot outside your right hand in a low lunge. Plant your left palm under your shoulder and extend the back leg or rest the knee.','Turn your chest toward your front leg and reach your right arm up. Return the hand to the floor and repeat on the other side.'],
+ ['Wrist Roller','Forearms','roller','Hold the roller level in both hands with the weight hanging freely. Keep shoulders relaxed and elbows soft.','Alternate small wrist turns to wind up the cord. Keep the roller steady, then unwind slowly without dropping the weight.'],
+ ['YBell Crawl out to Mountain Climb','Core · Shoulders · Full body','crawl','Place the YBell flat near your feet. Hinge, bend your knees and walk your hands forward on the floor into a high plank.','With hands under shoulders, alternate driving one knee toward your chest. Keep hips level, then walk your hands back to the bell and stand.'],
+ ['YBell Low Squat','Legs · Quads · Glutes','low','Stand with your feet slightly wider than your hips. Hold the YBell by its outer handle with both hands between your thighs.','Sit down between your hips with your chest lifted and knees tracking over toes. Stop before the bell hits the floor. Push through both feet to stand.'],
+ ['YBell Low Swing','Hips · Glutes · Hamstrings','swing','Hold the outer handle securely in both hands. Hinge at the hips with soft knees and guide the bell back between your thighs.','Snap your hips forward to stand and let the bell float to waist height. Keep arms loose and hinge as it returns.'],
+ ['Zercher Squats','Quads · Glutes','zercher','From a rack with safeties, cradle a light bar in the crooks of your elbows. Keep it close to your body and brace.','Bend at knees and hips, keeping your torso tall and the bar close. Drive through both feet to stand.'],
+ ['Zottman Curl','Biceps · Arms · Forearms','zottman','Stand with a light dumbbell in each hand, palms forward and elbows close to your sides.','Curl palms up. At the top turn palms down, lower slowly and rotate palms forward again at the bottom.']
 ]
 
 // Each pose uses the same 160 × 150 coordinate system. The rear fly is viewed from above.
@@ -135,7 +149,111 @@ function pose(type,end){
  function leg(a,b,c,d){
   line(`${a} ${b} ${c}`,ink,12);line(`${a} ${b}`,pad,16);line(`${c} ${d}`,ink,9)
  }
- if(type==='rear'){
+ function bar(y){
+  line('10,'+y+' 150,'+y,steel,5)
+  for(const x of [17,143])line(x+','+(y-12)+' '+x+','+(y+12),ink,9)
+ }
+ function bell(x,y){
+  body+='<g transform="translate('+x+' '+y+')">'
+  line('-12,8 0,-10 12,8 -12,8',ink,5)
+  line('0,-7 0,5',pad,5);dot(0,3,4,bright)
+  body+='</g>'
+ }
+ function standing(wide=false){
+  for(const s of [-1,1]){
+   const x=80+s*(wide?42:18)
+   leg([80+7*s,78],[80+s*(wide?27:14),103],[x,132],[x+9*s,134])
+  }
+  torso('80,77 80,41');torso('69,41 91,41');head(80,18)
+ }
+ if(['bench','decline','pullover'].includes(type)){
+  const flat=type==='bench', pull=type==='pullover'
+  const y=flat?86:100
+  line('38,135 38,'+(y+12),steel,6);line('96,135 96,92',steel,6)
+  line('24,'+(y+15)+' 107,'+(flat?101:90),pad,9)
+  if(!flat){line('95,94 136,65 147,90',steel,7);dot(143,87,10,ink)}
+  leg(flat?'97,86':'97,77',flat?'129,85':'126,53',flat?'130,132':'145,82',flat?'142,132':'151,76')
+  torso('58,'+y+' 97,'+(flat?86:77))
+  dot(35,y+2,10,skin);line('27,'+y+' 29,'+(y+8),ink,7)
+  const hand=!end?[58,y-60]:pull?[10,69]:[74,y-17]
+  const elbow=!end?[58,y-30]:pull?[30,87]:[76,y+10]
+  arm('58,'+y+' '+elbow+' '+hand,'58,'+y+' '+[58+(elbow[0]-58)*.4,y+(elbow[1]-y)*.4])
+  dot(...hand,10,ink);dot(...hand,4,bright)
+ }else if(['squat','low','zercher'].includes(type)){
+  const y=end?67:41
+  if(!end)standing(true)
+  else{
+   for(const s of [-1,1])leg([80+s*7,101],[80+s*40,95],[80+s*42,132],[80+s*52,134])
+   torso('80,101 80,67');torso('68,67 92,67');head(80,45)
+  }
+  if(type==='squat')bar(y)
+  for(const s of [-1,1]){
+   const a=[80+s*13,y],b=[80+s*(type==='squat'?31:17),y+21]
+   const c=type==='squat'?[80+s*40,y]:type==='low'?[80+s*5,y+44]:[80+s*5,y+4]
+   arm(a+' '+b+' '+c,a+' '+[80+s*(type==='squat'?20:15),y+8])
+  }
+  if(type==='low')bell(80,y+53)
+  if(type==='zercher')bar(y+17)
+ }else if(type==='hinge'||type==='swing'){
+  const bent=type==='hinge'?end:!end
+  leg(bent?'48,84':'66,77','72,104','65,132','79,134')
+  torso(bent?'48,84 89,69':'66,77 66,39')
+  head(bent?107:72,bent?65:17)
+  if(type==='hinge'){
+   arm(bent?'89,69 86,118':'66,39 80,86',bent?'89,69 88,79':'66,39 69,49')
+   dot(bent?86:80,bent?118:86,17,ink);dot(bent?86:80,bent?118:86,5,steel)
+  }else{
+   arm(bent?'89,69 46,94':'66,39 107,66',bent?'89,69 79,75':'66,39 75,45')
+   bell(bent?36:118,bent?100:74)
+  }
+ }else if(type==='wind'||type==='chop'){
+  if(type==='wind'&&end){
+   leg('72,78','53,102','36,131','26,133');leg('86,78','106,103','123,131','134,133')
+   torso('80,78 54,82');head(38,69)
+   arm('53,86 36,129','53,86 49,96');arm('61,76 77,27','61,76 65,66')
+  }else{
+   standing(true)
+   if(type==='wind'){
+    arm('67,41 15,41','67,41 56,41');arm('93,41 145,41','93,41 104,41')
+   }else{
+    const grip=end?'125,23':'43,79'
+    arm('67,41 '+grip,'67,41 '+(end?'78,38':'61,50'))
+    arm('93,41 '+grip,'93,41 '+(end?'101,37':'84,48'))
+    dot(end?125:43,end?23:79,11,ink);dot(end?125:43,end?23:79,5,bright)
+   }
+  }
+ }else if(type==='stretch'||type==='crawl'){
+  const lunge=type==='stretch'
+  if(!lunge)bell(16,126)
+  if(!lunge&&!end){
+   leg('47,63','65,96','45,130','56,132')
+   torso('47,63 83,83');head(101,82)
+   arm('83,83 80,132','83,83 83,95')
+  }else{
+   const hip=lunge?'61,94':'78,99',shoulder=lunge?'97,78':'116,86'
+   leg(hip,lunge?'33,110':'52,111',lunge?'10,128':'30,128',lunge?'14,134':'36,134')
+   leg(hip,lunge?'112,95':'104,121',lunge?'114,132':'76,129',lunge?'128,133':'68,130')
+   torso(hip+' '+shoulder);head(lunge?113:134,lunge?66:84)
+   arm(shoulder+' '+(lunge?'86,132':'117,132'),shoulder+' '+(lunge?'94,90':'116,97'))
+   if(lunge)arm('97,78 '+(end?'94,22':'101,132'),'97,78 '+(end?'96,66':'98,90'))
+  }
+ }else if(type==='roller'){
+  leg('45,78','48,106','45,132','57,133');torso('45,78 45,40');head(49,18)
+  arm('45,40 72,49 102,48','45,40 56,44')
+  const bottom=end?74:125
+  line('105,48 105,'+bottom,steel,3);line('92,'+bottom+' 118,'+bottom,ink,10)
+  dot(105,48,end?10:7,pad);dot(105,48,4,bright)
+  line('94,32 103,27 115,30 120,39 112,36',shirt,3)
+ }else if(type==='zottman'){
+  standing()
+  for(const s of [-1,1]){
+   const x=80+s*(end?33:25), y=end?38:89
+   arm([80+13*s,41]+' '+[80+20*s,66]+' '+[x,y],[80+13*s,41]+' '+[80+16*s,51])
+   line([x-9,y]+' '+[x+9,y],steel,5)
+   for(const dx of [-10,10])line([x+dx,y-6]+' '+[x+dx,y+6],ink,6)
+   dot(x,y+(end?-3:3),4,skin)
+  }
+ }else if(type==='rear'){
   line('80,23 80,125',steel,7)
   line('63,66 97,66',pad,13)
   line('80,85 80,107',ink,33)
@@ -237,11 +355,12 @@ function choose(i,button){
  updateCount()
 }
 function listExercises(){
- const terms=search.value.toLowerCase().split(/[\s-]+/)
+ const normalize=text=>text.toLowerCase().replace(/['’]/g,'').replaceAll('-',' ')
+ const terms=normalize(search.value).split(/[\s-]+/)
  const recent=JSON.parse(localStorage.getItem('recent')||'[]').map(match)
  let html='',group=''
  const indices=library.map((_,i)=>i).filter(i=>{
-  const text=library[i].slice(0,2).join(' ').toLowerCase().replaceAll('-',' ')
+  const text=normalize(library[i].slice(0,2).join(' '))
   return terms.every(word=>text.includes(word))
  })
  if(!search.value.trim())indices.sort((a,b)=>(recent.includes(a)?recent.indexOf(a):99)-(recent.includes(b)?recent.indexOf(b):99))

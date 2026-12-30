@@ -57,8 +57,8 @@ with sync_playwright() as playwright:
     assert not errors, errors
     picker.wait_for()
     picks = picker.locator(".pick")
-    assert picks.count() == 7
-    assert picker.locator("figure svg").count() == 14
+    assert picks.count() == 21
+    assert picker.locator("figure svg").count() == 42
     for option in picker.locator(".option").all():
         option.locator("summary").click()
         assert option.locator("figure").last.is_visible()
@@ -71,7 +71,12 @@ with sync_playwright() as playwright:
     click("+ Add exercise")
     assert picker.locator("#apply").is_disabled()
     search = picker.get_by_role("searchbox")
-    search.fill("glutes")
+    for query, expected in [("wide grip", 3), ("worlds greatest", 1),
+                            ("YBell", 3), ("Zercher", 1), ("Zottman", 1),
+                            ("wrist roller", 1), ("hamstrings", 3)]:
+        search.fill(query)
+        assert picks.count() == expected, query
+    search.fill("glutes abduction")
     assert picks.count() == 1
     picks.first.click()
     search.fill("V-bar")
@@ -81,11 +86,11 @@ with sync_playwright() as playwright:
     for choice in picks.all():
         if choice.get_attribute("aria-pressed") == "false":
             choice.click()
-    assert picker.get_by_text("7 selected").is_visible()
+    assert picker.get_by_text("21 selected").is_visible()
     picker.get_by_text("Add to workout").click()
-    assert page.locator("article section").count() == 7
+    assert page.locator("article section").count() == 21
     click("Save workout")
-    assert page.locator(".card details").count() == 7
+    assert page.locator(".card details").count() == 21
     page.locator("summary").first.click()
     page.locator(".sets button").first.click()
     assert page.locator("details[open]").count() == 1
@@ -94,8 +99,9 @@ with sync_playwright() as playwright:
     assert page.locator(".done").count() == 1
     click("Edit workout")
     click("+ Add exercise")
+    assert page.locator("article section").count() == 21
     assert picker.get_by_text("Recent exercises").is_visible()
-    assert picks.count() == 7
+    assert picks.count() == 21
     assert picker.evaluate("(node) => node.scrollWidth <= node.clientWidth")
     assert not errors, errors
     browser.close()
