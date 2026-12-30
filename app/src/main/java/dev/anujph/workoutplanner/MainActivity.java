@@ -20,7 +20,12 @@ public class MainActivity extends Activity {
         // browser viewport inside the safe area instead.
         FrameLayout viewport = new FrameLayout(this);
         viewport.setBackgroundColor(Color.WHITE);
-        viewport.addView(page, FrameLayout.LayoutParams.MATCH_PARENT,
+        // Clip the embedded browser surface at a native boundary, including
+        // when Chromium draws a full-screen HTML dialog.
+        FrameLayout browserBounds = new FrameLayout(this);
+        viewport.addView(browserBounds, FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT);
+        browserBounds.addView(page, FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             getWindow().setDecorFitsSystemWindows(false);

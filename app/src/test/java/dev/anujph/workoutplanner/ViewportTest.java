@@ -20,7 +20,12 @@ public class ViewportTest {
         try (org.robolectric.android.controller.ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup()) {
             ViewGroup content = controller.get().findViewById(android.R.id.content);
             ViewGroup frame = (ViewGroup) content.getChildAt(0);
-            assertTrue(frame.getChildAt(0) instanceof WebView);
+            ViewGroup bounds = (ViewGroup) frame.getChildAt(0);
+            assertTrue(bounds.getClipChildren());
+            assertTrue(bounds.getChildAt(0) instanceof WebView);
+            ViewGroup.LayoutParams surface = bounds.getChildAt(0).getLayoutParams();
+            assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, surface.width);
+            assertEquals(ViewGroup.LayoutParams.MATCH_PARENT, surface.height);
             // Drive layout manually so the simulated window cannot redispatch
             // its own zero-inset values when the padding requests layout.
             content.removeView(frame);
@@ -46,10 +51,10 @@ public class ViewportTest {
         frame.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(1920, View.MeasureSpec.EXACTLY));
         frame.layout(0, 0, 1080, 1920);
-        View web = frame.getChildAt(0);
-        assertEquals(left, web.getLeft());
-        assertEquals(top, web.getTop());
-        assertEquals(1080 - right, web.getRight());
-        assertEquals(1920 - Math.max(nav, keyboard), web.getBottom());
+        View bounds = frame.getChildAt(0);
+        assertEquals(left, bounds.getLeft());
+        assertEquals(top, bounds.getTop());
+        assertEquals(1080 - right, bounds.getRight());
+        assertEquals(1920 - Math.max(nav, keyboard), bounds.getBottom());
     }
 }
