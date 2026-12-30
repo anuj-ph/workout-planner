@@ -54,6 +54,8 @@ with sync_playwright() as playwright:
     page.get_by_label("Workout name").fill("Machine day")
     click("+ Add exercise")
     picker = page.get_by_role("dialog")
+    assert not errors, errors
+    picker.wait_for()
     picks = picker.locator(".pick")
     assert picks.count() == 7
     assert picker.locator("figure svg").count() == 14

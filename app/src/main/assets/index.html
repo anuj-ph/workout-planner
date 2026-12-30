@@ -219,7 +219,7 @@ function remember(items){
  const names=items.map(x=>match(x.name)).filter(i=>i>=0).map(i=>library[i][0])
  localStorage.setItem('recent',JSON.stringify([...new Set([...names,...recent])].slice(0,5)))
 }
-function browse(){
+function openLibrary(){
  selected.clear()
  search.value=''
  listExercises()
@@ -316,7 +316,7 @@ function add(x=exercise(),index=-1){
 }
 function edit(template){
  const p=current()||(template?starter():{title:'',items:[exercise()]})
- main.innerHTML='<div class="row"><h2>'+fmt(day,{dateStyle:'medium'})+'</h2><button onclick="render()">Cancel</button></div><form><label>Workout name<input required pattern=".*\\S.*" maxlength="45" value="'+escapeText(p.title)+'"></label><button id="browse" type="button" onclick="browse()">+ Add exercise</button><article></article><button type="button" onclick="add()">+ Custom exercise</button><button class="primary">Save workout</button><p role="alert"></p></form>'+(current()?'<button class="danger" onclick="this.nextElementSibling.hidden=false">Delete workout</button><div hidden>Delete this workout and its logged sets? <button class="danger" onclick="delete plans[key(day)];save()">Yes, delete</button><button onclick="render()">Cancel</button></div>':'')
+ main.innerHTML='<div class="row"><h2>'+fmt(day,{dateStyle:'medium'})+'</h2><button onclick="render()">Cancel</button></div><form><label>Workout name<input required pattern=".*\\S.*" maxlength="45" value="'+escapeText(p.title)+'"></label><button id="browse" type="button" onclick="openLibrary()">+ Add exercise</button><article></article><button type="button" onclick="add()">+ Custom exercise</button><button class="primary">Save workout</button><p role="alert"></p></form>'+(current()?'<button class="danger" onclick="this.nextElementSibling.hidden=false">Delete workout</button><div hidden>Delete this workout and its logged sets? <button class="danger" onclick="delete plans[key(day)];save()">Yes, delete</button><button onclick="render()">Cancel</button></div>':'')
  p.items.forEach(add)
  document.querySelector('form').onsubmit=e=>{
   e.preventDefault()
