@@ -49,8 +49,39 @@ input{display:block;padding:10px;width:100%;background:#f0f3ed;margin-top:5px}
 label{margin:12px 0;flex:1;min-width:0}
 .danger{color:#a32e21;background:none}
 .empty{text-align:center;padding:40px 12px}
+body:has(dialog[open]){overflow:hidden}
+#picker{border:0;padding:0;width:min(100%,580px);max-width:100%;height:100%;max-height:100%;background:#f5f6f1;color:inherit}
+#picker[open]{display:flex;flex-direction:column}
+#picker::backdrop{background:#162d2599}
+#picker>div.row,#picker footer{padding:12px 16px;background:white}
+#picker input{margin:0;min-width:0}
+#results{overflow:auto;flex:1;padding:0 14px 12px;overscroll-behavior:contain}
+#results h3{font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:#52665b;margin:18px 4px 10px}
+.option{background:white;border-radius:16px;margin-bottom:9px;padding:10px 12px 2px}
+.pick{width:100%;text-align:left;padding:0;gap:12px;font-size:16px}
+.pick svg,.poses svg{background:#edf4ed;border-radius:12px}
+.pick svg{width:60px;flex:none}
+.pick small{margin-top:4px}
+.pick b{width:24px;height:24px;border-radius:50%;border:2px solid #ced7d0;text-align:center}
+.pick[aria-pressed=true] b{background:#c1fa76;border-color:#c1fa76}
+.pick[aria-pressed=true] b:after{content:'✓'}
+#apply{margin:0;width:55%}
+#apply:disabled{background:#e5ece2;color:#586459}
+summary{color:#37622d;font-size:14px;font-weight:650;padding:12px 0;cursor:pointer}
+.option details:not([open]) summary{margin-left:72px}
+.poses{display:flex;gap:8px}
+figure{flex:1;margin:0;text-align:center;font-size:13px;font-weight:650}
+.poses svg{width:100%;margin-bottom:6px}
+ol{padding-left:21px;line-height:1.45;font-size:15px}
+li+li{margin-top:8px}
+#browse{background:#1e392e;color:white;width:100%}
 </style>
 <main></main>
+<dialog id="picker" aria-label="Choose exercises">
+ <div class="row"><input type="search" placeholder="Search exercises or muscles" aria-label="Search exercises" oninput="listExercises()"><button class="link" autofocus onclick="picker.close()">Cancel</button></div>
+ <div id="results"></div>
+ <footer class="row"><output aria-live="polite"></output><button id="apply" class="primary" onclick="applyChoices()">Add to workout</button></footer>
+</dialog>
 <script>
 const main=document.querySelector('main')
 const logo='<svg width="34" height="34" viewBox="0 0 100 100" fill="currentColor" style="height:auto"><path d="M3 35h9v30H3zM16 21h14v58H16zM30 45h40v10H30zM70 21h14v58H70zM88 35h9v30h-9z"/></svg>'
@@ -68,10 +99,180 @@ const total=p=>p.items.reduce((a,x)=>a+x.sets,0)
 const count=p=>p.items.reduce((a,x)=>a+x.checked.length,0)
 function select(n){day=move(day,n);render()}
 function toggle(i,j){
+ const expanded=[...main.querySelectorAll('details')].map(d=>d.open)
+ const offset=window.scrollY
  const list=current().items[i].checked
  if(list.includes(j))list.splice(list.indexOf(j),1)
  else list.push(j)
  save()
+ main.querySelectorAll('details').forEach((d,index)=>d.open=expanded[index])
+ scrollTo(0,offset)
+}
+const library=[
+ ['Ab Crunch Machine','Abs · Core','crunch','Set the seat so the pads rest comfortably against your upper body. Plant your feet and hold the handles.','Exhale and curl your ribs toward your hips. Pause, then return slowly without pulling with your arms.'],
+ ['Ab Roller','Abs · Core','roll','Kneel on a mat with the wheel under your shoulders. Brace your core and squeeze your glutes.','Roll forward only as far as you can keep your lower back from sagging. Draw the wheel back under your shoulders.'],
+ ['EZ Bar Preacher Curl','Arms · Biceps','curl','Rest your upper arms on the pad. Hold the angled grips palms up, elbows slightly bent.','Curl the bar toward your shoulders while keeping your upper arms still. Lower slowly without locking your elbows.'],
+ ['Hip Abduction Machine','Glutes','out','Sit tall with your back supported and the pads outside your knees. Start with knees close together.','Press your knees apart without rocking. Pause and bring them back together under control.'],
+ ['Hip Adduction Machine','Adductors','in','Place the pads inside your knees. Start with your thighs comfortably apart and your back supported.','Squeeze your thighs together. Slowly reopen to a comfortable range without forcing a stretch.'],
+ ['Rear Delt Machine','Rear deltoids','rear','Face the chest pad. Align the handles with your shoulders and keep a soft bend in your elbows.','Sweep your arms out to the sides without shrugging. Keep your chest against the pad and return slowly.'],
+ ['Triceps Pushdown V-Bar Attachment','Triceps','press','Face a high cable with the V-bar at your lower chest. Keep your elbows tucked and wrists neutral.','Extend your elbows to press the bar toward your thighs. Let it rise slowly with your upper arms still.']
+]
+
+// Each pose uses the same 160 × 150 coordinate system. The rear fly is viewed from above.
+function pose(type,end){
+ const steel='#829897',pad='#425858',ink='#172e31',skin='#c67c52',shirt='#12866e',bright='#c4f57a'
+ let body=''
+ function line(points,c,w){
+  body+=`<polyline points="${points}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`
+ }
+ function dot(x,y,r,c){body+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`}
+ function head(x,y){
+  line(`${x},${y} ${x},${y+7}`,skin,17)
+  line(`${x-7},${y+1} ${x-6},${y-5} ${x+5},${y-5}`,ink,8)
+ }
+ function torso(points){line(points,shirt,25)}
+ function arm(points,sleeve){line(points,skin,9);line(sleeve,shirt,13)}
+ function leg(a,b,c,d){
+  line(`${a} ${b} ${c}`,ink,12);line(`${a} ${b}`,pad,16);line(`${c} ${d}`,ink,9)
+ }
+ if(type==='rear'){
+  line('80,23 80,125',steel,7)
+  line('63,66 97,66',pad,13)
+  line('80,85 80,107',ink,33)
+  for(const s of [-1,1]){
+   const x=end?80+68*s:80+18*s,y=end?76:31
+   line(`80,19 ${x},${y}`,steel,5)
+   dot(x,y,8,ink)
+   arm(`${80+18*s},85 ${80+(end?44:24)*s},${end?85:58} ${x},${y}`,`${80+18*s},85 ${80+(end?27:20)*s},${end?85:76}`)
+  }
+  torso('63,85 97,85');dot(80,79,12,ink)
+ }else{
+  line('13,139 147,139','#c6d7d0',3)
+  if(type==='out'||type==='in'){
+   const span=(type==='out')===end?40:16
+   line('48,134 112,134',steel,6);line('80,49 80,134',steel,8)
+   line('80,43 80,85',pad,46)
+   torso('80,47 80,78');head(80,21)
+   for(const s of [-1,1]){
+    const x=80+s*span,bar=x+s*(type==='in'?-13:13)
+    arm(`${80+s*12},43 ${80+s*23},58 ${80+s*26},74`,`${80+s*12},43 ${80+s*17},50`)
+    line(`80,120 ${bar},94`,steel,5)
+    leg(`${80+s*8},83`,`${x},93`,`${x},129`,`${x+9*s},132`)
+    line(`${bar},84 ${bar},100`,shirt,9)
+   }
+  }else if(type==='roll'){
+   const hip=end?'71,99':'44,82', shoulder=end?'108,103':'82,65', wheel=end?141:84
+   line('10,136 75,136',pad,4)
+   leg(hip,'44,128','14,128','10,118')
+   torso(`${hip} ${shoulder}`)
+   head(end?124:97,end?94:56)
+   dot(wheel,125,13,ink);dot(wheel,125,8,bright)
+   arm(`${shoulder} ${wheel},125`,end?'108,103 119,110':'82,65 82,78')
+  }else if(type==='press'){
+   line('115,134 142,134 142,13 105,13',steel,7);dot(105,13,8,pad)
+   leg('61,81','65,105','59,132','72,133')
+   torso('61,78 69,45');head(74,21)
+   const x=end?81:97,y=end?94:56
+   line(`105,13 ${x},${y-6}`,ink,2)
+   line(`${x-8},${y+4} ${x},${y-6} ${x+8},${y+4}`,pad,6)
+   arm(`69,45 70,68 ${x},${y}`,'69,45 70,55')
+  }else{
+   line('26,134 115,134',steel,6);line('54,91 54,134',steel,7)
+   line('33,92 82,92',pad,11)
+   leg('50,84','89,88','100,130','112,132')
+   if(type==='curl'){
+    line('102,134 102,80',steel,7)
+    line('59,55 102,84',pad,13)
+    torso('48,79 60,43');head(65,19)
+    const hand=end?'78,36':'121,90'
+    arm(`60,43 92,66 ${hand}`,'60,43 72,52')
+    line(end?'69,31 87,41':'112,85 130,95',steel,6)
+    dot(end?87:130,end?41:95,10,ink);dot(end?87:130,end?41:95,4,bright)
+   }else{
+    line('27,134 27,30',steel,6);line('33,38 33,80',pad,10)
+    line(end?'27,82 67,54 92,68':'27,82 48,35 78,40',steel,6)
+    dot(27,82,9,ink)
+    torso(end?'52,79 57,64 73,53':'52,79 52,42')
+    head(end?91:55,end?38:18)
+    line(end?'86,62 99,71':'74,35 74,51',pad,11)
+    arm(end?'73,53 70,75 91,62':'52,42 68,66 75,41',end?'73,53 72,61':'52,42 59,53')
+   }
+  }
+ }
+ return `<svg viewBox="0 0 160 150" aria-hidden="true">${body}</svg>`
+}
+function guide(i){
+ if(i<0)return ''
+ const [name,muscle,type,start,finish]=library[i]
+ return `<details><summary>How to do it</summary><div class="poses">
+ <figure>${pose(type,false)}<figcaption>1 · Start</figcaption></figure>
+ <figure>${pose(type,true)}<figcaption>2 · Move</figcaption></figure></div>
+ ${type==='rear'?'<small>View from above</small>':''}<ol><li>${start}</li><li>${finish}</li></ol></details>`
+}
+const picker=document.querySelector('#picker')
+const results=picker.querySelector('#results')
+const search=picker.querySelector('input')
+const selected=new Set()
+const match=name=>library.findIndex(row=>row[0].toLowerCase()===name.trim().toLowerCase())
+function remember(items){
+ const recent=JSON.parse(localStorage.getItem('recent')||'[]')
+ const names=items.map(x=>match(x.name)).filter(i=>i>=0).map(i=>library[i][0])
+ localStorage.setItem('recent',JSON.stringify([...new Set([...names,...recent])].slice(0,5)))
+}
+function browse(){
+ selected.clear()
+ search.value=''
+ listExercises()
+ picker.showModal()
+ results.scrollTop=0
+}
+function updateCount(){
+ picker.querySelector('output').textContent=selected.size+' selected'
+ picker.querySelector('#apply').disabled=!selected.size
+}
+function choose(i,button){
+ if(selected.has(i))selected.delete(i)
+ else selected.add(i)
+ button.setAttribute('aria-pressed',selected.has(i))
+ updateCount()
+}
+function listExercises(){
+ const terms=search.value.toLowerCase().split(/[\s-]+/)
+ const recent=JSON.parse(localStorage.getItem('recent')||'[]').map(match)
+ let html='',group=''
+ const indices=library.map((_,i)=>i).filter(i=>{
+  const text=library[i].slice(0,2).join(' ').toLowerCase().replaceAll('-',' ')
+  return terms.every(word=>text.includes(word))
+ })
+ if(!search.value.trim())indices.sort((a,b)=>(recent.includes(a)?recent.indexOf(a):99)-(recent.includes(b)?recent.indexOf(b):99))
+ for(const i of indices){
+  const [name,muscle,type]=library[i]
+  const title=!search.value.trim()&&recent.includes(i)?'Recent exercises':'Exercise library'
+  if(title!==group){group=title;html+=`<h3>${title}</h3>`}
+  html+=`<div class="option">
+   <button class="pick row" aria-label="${name}" aria-pressed="${selected.has(i)}" onclick="choose(${i},this)">
+    ${pose(type,false)}<span class="name">${name}<small>${muscle}</small></span><b aria-hidden="true"></b>
+   </button>${guide(i)}</div>`
+ }
+ results.innerHTML=html||'<p class="empty">No matches. Try a muscle group or a shorter name.</p>'
+ results.scrollTop=0
+ updateCount()
+}
+function applyChoices(){
+ const blank=[...document.querySelectorAll('article section')].find(box=>!box.querySelector('input').value.trim())
+ let first
+ for(const i of selected){
+  const name=library[i][0]
+  if(!first&&blank){
+   blank.querySelector('input').value=name
+   first=blank
+  }else{
+   add(exercise(name))
+   first=first||document.querySelector('article').lastElementChild
+  }
+ }
+ picker.close()
+ first?.scrollIntoView({block:'center'})
 }
 function render(){
  main.innerHTML='<header><span>'+logo+' Yet Another Workout Trainer</span><nav>'+['Plan','History'].map((t,i)=>'<button class="'+(historyOpen===!!i?'active':'')+'" onclick="historyOpen='+!!i+';render()">'+t+'</button>').join('')+'</nav></header>'
@@ -98,7 +299,7 @@ function render(){
  }
  main.innerHTML+='<div class="hero">'+logo+'<small>'+heading+'</small><h1>'+escapeText(p.title)+'</h1><p>'+p.items.length+' exercises · '+count(p)+' of '+total(p)+' sets done</p><progress value="'+count(p)+'" max="'+total(p)+'"></progress><small>'+(total(p)===count(p)?'✓ Workout complete':'Tap a set to log it')+'</small></div><div class="row section"><h2>Exercises</h2><button class="link" onclick="edit(false)">Edit workout</button></div>'
  p.items.forEach((x,i)=>{
-  main.innerHTML+='<div class="card"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps</small><div class="sets">'+Array.from({length:x.sets},(_,j)=>{
+  main.innerHTML+='<div class="card"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps</small>'+guide(match(x.name))+'<div class="sets">'+Array.from({length:x.sets},(_,j)=>{
    const done=x.checked.includes(j)
    return '<button aria-label="Set '+(j+1)+'" aria-pressed="'+done+'" class="'+(done?'done':'')+'" onclick="toggle('+i+','+j+')">'+(done?'✓':j+1)+'</button>'
   }).join('')+'</div></div>'
@@ -115,7 +316,7 @@ function add(x=exercise(),index=-1){
 }
 function edit(template){
  const p=current()||(template?starter():{title:'',items:[exercise()]})
- main.innerHTML='<div class="row"><h2>'+fmt(day,{dateStyle:'medium'})+'</h2><button onclick="render()">Cancel</button></div><form><label>Workout name<input required pattern=".*\\S.*" maxlength="45" value="'+escapeText(p.title)+'"></label><article></article><button type="button" onclick="add()">+ Add exercise</button><button class="primary">Save workout</button><p role="alert"></p></form>'+(current()?'<button class="danger" onclick="this.nextElementSibling.hidden=false">Delete workout</button><div hidden>Delete this workout and its logged sets? <button class="danger" onclick="delete plans[key(day)];save()">Yes, delete</button><button onclick="render()">Cancel</button></div>':'')
+ main.innerHTML='<div class="row"><h2>'+fmt(day,{dateStyle:'medium'})+'</h2><button onclick="render()">Cancel</button></div><form><label>Workout name<input required pattern=".*\\S.*" maxlength="45" value="'+escapeText(p.title)+'"></label><button id="browse" type="button" onclick="browse()">+ Add exercise</button><article></article><button type="button" onclick="add()">+ Custom exercise</button><button class="primary">Save workout</button><p role="alert"></p></form>'+(current()?'<button class="danger" onclick="this.nextElementSibling.hidden=false">Delete workout</button><div hidden>Delete this workout and its logged sets? <button class="danger" onclick="delete plans[key(day)];save()">Yes, delete</button><button onclick="render()">Cancel</button></div>':'')
  p.items.forEach(add)
  document.querySelector('form').onsubmit=e=>{
   e.preventDefault()
@@ -132,7 +333,7 @@ function edit(template){
   if(count(next)<count(p) && !alert.textContent.startsWith('Saving')){
    alert.textContent='Saving will remove logs for changed or deleted sets. Tap Save again to confirm.';return
   }
-  plans[key(day)]=next;save();scrollTo(0,0)
+  plans[key(day)]=next;remember(items);save();scrollTo(0,0)
  }
  scrollTo(0,0)
 }

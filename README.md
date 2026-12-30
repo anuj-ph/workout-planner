@@ -11,3 +11,9 @@ Open [GitHub Releases](https://github.com/anuj-ph/workout-planner/releases) and 
 ## Contribute
 
 Branch from main, for example `v0.1-rc1`, update versionName in app/build.gradle for a new release, and open a PR to main. Review the [Actions checks](https://github.com/anuj-ph/workout-planner/actions) and try the APK before merging. See [SETUP.md](SETUP.md) for build and release details.
+
+## Exercise library
+
+Choose **Plan workout** or **Edit workout**, then **Add exercise**. Search by exercise or muscle, select multiple rows, and tap **Add to workout**. Customize sets and reps before saving. The five most recently saved library exercises appear first next time.
+
+Open **How to do it** in the picker or a saved workout for offline start and movement illustrations. These are simplified diagrams. Check the setup instructions on your machine and work within a comfortable range.

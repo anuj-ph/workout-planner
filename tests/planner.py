@@ -48,6 +48,51 @@ with sync_playwright() as playwright:
     assert page.locator("h1").inner_text() == "Rest day"
     click("Today")
     assert page.locator(".done").count() == 1
+    # Verify picker search, cancellation, multi-select and all offline guides.
+    page.get_by_label("Next week").click()
+    click("+ Plan workout")
+    page.get_by_label("Workout name").fill("Machine day")
+    click("+ Add exercise")
+    picker = page.get_by_role("dialog")
+    picks = picker.locator(".pick")
+    assert picks.count() == 7
+    assert picker.locator("figure svg").count() == 14
+    for option in picker.locator(".option").all():
+        option.locator("summary").click()
+        assert option.locator("figure").last.is_visible()
+        assert option.locator("li").count() == 2
+        assert option.locator("figure svg").first.inner_html() != option.locator("figure svg").last.inner_html()
+        option.locator("summary").click()
+    picks.first.click()
+    picker.get_by_text("Cancel").click()
+    assert page.locator("article section").count() == 1
+    click("+ Add exercise")
+    assert picker.locator("#apply").is_disabled()
+    search = picker.get_by_role("searchbox")
+    search.fill("glutes")
+    assert picks.count() == 1
+    picks.first.click()
+    search.fill("V-bar")
+    picks.first.click()
+    assert picker.get_by_text("2 selected").is_visible()
+    search.fill("")
+    for choice in picker.locator('.pick[aria-pressed="false"]').all():
+        choice.click()
+    picker.get_by_text("Add to workout").click()
+    assert page.locator("article section").count() == 7
+    click("Save workout")
+    assert page.locator(".card details").count() == 7
+    page.locator("summary").first.click()
+    page.locator(".sets button").first.click()
+    assert page.locator("details[open]").count() == 1
+    page.reload()
+    page.get_by_label("Next week").click()
+    assert page.locator(".done").count() == 1
+    click("Edit workout")
+    click("+ Add exercise")
+    assert picker.get_by_text("Recent exercises").is_visible()
+    assert picks.count() == 7
+    assert picker.evaluate("(node) => node.scrollWidth <= node.clientWidth")
     assert not errors, errors
     browser.close()
     print("Phone layout, set tracking, history, edits and date isolation passed.")
