@@ -1,5 +1,7 @@
-name: Android builds
+name: Build Android app
 on:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -8,20 +10,97 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
       - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+        with: { distribution: temurin, java-version: '21' }
       - uses: gradle/actions/setup-gradle@v5
-        with:
-          gradle-version: '8.11.1'
-      - run: gradle :app:assembleDebug :app:bundleRelease
+        with: { gradle-version: '8.11.1' }
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - name: Test planner screens and saved workouts
+        run: |
+          python -m pip install playwright==1.55.0
+          python -m playwright install --with-deps chromium --only-shell
+          python tests/planner.py
+      - name: Read version
+        id: version
+        run: |
+          VERSION="$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)"
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-rc[0-9]+)?$ ]]
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      - name: Build and lint test APK
+        env:
+          PULL: ${{ github.event.pull_request.number }}
+        run: |
+          gradle assembleCandidate lintRelease
+          APK=app/build/outputs/apk/candidate/app-candidate.apk
+          TOOLS=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          "$TOOLS/apksigner" verify "$APK"
+          suffix=debug
+          if [ -n "$PULL" ]; then suffix=next; fi
+          "$TOOLS/aapt" dump badging "$APK" > "$RUNNER_TEMP/badging"
+          grep -F "package: name='dev.anujph.workoutplanner.$suffix' versionCode='$GITHUB_RUN_NUMBER'" "$RUNNER_TEMP/badging"
       - uses: actions/upload-artifact@v6
-        with:
-          name: Yet-Another-Workout-Trainer
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            app/build/outputs/bundle/release/*.aab
-          if-no-files-found: error
+        with: { name: test-app-apk, path: app/build/outputs/apk/candidate/app-candidate.apk, if-no-files-found: error }
+      # Without the real key, a throwaway one checks that signing still works. That file is not kept
+      - name: Build the Google Play file
+        id: play
+        env:
+          KEYSTORE_BASE64: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.KEYSTORE_BASE64 || '' }}
+          KEYSTORE_PASSWORD: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && secrets.KEYSTORE_PASSWORD || '' }}
+        run: |
+          export KEYSTORE_FILE="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$KEYSTORE_FILE"' EXIT
+          REAL="$KEYSTORE_BASE64"
+          if [ -n "$REAL" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_FILE" || { echo "::error::KEYSTORE_BASE64 is not valid base64. See SETUP.md."; exit 1; }
+            keytool -list -keystore "$KEYSTORE_FILE" -storepass:env KEYSTORE_PASSWORD -alias upload > /dev/null || { echo "::error::The signing key did not open. Check KEYSTORE_PASSWORD, and that the key's alias is upload."; exit 1; }
+          else
+            export KEYSTORE_PASSWORD=throwaway
+            keytool -genkeypair -keystore "$KEYSTORE_FILE" -alias upload -keyalg RSA -keysize 2048 -validity 1 -storepass:env KEYSTORE_PASSWORD -dname CN=throwaway
+          fi
+          gradle --no-daemon bundleRelease
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep "jar verified" || { echo "::error::The Google Play file is not signed."; exit 1; }
+          mv app/build/outputs/bundle/release/app-release.aab "app/build/outputs/bundle/release/yawt-$(sed -n "s/.*versionName '\(.*\)'.*/\1/p" app/build.gradle)-build-$GITHUB_RUN_NUMBER.aab"
+          if [ -n "$REAL" ]; then echo "made=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Signing works, but the real key was not used, so there is no file for Google Play."; fi
+      - uses: actions/upload-artifact@v6
+        if: steps.play.outputs.made == '1'
+        with: { name: google-play-aab, path: app/build/outputs/bundle/release/*.aab, if-no-files-found: error }
+  # The only job that may change the repository
+  post:
+    needs: build
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: read
+    steps:
+      - uses: actions/download-artifact@v7
+        with: { name: test-app-apk }
+      - name: Post the app as a direct download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          VERSION: ${{ needs.build.outputs.version }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?(-rc[0-9]+)?$ ]]
+          APK="yawt-$VERSION-build-$GITHUB_RUN_NUMBER.apk"; TEST="${APK%.apk}-test.apk"
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            VERSION="v$VERSION"; mv app-candidate.apk "$APK"
+            if gh release view "$VERSION" > /dev/null 2>&1; then echo "::notice::$VERSION is already released. Raise versionName to make a new release."; exit 0; fi
+            NAME="$VERSION (test app)"
+            case "$VERSION" in *-rc*) NAME="${VERSION%-rc*} release candidate ${VERSION##*-rc}" ;; esac
+            gh release create "$VERSION" "$APK" --target "$COMMIT" --latest --title "$NAME" --generate-notes
+          else
+            # The build can outlast the pull request, whose test builds are removed when it closes.
+            if [ -n "$PR" ] && [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" = "closed" ]; then echo "::notice::#$PR is closed, so no test build was posted."; exit 0; fi
+            if gh release view "test-$GITHUB_RUN_NUMBER" >/dev/null 2>&1; then exit 0; fi
+            mv app-candidate.apk "$TEST"
+            gh release create "test-$GITHUB_RUN_NUMBER" "$TEST" --target "$COMMIT" --prerelease --title "$VERSION test build${PR:+ for pull request #$PR}" --notes "Test build${PR:+ for #$PR}. Tap $TEST to download it."
+          fi
