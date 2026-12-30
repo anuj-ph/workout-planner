@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repweek</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f5f6f1;color:#18251f;margin:0;font:16px system-ui,sans-serif}
+main{max-width:580px;margin:auto;padding:22px 18px 48px}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{margin-bottom:26px;font-size:22px;font-weight:850;letter-spacing:-1px}
+svg{vertical-align:middle}
+button,input{font:inherit;color:inherit;border:none;border-radius:14px;min-height:46px}
+button{background:white;cursor:pointer;font-size:14px;font-weight:650;padding:0 14px}
+button:active{opacity:.65}
+nav{background:#e6eae1;padding:4px;border-radius:16px;gap:0}
+nav button{background:none;min-height:38px;padding:0 12px}
+.active{background:#192b23;color:white}
+h1,h2,p{margin:0}
+h1{font-size:29px;letter-spacing:-1px}
+h2{font-size:19px;letter-spacing:-.5px}
+small,label{display:block;color:#66736a;font-size:13px;font-weight:550}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0 22px}
+.days button{padding:10px 0 7px;font-size:17px}
+.days small{color:inherit;font-size:11px;opacity:.75;margin-bottom:6px}
+i{display:block;margin:6px auto 0;height:5px;width:5px;border-radius:50%}
+.dot{background:#67ad38}
+.active .dot{background:#c1fa76}
+.hero{background:linear-gradient(115deg,#17261f,#284434);color:white;padding:22px;border-radius:24px;position:relative;overflow:hidden}
+.hero svg{position:absolute;right:-16px;top:-12px;width:42%;transform:rotate(-33deg);color:#bafa79;opacity:.18}
+.hero>*:not(svg){position:relative}
+.hero h1{margin:8px 0;overflow-wrap:anywhere;position:relative}
+.hero small{color:#c1fa76;font-size:11px;text-transform:uppercase;letter-spacing:1.6px}
+.hero p{color:#d8e0d8;font-size:14px}
+progress{display:block;appearance:none;width:100%;height:6px;margin:19px 0;border:none}
+progress::-webkit-progress-bar{background:#ffffff30;border-radius:8px}
+progress::-webkit-progress-value{background:#c1fa76;border-radius:8px}
+.primary{background:#c1fa76;color:#14231a;width:100%;margin-top:16px}
+.section{margin:16px 0 8px}
+.link{background:none;padding:0 5px;color:#386331}
+.card{background:white;border-radius:18px;padding:16px;margin:10px 0}
+.card small{margin-top:5px}
+.name{flex:1;min-width:0;overflow-wrap:anywhere}
+.sets{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.sets button{border-radius:12px;background:#eff2eb;min-width:46px}
+.sets .done{background:#c1fa76}
+input{display:block;padding:10px;width:100%;background:#f0f3ed;margin-top:5px}
+label{margin:12px 0;flex:1;min-width:0}
+.danger{color:#a32e21;background:none}
+.empty{text-align:center;padding:40px 12px}
+</style>
+<main></main>
+<script>
+const main=document.querySelector('main')
+const logo='<svg width="34" height="34" viewBox="0 0 100 100" fill="currentColor" style="height:auto"><path d="M3 35h9v30H3zM16 21h14v58H16zM30 45h40v10H30zM70 21h14v58H70zM88 35h9v30h-9z"/></svg>'
+const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')
+const fmt=(d,opts)=>d.toLocaleDateString('en-US',opts)
+function move(d,n){let r=new Date(d);r.setDate(r.getDate()+n);return r}
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let day=new Date(),historyOpen=false
+const exercise=(name='',sets=3,reps=10)=>({name,sets,reps,checked:[]})
+const starter=()=>({title:'Full body',items:[exercise('Bodyweight squat',3,12),exercise('Push-up'),exercise('Glute bridge',3,12),exercise('Reverse lunge',2,10)]})
+const plans=JSON.parse(localStorage.getItem('plans'))||{[key(day)]:starter()}
+function save(){localStorage.setItem('plans',JSON.stringify(plans));render()}
+const current=()=>plans[key(day)]
+const total=p=>p.items.reduce((a,x)=>a+x.sets,0)
+const count=p=>p.items.reduce((a,x)=>a+x.checked.length,0)
+function select(n){day=move(day,n);render()}
+function toggle(i,j){
+ const list=current().items[i].checked
+ if(list.includes(j))list.splice(list.indexOf(j),1)
+ else list.push(j)
+ save()
+}
+function render(){
+ main.innerHTML='<header><span>'+logo+' Repweek</span><nav>'+['Plan','History'].map((t,i)=>'<button class="'+(historyOpen===!!i?'active':'')+'" onclick="historyOpen='+!!i+';render()">'+t+'</button>').join('')+'</nav></header>'
+ if(historyOpen){
+  main.innerHTML+='<h1>Workout history</h1>'
+  const dates=Object.keys(plans).filter(k=>count(plans[k])).sort((a,b)=>parseDate(b)-parseDate(a))
+  if(!dates.length)main.innerHTML+='<p class="empty">Check off your first set to see it here.</p>'
+  for(const k of dates){
+   const p=plans[k]
+   main.innerHTML+='<button class="row card" style="width:100%;text-align:left" onclick="openDay(\''+k+'\')"><span class="name">'+escapeText(p.title)+'<small>'+fmt(parseDate(k),{dateStyle:'medium'})+'</small></span>'+count(p)+' / '+total(p)+' sets ›</button>'
+  }
+  return
+ }
+ const start=-((day.getDay()+6)%7)
+ main.innerHTML+='<div class="row"><h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2><div><button aria-label="Previous week" onclick="select(-7)">‹</button> <button onclick="day=new Date();render()">Today</button> <button aria-label="Next week" onclick="select(7)">›</button></div></div><div class="days">'+Array.from({length:7},(_,i)=>{
+  const n=start+i,d=move(day,n)
+  return '<button class="'+(n?'':'active')+'" onclick="select('+n+')"><small>'+fmt(d,{weekday:'short'})+'</small>'+d.getDate()+'<i class="'+(plans[key(d)]?'dot':'')+'"></i></button>'
+ }).join('')+'</div>'
+ const p=current()
+ const heading=key(day)===key(new Date())?'Today':fmt(day,{weekday:'long',month:'short',day:'numeric'})
+ if(!p){
+  main.innerHTML+='<div class="hero">'+logo+'<small>'+heading+'</small><h1>Rest day</h1><p>No workout planned.</p><button class="primary" onclick="edit(false)">+ Plan workout</button></div><button class="link" onclick="edit(true)">Use full body template</button>'
+  return
+ }
+ main.innerHTML+='<div class="hero">'+logo+'<small>'+heading+'</small><h1>'+escapeText(p.title)+'</h1><p>'+p.items.length+' exercises · '+count(p)+' of '+total(p)+' sets done</p><progress value="'+count(p)+'" max="'+total(p)+'"></progress><small>'+(total(p)===count(p)?'✓ Workout complete':'Tap a set to log it')+'</small></div><div class="row section"><h2>Exercises</h2><button class="link" onclick="edit(false)">Edit workout</button></div>'
+ p.items.forEach((x,i)=>{
+  main.innerHTML+='<div class="card"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps</small><div class="sets">'+Array.from({length:x.sets},(_,j)=>{
+   const done=x.checked.includes(j)
+   return '<button aria-label="Set '+(j+1)+'" aria-pressed="'+done+'" class="'+(done?'done':'')+'" onclick="toggle('+i+','+j+')">'+(done?'✓':j+1)+'</button>'
+  }).join('')+'</div></div>'
+ })
+}
+function parseDate(k){const [y,m,d]=k.split('-');return new Date(y,m-1,d,12)}
+function openDay(k){day=parseDate(k);historyOpen=false;render()}
+function add(x=exercise(),index=-1){
+ const box=document.createElement('section')
+ box.className='card'
+ box.dataset.index=index
+ box.innerHTML='<label>Exercise<input required pattern=".*\\S.*" maxlength="60" value="'+escapeText(x.name)+'"></label><div class="row"><label>Sets<input required type="number" min="1" max="30" value="'+x.sets+'"></label><label>Reps<input required type="number" min="1" max="999" value="'+x.reps+'"></label><button type="button" class="danger" onclick="this.closest(\'section\').remove()">Remove</button></div>'
+ document.querySelector('article').append(box)
+}
+function edit(template){
+ const p=current()||(template?starter():{title:'',items:[exercise()]})
+ main.innerHTML='<div class="row"><h2>'+fmt(day,{dateStyle:'medium'})+'</h2><button onclick="render()">Cancel</button></div><form><label>Workout name<input required pattern=".*\\S.*" maxlength="45" value="'+escapeText(p.title)+'"></label><article></article><button type="button" onclick="add()">+ Add exercise</button><button class="primary">Save workout</button><p role="alert"></p></form>'+(current()?'<button class="danger" onclick="this.nextElementSibling.hidden=false">Delete workout</button><div hidden>Delete this workout and its logged sets? <button class="danger" onclick="delete plans[key(day)];save()">Yes, delete</button><button onclick="render()">Cancel</button></div>':'')
+ p.items.forEach(add)
+ document.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  const items=Array.from(document.querySelectorAll('section'),box=>{
+   const [name,sets,reps]=box.querySelectorAll('input')
+   const x=exercise(name.value.trim(),+sets.value,+reps.value)
+   const old=p.items[box.dataset.index]
+   if(old && old.name===x.name && old.reps===x.reps)x.checked=old.checked.filter(j=>j<x.sets)
+   return x
+  })
+  const alert=document.querySelector('[role=alert]')
+  if(!items.length){alert.textContent='Add at least one exercise.';return}
+  const next={title:e.target.elements[0].value.trim(),items}
+  if(count(next)<count(p) && !alert.textContent.startsWith('Saving')){
+   alert.textContent='Saving will remove logs for changed or deleted sets. Tap Save again to confirm.';return
+  }
+  plans[key(day)]=next;save();scrollTo(0,0)
+ }
+ scrollTo(0,0)
+}
+save()
+</script></html>
