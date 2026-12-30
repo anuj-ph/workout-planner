@@ -76,8 +76,10 @@ with sync_playwright() as playwright:
     picks.first.click()
     assert picker.get_by_text("2 selected").is_visible()
     search.fill("")
-    for choice in picker.locator('.pick[aria-pressed="false"]').all():
-        choice.click()
+    for choice in picks.all():
+        if choice.get_attribute("aria-pressed") == "false":
+            choice.click()
+    assert picker.get_by_text("7 selected").is_visible()
     picker.get_by_text("Add to workout").click()
     assert page.locator("article section").count() == 7
     click("Save workout")
