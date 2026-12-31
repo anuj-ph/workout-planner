@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Required by Android WebView to allow local shouldInterceptRequest on https://appassets.androidplatform.net/assets/...; all external hosts are blocked with 403 in MainActivity -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application android:label="Yet Another Workout Trainer" android:allowBackup="false"
         android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:theme="@android:style/Theme.Material.Light.NoActionBar">
         <meta-data android:name="android.webkit.WebView.MetricsOptOut" android:value="true" />

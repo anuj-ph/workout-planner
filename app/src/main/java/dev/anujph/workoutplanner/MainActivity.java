@@ -235,7 +235,7 @@ public class MainActivity extends Activity {
         webView.getSettings().setAllowFileAccess(false);
         webView.getSettings().setAllowContentAccess(false);
         // Local APK assets are served offline via shouldInterceptRequest on appassets.androidplatform.net;
-        // all external hosts are blocked below AND AndroidManifest declares no INTERNET permission.
+        // all external hosts are strictly blocked below with 403 Forbidden.
         webView.getSettings().setBlockNetworkLoads(false);
         webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
         webView.addJavascriptInterface(new AssetBridge(), "AndroidAssets");
@@ -265,6 +265,15 @@ public class MainActivity extends Activity {
                 headers.put("Access-Control-Allow-Origin", "https://appassets.androidplatform.net");
                 headers.put("Cache-Control", "no-cache");
                 try {
+                    if ("index.html".equals(relPath)) {
+                        return new WebResourceResponse(
+                                "text/html",
+                                "UTF-8",
+                                200,
+                                "OK",
+                                headers,
+                                new ByteArrayInputStream(cachedHtml.getBytes(StandardCharsets.UTF_8)));
+                    }
                     InputStream stream = getAssets().open(relPath);
                     String mime = guessMimeType(relPath);
                     String encoding = isBinaryMime(mime) ? null : "UTF-8";
@@ -285,12 +294,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.loadDataWithBaseURL(
-                "https://appassets.androidplatform.net/",
-                cachedHtml,
-                "text/html",
-                "UTF-8",
-                null);
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
     private final class AssetBridge {

@@ -271,7 +271,7 @@ const ThreeAssetLibrary={
  }
 }
 
-/* ==================== GREEN THEME PBR MACHINE STYLING ==================== */
+/* ==================== SLEEK ALL-BLACK COMMERCIAL MACHINE STYLING ==================== */
 function applyChestPressGreenPalette(machineRoot){
  const clonedMats=[]
  machineRoot.traverse(obj=>{
@@ -286,44 +286,37 @@ function applyChestPressGreenPalette(machineRoot){
    clonedMats.push(mat)
    const nm=(mat.name||'').toLowerCase()
    if(nm==='seat_vinyl'){
-    mat.color.set('#252A34')
-    mat.roughness=0.78
-    mat.metalness=0.04
-   }else if(nm==='paint_orange'){
-    if(isArm){
-     // Moving press lever arms in signature emerald green
-     mat.color.set('#16A34A')
-     mat.roughness=0.38
-     mat.metalness=0.22
+    mat.color.set('#121418')
+    mat.roughness=0.76
+    mat.metalness=0.05
+   }else if(nm==='paint_orange'||nm==='paint_white'||nm==='mach_grey'){
+    if(isStack){
+     mat.color.set('#111419')
+     mat.roughness=0.50
+     mat.metalness=0.35
+    }else if(isArm){
+     mat.color.set('#16191F')
+     mat.roughness=0.42
+     mat.metalness=0.30
     }else{
-     // Stationary frame trim in matte charcoal
-     mat.color.set('#374151')
-     mat.roughness=0.58
-     mat.metalness=0.26
+     mat.color.set('#14171D')
+     mat.roughness=0.52
+     mat.metalness=0.28
     }
-   }else if(nm==='paint_white'){
-    mat.color.set(isStack?'#2B323D':'#374151')
-    mat.roughness=0.56
-    mat.metalness=0.26
-   }else if(nm==='mach_grey'){
-    mat.color.set(isStack?'#262D37':'#374151')
-    mat.roughness=0.52
-    mat.metalness=0.32
    }else if(nm==='mach_yellow'||nm==='mach_red'||isPin){
-    // Adjustment pins, seat release & weight selector highlights in bright green
-    mat.color.set('#4ADE80')
-    mat.roughness=0.34
-    mat.metalness=0.18
+    mat.color.set('#1D2128')
+    mat.roughness=0.40
+    mat.metalness=0.35
    }else if(nm==='steel_raw'||nm==='steel_bright'||nm==='chrome2'||isCable){
-    mat.color.set('#9CA3AF')
-    mat.roughness=0.28
-    mat.metalness=0.84
-   }else if(nm==='rubber2'||nm==='matt_black'||nm==='graphite'){
-    mat.color.set('#1E242B')
+    mat.color.set('#252A32')
+    mat.roughness=0.32
+    mat.metalness=0.78
+   }else{
+    mat.color.set('#0E1014')
     mat.roughness=0.86
     mat.metalness=0.08
    }
-   mat.envMapIntensity=0.85
+   mat.envMapIntensity=0.82
    return mat
   })
   obj.material=Array.isArray(obj.material)?nextMats:nextMats[0]
@@ -390,20 +383,20 @@ function attachChestPressMuscleShader(characterRoot,gender){
       {
        float ax = abs(vRestPos.x);
        // Primary: Pectoralis Major (left & right chest lobes on anterior torso only)
-       vec3 dPec = vec3((ax - uPecX) / 0.082, (vRestPos.y - uPecY) / 0.072, (vRestPos.z - 0.135) / 0.085);
-       float pecMask = (1.0 - smoothstep(0.45, 1.0, length(dPec))) * smoothstep(0.03, 0.09, vRestPos.z);
+       vec3 dPec = vec3((ax - uPecX) / 0.096, (vRestPos.y - uPecY) / 0.078, (vRestPos.z - 0.135) / 0.090);
+       float pecMask = (1.0 - smoothstep(0.32, 1.0, length(dPec))) * smoothstep(0.03, 0.09, vRestPos.z);
 
        // Secondary: Anterior Deltoids (front shoulder caps)
-       vec3 dDelt = vec3((ax - uDeltX) / 0.058, (vRestPos.y - uDeltY) / 0.058, (vRestPos.z - 0.055) / 0.075);
-       float deltMask = (1.0 - smoothstep(0.42, 1.0, length(dDelt))) * smoothstep(-0.02, 0.04, vRestPos.z) * 0.72;
+       vec3 dDelt = vec3((ax - uDeltX) / 0.062, (vRestPos.y - uDeltY) / 0.062, (vRestPos.z - 0.055) / 0.078);
+       float deltMask = (1.0 - smoothstep(0.35, 1.0, length(dDelt))) * smoothstep(-0.02, 0.04, vRestPos.z) * 0.65;
 
        // Synergist: Triceps Brachii (posterior upper arm)
        vec3 dTri = vec3((ax - (uDeltX + 0.075)) / 0.072, (vRestPos.y - uTriY) / 0.072, (vRestPos.z + 0.015) / 0.068);
-       float triMask = (1.0 - smoothstep(0.45, 1.0, length(dTri))) * smoothstep(0.04, -0.02, vRestPos.z) * 0.52;
+       float triMask = (1.0 - smoothstep(0.40, 1.0, length(dTri))) * smoothstep(0.04, -0.02, vRestPos.z) * 0.48;
 
        float muscleWeight = clamp(max(pecMask, max(deltMask, triMask)), 0.0, 1.0) * uMuscleActivation;
-       diffuseColor.rgb = mix(diffuseColor.rgb, uMuscleColor, muscleWeight * 0.56);
-       totalEmissiveRadiance += uMuscleColor * (muscleWeight * 0.42);
+       diffuseColor.rgb = mix(diffuseColor.rgb, uMuscleColor, muscleWeight * 0.48);
+       totalEmissiveRadiance += uMuscleColor * (muscleWeight * 0.34);
       }`
      )
    }
@@ -1046,11 +1039,24 @@ class ThreeAssetStage{
 
  _renderStatusPanel(statuses,ready){
   if(!this.statusEl)return
+  // Hide verbose diagnostic logs once live 3D assets load cleanly
+  if(ready){
+   this.statusEl.hidden=true
+   this.statusEl.innerHTML=''
+   this.statusEl.classList.remove('is-overlay')
+   return
+  }
+  const hasMissing=statuses.some(s=>s.status==='missing'||s.status==='error')
+  // Keep panel hidden during brief initial loading on live pilot; show only for genuinely missing/error assets
+  if(!hasMissing){
+   this.statusEl.hidden=true
+   this.statusEl.innerHTML=''
+   return
+  }
+  this.statusEl.hidden=false
   const loadedCount=statuses.filter(s=>s.status==='loaded').length
   const missingCount=statuses.filter(s=>s.status==='missing').length
-  const header=ready
-   ?'Three.js 3D Pilot Active ('+loadedCount+'/'+statuses.length+' verified)'
-   :'Production 3D Assets Missing ('+loadedCount+'/'+statuses.length+' loaded · '+missingCount+' missing)'
+  const header='Production 3D Assets Missing ('+loadedCount+'/'+statuses.length+' loaded · '+missingCount+' missing)'
   const rows=statuses.map(s=>{
    const cls=s.status==='loaded'?'ok':(s.status==='loading'?'warn':'miss')
    const tag=s.status.toUpperCase()
@@ -1060,12 +1066,10 @@ class ThreeAssetStage{
     +'<span class="asset-badge '+cls+'">'+tag+'</span>'
     +'</div>'
   }).join('')
-  const note=ready
-   ?'<div class="asset-note" style="color:#15803d;border-color:#bbf7d0;background:#f0fdf4">Real GLB machine ("Chest Press" by vinish.dev, CC BY 4.0) + 69-bone rigged MakeHuman athlete + 1K Studio HDRI (CC0).</div>'
-   :'<div class="asset-note">Procedural human/machine substitutes are disabled. No verified seated Ab Crunch Machine GLB exists in the current asset library.</div>'
+  const note='<div class="asset-note">Procedural human/machine substitutes are disabled. No verified seated Ab Crunch Machine GLB exists in the current asset library.</div>'
   this.statusEl.innerHTML='<div class="asset-head"><span>'+escapeText(header)+'</span><span class="asset-engine-pill">Three.js r'+(window.THREE?THREE.REVISION:'?')+'</span></div>'
    +rows+note
-  this.statusEl.classList.toggle('is-overlay',!ready)
+  this.statusEl.classList.add('is-overlay')
  }
 
  dispose(){
