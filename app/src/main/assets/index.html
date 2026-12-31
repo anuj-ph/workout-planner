@@ -4,805 +4,801 @@
 <title>Yet Another Workout Trainer</title>
 <style>
 *{box-sizing:border-box}
-body{background:#f5f6f1;color:#18251f;margin:0;font:16px system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:580px;margin:auto;padding:22px 18px 48px}
-header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-header{flex-wrap:wrap;margin-bottom:22px;font-size:clamp(16px,5.4vw,21px);font-weight:800;letter-spacing:-.65px}
-header>span{display:flex;align-items:center;gap:8px}
-@media(max-width:500px){nav{width:100%}nav button{flex:1}}
+body{background:#f5f6f1;color:#18251f;margin:0;font:16px system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:580px;margin:auto;padding:20px 18px 52px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 svg{vertical-align:middle}
-button,input{font:inherit;color:inherit;border:none;border-radius:14px;min-height:46px}
+button,input{font:inherit;color:inherit;border:none;border-radius:14px;min-height:48px}
 button{background:white;cursor:pointer;font-size:14px;font-weight:650;padding:0 14px}
-button:active{opacity:.65}
-nav{background:#e6eae1;padding:4px;border-radius:16px;gap:0}
-nav button{background:none;min-height:38px;padding:0 12px}
-.active{background:#192b23;color:white}
-h1,h2,p{margin:0}
-h1{font-size:29px;letter-spacing:-1px}
-h2{font-size:19px;letter-spacing:-.5px}
+button:active{opacity:.72}
+h1,h2,h3,p{margin:0}
+h1{font-size:26px;letter-spacing:-.7px;font-weight:800}
+h2{font-size:18px;letter-spacing:-.4px;font-weight:750}
 small,label{display:block;color:#66736a;font-size:13px;font-weight:550}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:16px 0 22px}
-.days button{padding:10px 0 7px;font-size:17px}
-.days small{color:inherit;font-size:11px;opacity:.75;margin-bottom:6px}
+
+/* Top bar */
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.topbar-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.6px}
+.topbar.centered{background:white;margin:-20px -18px 0;padding:10px 8px;border-bottom:1px solid #eceee9}
+.topbar.centered .topbar-title{text-align:center}
+.topbar.centered .topbar-title h1{font-size:18px;font-weight:750;letter-spacing:-.2px}
+.icon-nav-btn{width:48px;height:48px;padding:0;border-radius:14px;background:transparent;color:#242c27;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.back-btn{width:48px;height:48px;padding:0;border-radius:14px;background:white;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 1px 3px rgba(20,37,29,.06)}
+.topbar-title{flex:1;min-width:0}
+.topbar-title h1{font-size:22px;line-height:1.2}
+.topbar-title small{margin-top:2px}
+
+/* Home screen — clean card list matching attached design */
+.home-welcome{margin-bottom:18px}
+.home-welcome p{color:#5e6b62;font-size:14px;margin-top:4px}
+.home-panel{background:#eceee9;border-radius:24px;padding:10px;display:flex;flex-direction:column;gap:4px}
+.menu-item{width:100%;display:flex;align-items:center;gap:16px;padding:14px 12px;border-radius:18px;background:transparent;text-align:left;min-height:84px;transition:background .15s ease,transform .12s ease}
+.menu-item:active{background:rgba(25,43,35,.07);transform:scale(.99);opacity:1}
+.menu-icon{width:56px;height:56px;border-radius:16px;background:#dfe3da;color:#27312b;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.menu-icon svg{width:28px;height:28px}
+.menu-text{flex:1;min-width:0}
+.menu-title{display:block;font-size:19px;font-weight:750;color:#242c27;letter-spacing:-.35px;line-height:1.25}
+.menu-sub{display:block;font-size:14.5px;font-weight:450;color:#6c746e;margin-top:4px;line-height:1.3}
+.menu-chevron{color:#8c968f;font-size:22px;font-weight:600;padding-right:4px;flex-shrink:0}
+
+.home-summary{margin-top:18px;background:linear-gradient(125deg,#15261e,#244131);color:white;border-radius:20px;padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.home-summary small{color:#c1fa76;text-transform:uppercase;letter-spacing:1.3px;font-size:11px}
+.home-summary strong{display:block;font-size:17px;margin-top:4px}
+.home-summary p{color:#d5dfd6;font-size:13px;margin-top:2px}
+.home-summary button{background:#c1fa76;color:#14231a;border-radius:13px;padding:0 16px;min-height:48px;flex-shrink:0}
+
+/* Calendar / week strip */
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:14px 0 20px}
+.days button{padding:10px 0 7px;font-size:16px}
+.days small{color:inherit;font-size:11px;opacity:.75;margin-bottom:5px}
+.active{background:#192b23;color:white}
 i{display:block;margin:6px auto 0;height:5px;width:5px;border-radius:50%}
 .dot{background:#67ad38}
 .active .dot{background:#c1fa76}
-.hero{background:linear-gradient(125deg,#14251d,#234131 60%,#2c4e3a);color:white;padding:22px;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(20,37,29,.16)}
+
+/* Hero cards */
+.hero{background:linear-gradient(125deg,#14251d,#234131 60%,#2c4e3a);color:white;padding:22px;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(20,37,29,.15)}
 .hero.rest{background:linear-gradient(130deg,#20332b,#314b3f 65%,#3b5a4b)}
 .hero.complete{background:linear-gradient(125deg,#132a1e,#1e4b31 60%,#2b643b)}
-.hero-art{position:absolute;right:-8px;top:-8px;width:154px;height:154px;pointer-events:none;opacity:.92}
+.hero-art{position:absolute;right:-8px;top:-8px;width:148px;height:148px;pointer-events:none;opacity:.92}
 .hero>*:not(.hero-art){position:relative}
-.hero h1{margin:8px 0;overflow-wrap:anywhere;position:relative}
+.hero h1{margin:8px 0;overflow-wrap:anywhere}
 .hero small{color:#c1fa76;font-size:11px;text-transform:uppercase;letter-spacing:1.6px}
 .hero p{color:#d8e0d8;font-size:14px}
-progress{display:block;appearance:none;width:100%;height:7px;margin:19px 0;border:none}
+progress{display:block;appearance:none;width:100%;height:7px;margin:18px 0;border:none}
 progress::-webkit-progress-bar{background:#ffffff28;border-radius:8px}
 progress::-webkit-progress-value{background:linear-gradient(90deg,#9be858,#c1fa76);border-radius:8px}
-.primary{background:#c1fa76;color:#14231a;width:100%;margin-top:16px}
-.section{margin:16px 0 8px}
-.link{background:none;padding:0 5px;color:#386331}
-.card{background:white;border-radius:18px;padding:16px;margin:10px 0}
-.card small{margin-top:5px}
+
+/* Buttons & cards */
+.primary{background:#c1fa76;color:#14231a;width:100%;margin-top:14px}
+.dark-btn{background:#192b23;color:white;width:100%;margin-top:10px}
+.soft-btn{background:#e8ede3;color:#1b2c23}
+.section{margin:18px 0 8px}
+.link{background:none;padding:0 6px;color:#386331;min-height:48px}
+.card{background:white;border-radius:18px;padding:16px;margin:10px 0;box-shadow:0 1px 3px rgba(20,37,29,.04)}
+.card small{margin-top:4px}
 .name{flex:1;min-width:0;overflow-wrap:anywhere}
 .sets{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
-.sets button{border-radius:12px;background:#eff2eb;min-width:46px}
-.sets .done{background:#c1fa76}
-input{display:block;padding:10px;width:100%;background:#f0f3ed;margin-top:5px}
-label{margin:12px 0;flex:1;min-width:0}
+.sets button{border-radius:12px;background:#eff2eb;min-width:48px;min-height:48px}
+.sets .done{background:#c1fa76;color:#14231a}
+input{display:block;padding:10px 12px;width:100%;background:#f0f3ed;margin-top:5px}
+label{margin:10px 0;flex:1;min-width:0}
 .danger{color:#a32e21;background:none}
 .empty{text-align:center;padding:34px 16px;color:#55655b}
 .empty-art{display:block;width:108px;height:108px;margin:0 auto 14px}
 
-/* Exercise animated icon badge */
-.ex-head{display:flex;align-items:center;gap:14px}
+/* Tabs, Search & Category filter chips */
+.seg{display:flex;background:#e6eae1;padding:4px;border-radius:16px;margin-bottom:12px}
+.seg button{flex:1;background:none;min-height:44px;border-radius:12px;font-size:14px}
+.seg button.active{background:#192b23;color:white}
+.search-wrap{position:relative;margin-bottom:10px}
+.search-input{margin:0;padding:12px 42px 12px 14px;background:white;border:1px solid #dfe5da;border-radius:14px;font-size:15px}
+.search-clear{position:absolute;right:2px;top:0;width:44px;height:48px;background:none;color:#6d7a71;font-size:18px;padding:0;min-height:48px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;background:#e8ede3;color:#28382f;min-height:40px;padding:0 14px;border-radius:999px;font-size:13px}
+.chip.active{background:#192b23;color:#c1fa76}
+
+/* A–Z Exercise Catalog rows (matching the uploaded screenshots) */
+.az-sheet{background:white;border-radius:20px;overflow:hidden;box-shadow:0 1px 4px rgba(20,37,29,.05)}
+.az-letter{padding:8px 16px;background:#f2f5ee;color:#516257;font-size:13px;font-weight:800;letter-spacing:.6px;border-bottom:1px solid #e7ece2}
+.az-row{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid #eff2ec;background:white}
+.az-row:last-child{border-bottom:none}
+.az-thumb{position:relative;width:58px;height:58px;padding:0;border-radius:14px;background:linear-gradient(155deg,#eef3e7,#e2ead6);border:1px solid #dbe4cf;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.az-thumb svg{width:54px;height:54px}
+.az-play-dot{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:50%;background:#192b23;color:#c1fa76;font-size:8px;display:flex;align-items:center;justify-content:center;padding-left:1px}
+.az-info{flex:1;min-width:0;text-align:left;background:none;padding:4px 0;min-height:48px;border-radius:8px}
+.az-title{display:block;font-size:15.5px;font-weight:700;color:#1c2822;line-height:1.25;overflow-wrap:anywhere}
+.az-sub{display:block;font-size:12.5px;font-weight:500;color:#6c7970;margin-top:3px;line-height:1.25}
+.az-equip{display:inline-block;margin-top:4px;font-size:11px;font-weight:650;padding:2px 8px;border-radius:999px;background:#eef3e7;color:#35592b}
+.az-equip.machine{background:#e3efe9;color:#184a36}
+.az-check-btn{width:48px;height:48px;padding:0;background:none;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.az-circle{width:26px;height:26px;border-radius:50%;border:2px solid #c5cec6;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:white;transition:all .12s ease}
+.az-circle.on{background:#192b23;border-color:#192b23;color:#c1fa76}
+
+/* Exercise animated icon badge + favourite heart */
+.ex-head{display:flex;align-items:center;gap:13px}
 .ex-meta{flex:1;min-width:0}
-.ex-icon{position:relative;flex-shrink:0;width:64px;height:64px;padding:0;border-radius:16px;background:linear-gradient(155deg,#eef3e7,#e3ebd8);border:1px solid #dce5d1;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:background .25s ease,border-color .25s ease,transform .15s ease}
-.ex-icon:active{transform:scale(.95);opacity:1}
+.ex-icon{position:relative;flex-shrink:0;width:64px;height:64px;padding:0;border-radius:16px;background:linear-gradient(155deg,#eef3e7,#e3ebd8);border:1px solid #dce5d1;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ex-icon svg{width:58px;height:58px;display:block}
 .ex-icon.complete{background:linear-gradient(145deg,#17261f,#253e31);border-color:#2d4c3b}
-.ex-cue{display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-size:12px;color:#4a6152;font-weight:600}
-.ex-cue b{display:inline-block;width:6px;height:6px;border-radius:50%;background:#67ad38}
 .ex-icon.complete::after{content:'✓';position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:50%;background:#c1fa76;color:#14231a;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.fav-btn{width:48px;height:48px;padding:0;border-radius:14px;background:#f3f6ef;color:#7e8b82;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fav-btn.is-fav{background:#e7f6d5;color:#2d6a1f}
+.fav-btn svg{width:22px;height:22px}
+.tag-pill{display:inline-block;background:#eef3e7;color:#3d5744;font-size:11.5px;font-weight:650;padding:3px 9px;border-radius:999px;margin-top:5px}
 
-/* Editor live preview & icon picker */
+/* Clean Create/Modify Workout list rows matching attached screenshot */
+.clean-sheet{background:white;margin:0 -18px;min-height:calc(100vh - 80px)}
+.wo-list{display:flex;flex-direction:column}
+.wo-row{width:100%;display:flex;align-items:flex-start;gap:16px;padding:14px 18px;background:white;border-radius:0;border-bottom:1px solid #eceee9;text-align:left;min-height:94px}
+.wo-row:active{background:#f5f7f2;opacity:1}
+.wo-thumb{width:104px;height:66px;border-radius:12px;background:linear-gradient(135deg,#17261f,#2b4838);flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.wo-thumb::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 75% 25%,rgba(193,250,118,.18),transparent 60%)}
+.wo-thumb svg{width:56px;height:56px;position:relative}
+.wo-info{flex:1;min-width:0;padding-top:4px}
+.wo-name{display:block;font-size:18px;font-weight:700;color:#2c332e;letter-spacing:-.25px;line-height:1.28;overflow-wrap:anywhere}
+.wo-meta{display:block;font-size:13px;color:#7a857e;font-weight:500;margin-top:4px}
+.wo-empty{text-align:center;padding:64px 28px;color:#626e66}
+.wo-empty h2{color:#242c27;margin-bottom:8px}
+.wo-empty p{font-size:14.5px;line-height:1.45;margin-bottom:20px}
+
+/* Editor live preview & buttons */
 .edit-head{display:flex;align-items:flex-end;gap:12px}
 .edit-head label{margin:0}
 .icon-pick-btn{flex-shrink:0;width:58px;height:58px;padding:0;border-radius:15px;background:linear-gradient(155deg,#eef3e7,#e3ebd8);border:1px solid #d5e0c8;display:flex;align-items:center;justify-content:center;position:relative}
 .icon-pick-btn svg{width:52px;height:52px}
-.icon-pick-btn span{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:6px;background:#192b23;color:#c1fa76;font-size:10px;line-height:16px;text-align:center}
-.picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
-.picker-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border-radius:14px;background:#f2f5ee;border:1.5px solid transparent;min-height:84px;font-size:11px;font-weight:650;color:#283930;text-align:center}
-.picker-item svg{width:46px;height:46px}
-.picker-item.selected{background:#192b23;color:#c1fa76;border-color:#c1fa76}
+.icon-pick-btn span{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:6px;background:#192b23;color:#c1fa76;font-size:9px;line-height:16px;text-align:center}
+.add-btns{display:flex;gap:8px;margin-top:10px}
+.add-btns button{flex:1}
 
-/* Modal overlay for form preview & icon picker */
-.modal-bg{position:fixed;inset:0;background:rgba(15,26,20,.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
-.modal{background:white;border-radius:24px;padding:20px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto;box-shadow:0 18px 46px rgba(12,24,18,.28)}
-.modal-stage{background:linear-gradient(155deg,#17261f,#253f31);border-radius:20px;padding:14px;margin:14px 0;display:flex;align-items:center;justify-content:center;position:relative}
-.modal-stage svg{width:176px;height:176px}
+/* Modal overlay for animated form guide & multi-select A-Z exercise picker */
+.modal-bg{position:fixed;inset:0;background:rgba(15,26,20,.66);display:flex;align-items:center;justify-content:center;padding:12px;z-index:50}
+.modal{background:white;border-radius:24px;padding:18px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;box-shadow:0 18px 46px rgba(12,24,18,.28)}
+.modal.picker-modal{display:flex;flex-direction:column;max-height:90vh;padding:16px;overflow:hidden}
+.picker-scroll{flex:1;overflow-y:auto;margin:6px -16px;padding:0 16px}
+.picker-footer{padding-top:10px;border-top:1px solid #eceee9;display:flex;gap:8px}
+.modal-stage{background:linear-gradient(155deg,#17261f,#243f30);border-radius:20px;padding:12px;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.modal-stage svg{width:204px;height:204px}
+.stage-badge{position:absolute;left:12px;top:12px;background:rgba(193,250,118,.16);border:1px solid rgba(193,250,118,.35);color:#c1fa76;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
 .speed-row{display:flex;gap:8px;margin-top:12px}
-.speed-row button{flex:1;background:#eff2eb;min-height:42px;border-radius:12px}
+.speed-row button{flex:1;background:#eff2eb;min-height:44px;border-radius:12px}
 .speed-row button.active{background:#192b23;color:#c1fa76}
 .cue-box{background:#f3f6ef;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;color:#293c32}
-.cue-box strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#4e7342;margin-bottom:4px}
-@media(prefers-reduced-motion:reduce){.ex-icon svg animate,.modal-stage svg animate,.icon-pick-btn svg animate,.picker-item svg animate{display:none}}
+.cue-box strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#4e7342;margin-bottom:5px}
+.steps-list{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.48;color:#26382e}
+.steps-list li{margin:5px 0}
+.count-line{font-size:12.5px;color:#627167;margin:0 0 8px 4px;font-weight:600}
 </style>
 <main></main>
 <script>
 const main=document.querySelector('main')
 const logo='<svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#17261f"/><g transform="rotate(-35 32 32)" fill="#c1fa76"><rect x="12" y="25" width="5" height="14" rx="2.5"/><rect x="19" y="19" width="7" height="26" rx="3"/><rect x="26" y="29" width="12" height="6" rx="2"/><rect x="38" y="19" width="7" height="26" rx="3"/><rect x="47" y="25" width="5" height="14" rx="2.5"/></g></svg>'
+
+const ICONS={
+ dumbbell:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.5 19.5l7-7"/><rect x="5.5" y="16.5" width="4.5" height="9" rx="2" transform="rotate(-45 7.75 21)"/><rect x="9.5" y="13.5" width="5" height="13" rx="2.2" transform="rotate(-45 12 20)"/><rect x="17.5" y="5.5" width="5" height="13" rx="2.2" transform="rotate(-45 20 12)"/><rect x="22" y="6.5" width="4.5" height="9" rx="2" transform="rotate(-45 24.25 11)"/></svg>',
+ log:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="6" width="18" height="21" rx="4"/><path d="M12 6V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v1"/><path d="M11.5 15.5l2.5 2.5 6-6"/><path d="M11.5 22h9"/></svg>',
+ fav:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V8a3 3 0 0 1 3-3h10"/><rect x="7" y="9" width="18" height="18" rx="4.5"/><path d="M16 22.3s-4.5-2.8-4.5-5.7a2.5 2.5 0 0 1 4.5-1.4 2.5 2.5 0 0 1 4.5 1.4c0 2.9-4.5 5.7-4.5 5.7z"/></svg>',
+ history:'<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 16a8.5 8.5 0 1 1 17 0"/><path d="M24.5 10.5v5.5h-5.5"/><path d="M16 11.5v4.8l3.2 2"/><path d="M9.5 21.8a8.5 8.5 0 0 0 13 0" stroke-dasharray="1 4"/></svg>',
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+ plus:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+ heartOutline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.4-7-9.6A4.2 4.2 0 0 1 12 8.2a4.2 4.2 0 0 1 7 2.7c0 5.2-7 9.6-7 9.6z"/></svg>',
+ heartFilled:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.4-7-9.6A4.2 4.2 0 0 1 12 8.2a4.2 4.2 0 0 1 7 2.7c0 5.2-7 9.6-7 9.6z"/></svg>'
+}
+
 const heroWorkoutArt='<svg class="hero-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="116" cy="48" r="66" fill="#c1fa76" fill-opacity=".07"/><circle cx="116" cy="48" r="44" stroke="#c1fa76" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="5 5"/><g transform="translate(86 58) rotate(-35)" fill="#c1fa76" fill-opacity=".22"><rect x="-36" y="-12" width="10" height="24" rx="5"/><rect x="-23" y="-23" width="13" height="46" rx="5.5"/><rect x="-10" y="-6" width="24" height="12" rx="4"/><rect x="14" y="-23" width="13" height="46" rx="5.5"/><rect x="30" y="-12" width="10" height="24" rx="5"/></g></svg>'
-const heroCompleteArt='<svg class="hero-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="112" cy="54" r="62" fill="#c1fa76" fill-opacity=".12"/><circle cx="112" cy="54" r="38" stroke="#c1fa76" stroke-opacity=".35" stroke-width="2.5"><animate attributeName="r" dur="2.6s" repeatCount="indefinite" values="36;43;36"/><animate attributeName="stroke-opacity" dur="2.6s" repeatCount="indefinite" values=".38;.12;.38"/></circle><path d="M96 55l11 11 22-24" stroke="#c1fa76" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></svg>'
+const heroCompleteArt='<svg class="hero-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="112" cy="54" r="62" fill="#c1fa76" fill-opacity=".12"/><circle cx="112" cy="54" r="40" stroke="#c1fa76" stroke-opacity=".32" stroke-width="2.5"/><path d="M96 55l11 11 22-24" stroke="#c1fa76" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></svg>'
 const heroRestArt='<svg class="hero-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="116" cy="48" r="58" fill="#c1fa76" fill-opacity=".06"/><path d="M126 24a26 26 0 1 0 16 44 21 21 0 1 1-16-44z" fill="#c1fa76" fill-opacity=".24"/><path d="M62 114c16-10 30-10 46 0s30 10 46 0" stroke="#c1fa76" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/><path d="M72 128c14-8 26-8 40 0s26 8 40 0" stroke="#c1fa76" stroke-opacity=".14" stroke-width="2.5" stroke-linecap="round"/></svg>'
 const emptyHistoryArt='<svg class="empty-art" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="#e8eee1"/><rect x="30" y="34" width="60" height="54" rx="14" fill="white" stroke="#c7d4be" stroke-width="2.5"/><path d="M30 48h60" stroke="#dfe7d9" stroke-width="2.5"/><path d="M44 28v12M76 28v12" stroke="#192b23" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="67" r="13" fill="#c1fa76"/><path d="M54 67l4 4 8-8" stroke="#192b23" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+
 const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')
 const fmt=(d,opts)=>d.toLocaleDateString('en-US',opts)
 function move(d,n){let r=new Date(d);r.setDate(r.getDate()+n);return r}
 const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 
-/* ============================================================================
-   BIOMECHANICAL ANIMATED EXERCISE ICON ENGINE
-   Closed-chain 2-bone Inverse Kinematics + multi-sample SVG SMIL animation
-   ensures planted feet/hands stay grounded and every limb keeps constant length.
-   ============================================================================ */
-const N=2,R=v=>+v.toFixed(1)
-const lerp=(a,b,t)=>a+(b-a)*t
-const ease=t=>0.5-0.5*Math.cos(Math.PI*t)
-const pingPong=p=>ease(p<=0.5?p*2:2-p*2)
-
-function ik(ax,ay,bx,by,l1,l2,bend=1){
- const dx=bx-ax,dy=by-ay
- const d=Math.max(0.01,Math.min(l1+l2-0.02,Math.hypot(dx,dy)))
- const a=(l1*l1-l2*l2+d*d)/(2*d)
- const h=Math.sqrt(Math.max(0,l1*l1-a*a))
- const px=ax+(a*dx)/d,py=ay+(a*dy)/d
- return [px+bend*(-dy/d)*h,py+bend*(dx/d)*h]
-}
-
-function pt(x,y,len,deg){
- const rad=deg*Math.PI/180
- return [x+len*Math.cos(rad),y+len*Math.sin(rad)]
-}
-
-const pathLine=(...pts)=>pts.map((p,i)=>(i?'L':'M')+R(p[0])+' '+R(p[1])).join('')
-
-/* Catalog of 16 biomechanically accurate exercises */
-const EXERCISES={
- squat:{
-  label:'Squat',
-  dur:2.0,
-  cue:'Feet stay flat on the floor, knees track over toes, hips drop to parallel with chest tall.',
-  match:/squat|goblet|wall\s*sit|thruster|pistol|sissy|hack/,
-  pose(p){
-   const t=pingPong(p)
-   const ank=[30,54],fAnk=[35,53.2]
-   const hip=[lerp(30,20.5,t),lerp(28,41.5,t)]
-   const knee=ik(hip[0],hip[1],ank[0],ank[1],13.4,13.4,-1)
-   const fHip=[hip[0]+2.2,hip[1]-.4]
-   const fKnee=ik(fHip[0],fHip[1],fAnk[0],fAnk[1],13.4,13.4,-1)
-   const lean=lerp(0,29,t)
-   const sh=pt(hip[0],hip[1],14.2,-90+lean)
-   const hd=pt(sh[0],sh[1],5.6,-90+lean*0.7)
-   const armDeg=lerp(82,-2,t)
-   const elb=pt(sh[0],sh[1],7.4,armDeg+lerp(6,-6,t))
-   const hand=pt(elb[0],elb[1],7.2,armDeg-lerp(8,4,t))
-   const fElb=pt(sh[0]+1.5,sh[1]+.5,7.2,armDeg+lerp(12,-2,t))
-   const fHand=pt(fElb[0],fElb[1],7.0,armDeg)
-   return {
-    floor:55.5,head:hd,
-    back:[pathLine(fHip,fKnee,fAnk,[fAnk[0]+4.5,fAnk[1]]),pathLine([sh[0]+1.5,sh[1]+.5],fElb,fHand)],
-    body:[pathLine(hip,sh)],
-    front:[pathLine(hip,knee,ank,[ank[0]+5.2,ank[1]]),pathLine(sh,elb,hand)]
-   }
-  }
- },
- pushup:{
-  label:'Push-up',
-  dur:1.9,
-  cue:'Keep a rigid plank line from heels to head; lower chest smoothly while elbows tuck back at 45°.',
-  match:/push[\s-]*up|press[\s-]*up|planche/,
-  pose(p){
-   const t=pingPong(p)
-   const toe=[9,53.5],hand=[44.5,53.5],fHand=[48,52.8]
-   const ang=lerp(-27,-9,t)
-   const hip=pt(toe[0],toe[1],20.5,ang)
-   const sh=pt(toe[0],toe[1],37.2,ang)
-   const hd=pt(toe[0],toe[1],43.5,ang-1)
-   const elb=ik(sh[0],sh[1],hand[0],hand[1],9.4,9.4,1)
-   const fSh=[sh[0]+2,sh[1]-.8]
-   const fElb=ik(fSh[0],fSh[1],fHand[0],fHand[1],9.4,9.4,1)
-   return {
-    floor:55.5,head:hd,
-    back:[pathLine(fSh,fElb,fHand)],
-    body:[pathLine(toe,hip,sh)],
-    front:[pathLine(sh,elb,hand,[hand[0]+3.5,hand[1]])]
-   }
-  }
- },
- bridge:{
-  label:'Glute bridge',
-  dur:2.1,
-  cue:'Press through flat heels and drive hips upward until shoulders, hips, and knees form a straight line.',
-  match:/bridge|hip\s*thrust|glute|pelvic/,
-  pose(p){
-   const t=pingPong(p)
-   const sh=[13.5,51.5],hd=[7.6,49.8],ank=[46.5,54],fAnk=[49.5,53.3]
-   const torsoAng=lerp(0,-25.5,t)
-   const hip=pt(sh[0],sh[1],19.2,torsoAng)
-   const knee=ik(hip[0],hip[1],ank[0],ank[1],16.8,17,-1)
-   const fKnee=ik(hip[0]+1.5,hip[1]-.6,fAnk[0],fAnk[1],16.8,17,-1)
-   const armEnd=[29,53.4]
-   return {
-    floor:55.5,head:hd,
-    back:[pathLine([hip[0]+1.5,hip[1]-.6],fKnee,fAnk,[fAnk[0]+4.5,fAnk[1]])],
-    body:[pathLine(sh,hip)],
-    front:[pathLine(hip,knee,ank,[ank[0]+5,ank[1]]),pathLine(sh,[21,53.2],armEnd)],
-    accent:[hip]
-   }
-  }
- },
- lunge:{
-  label:'Reverse lunge',
-  dur:2.2,
-  cue:'Step one foot back cleanly and lower until both knees reach 90° while keeping your torso upright.',
-  match:/lunge|split\s*squat|bulgarian|step[\s-]*up/,
-  pose(p){
-   const t=pingPong(p)
-   const fAnk=[39.5,54]
-   const bStep=Math.min(1,t*1.35)
-   const lift=Math.sin(Math.PI*bStep)*3.5*(1-t)
-   const bAnk=[lerp(36,14,bStep),lerp(54,52.8,bStep)-lift]
-   const hip=[lerp(37.5,29,t),lerp(28,39.5,t)]
-   const fKnee=ik(hip[0],hip[1],fAnk[0],fAnk[1],13.4,13.4,-1)
-   const bKnee=ik(hip[0]-1,hip[1],bAnk[0],bAnk[1],13.4,13.4,-1)
-   const sh=[hip[0]+lerp(0,.8,t),hip[1]-14]
-   const hd=[sh[0]+.4,sh[1]-5.6]
-   const fElb=pt(sh[0],sh[1],7.4,lerp(95,120,t))
-   const fHand=pt(fElb[0],fElb[1],6.8,lerp(82,55,t))
-   const bElb=pt(sh[0]+1,sh[1],7.4,lerp(84,48,t))
-   const bHand=pt(bElb[0],bElb[1],6.8,lerp(86,-10,t))
-   return {
-    floor:55.5,head:hd,
-    back:[pathLine([hip[0]-1,hip[1]],bKnee,bAnk,[bAnk[0]-2.8,54]),pathLine([sh[0]+1,sh[1]],bElb,bHand)],
-    body:[pathLine(hip,sh)],
-    front:[pathLine(hip,fKnee,fAnk,[fAnk[0]+5,fAnk[1]]),pathLine(sh,fElb,fHand)]
-   }
-  }
- },
- row:{
-  label:'Bent-over row',
-  dur:1.8,
-  cue:'Hinge at the hips with a flat back; pull elbows high toward your ribs and squeeze your shoulder blades.',
-  match:/row|face\s*pull|rear\s*delt|reverse\s*fly|meadows/,
-  pose(p){
-   const t=pingPong(p)
-   const ank=[24,54],fAnk=[29,53.2]
-   const hip=[20.5,31.5]
-   const knee=ik(hip[0],hip[1],ank[0],ank[1],12.5,12.5,-1)
-   const fKnee=ik(hip[0]+2,hip[1],fAnk[0],fAnk[1],12.5,12.5,-1)
-   const sh=pt(hip[0],hip[1],16,-31)
-   const hd=pt(sh[0],sh[1],5.8,-25)
-   const hand=[lerp(36.5,29.5,t),lerp(40.5,30.5,t)]
-   const elb=ik(sh[0],sh[1],hand[0],hand[1],9.2,9.2,1)
-   const fHand=[hand[0]+3.5,hand[1]-1]
-   const fElb=ik(sh[0]+2,sh[1]-.5,fHand[0],fHand[1],9.2,9.2,1)
-   return {
-    floor:55.5,head:hd,
-    back:[pathLine([hip[0]+2,hip[1]],fKnee,fAnk,[fAnk[0]+4.5,fAnk[1]]),pathLine([sh[0]+2,sh[1]-.5],fElb,fHand)],
-    body:[pathLine(hip,sh)],
-    front:[pathLine(hip,knee,ank,[ank[0]+4.8,ank[1]]),pathLine(sh,elb,hand)],
-    weights:[[hand[0],hand[1],4.2]]
-   }
-  }
- },
- pullup:{
-  label:'Pull-up',
-  dur:2.1,
-  cue:'Pull smoothly from a full hang until your chin clears the bar, driving elbows down to your sides.',
-  match:/pull[\s-]*up|chin[\s-]*up|pulldown|pull\s*down|lat\s*pull|muscle[\s-]*up|hang/,
-  pose(p){
-   const t=pingPong(p)
-   const lHand=[21,11.5],rHand=[43,11.5]
-   const yOff=lerp(0,-10.5,t)
-   const lSh=[26,26.5+yOff],rSh=[38,26.5+yOff]
-   const hd=[32,21.5+yOff]
-   const lElb=ik(lSh[0],lSh[1],lHand[0],lHand[1],9.2,9.2,-1)
-   const rElb=ik(rSh[0],rSh[1],rHand[0],rHand[1],9.2,9.2,1)
-   const hip=[32,40.5+yOff]
-   const lAnk=[29,55.5+yOff*0.85],rAnk=[35,55.5+yOff*0.85]
-   const lKnee=[lerp(29.5,27.5,t),lerp(48,47.5+yOff*0.9,t)]
-   const rKnee=[lerp(34.5,36.5,t),lerp(48,47.5+yOff*0.9,t)]
-   return {
-    bar:[[11,11.5],[53,11.5]],head:hd,
-    back:[],
-    body:[pathLine(lSh,rSh),pathLine([32,26.5+yOff],hip)],
-    front:[pathLine(lSh,lElb,lHand),pathLine(rSh,rElb,rHand),pathLine([29.5,hip[1]],lKnee,lAnk),pathLine([34.5,hip[1]],rKnee,rAnk)]
-   }
-  }
- },
- deadlift:{
-  label:'Deadlift',
-  dur:2.2,
-  cue:'Push hips back with a neutral spine, keep the bar close to your shins, and lock out tall at the top.',
-  match:/deadlift|rdl|hinge|good\s*morning|swing|clean|snatch/,
-  pose(p){
-   const t=pingPong(p)
-   const ank=[30.5,54],fAnk=[34.5,53.2]
-   const hip=[lerp(29.5,19.5,t),lerp(29,34.5,t)]
-   const knee=ik(hip[0],hip[1],ank[0],ank[1],13.2,13.2,-1)
-   const fKnee=ik(hip[0]+2,hip[1],fAnk[0],fAnk[1],13.2,13.2,-1)
-   const lean=lerp(3,56,t)
-   const sh=pt(hip[0],hip[1],15.5,-90+lean)
-   const hd=pt(sh[0],sh[1],5.6,-90+lean*0.85)
-   const hand=[sh[0]+lerp(3.2,2.4,t),sh[1]+16.5]
-   const elb=[(sh[0]+hand[0])/2-0.6,(sh[1]+hand[1])/2]
-   return {
-    floor:55.5,head:hd,
-    back:[pathLine([hip[0]+2,hip[1]],fKnee,fAnk,[fAnk[0]+4.5,fAnk[1]])],
-    body:[pathLine(hip,sh)],
-    front:[pathLine(hip,knee,ank,[ank[0]+5,ank[1]]),pathLine(sh,elb,hand)],
-    weights:[[hand[0],hand[1],5.2]]
-   }
-  }
- },
- press:{
-  label:'Overhead press',
-  dur:1.9,
-  cue:'Brace your core and press straight overhead to full lockout without arching your lower back.',
-  match:/overhead|shoulder\s*press|ohp|military|arnold|push\s*press|lateral\s*raise|front\s*raise|upright/,
-  pose(p){
-   const t=pingPong(p)
-   const lSh=[25,24],rSh=[39,24],hd=[32,17.5],hip=[32,37]
-   const lHand=[lerp(18.5,24,t),lerp(21.5,8.5,t)]
-   const rHand=[lerp(45.5,40,t),lerp(21.5,8.5,t)]
-   const lElb=ik(lSh[0],lSh[1],lHand[0],lHand[1],8.4,8.4,-1)
-   const rElb=ik(rSh[0],rSh[1],rHand[0],rHand[1],8.4,8.4,1)
-   return {
-    floor:55.5,head:hd,
-    back:[],
-    body:[pathLine(lSh,rSh),pathLine([32,24],hip)],
-    front:[
-     pathLine([29.5,37],[26.5,46],[25,54]),
-     pathLine([34.5,37],[37.5,46],[39,54]),
-     pathLine(lSh,lElb,lHand),
-     pathLine(rSh,rElb,rHand)
-    ],
-    weights:[[lHand[0],lHand[1],3.4],[rHand[0],rHand[1],3.4]]
-   }
-  }
- },
- bench:{
-  label:'Bench press',
-  dur:2.0,
-  cue:'Plant your feet firmly, lower the weight with control to mid-chest, and press evenly to lockout.',
-  match:/bench|chest\s*press|floor\s*press|fly|pec/,
-  pose(p){
-   const t=pingPong(p)
-   const sh=[23.5,42],hd=[16.5,40.5],hip=[38,42.5],knee=[47.5,43.5],ank=[49.5,54]
-   const hand=[lerp(26.5,27.5,t),lerp(24.5,37.5,t)]
-   const elb=ik(sh[0],sh[1],hand[0],hand[1],9.2,9.2,1)
-   return {
-    floor:55.5,bench:[12,45.5,44,55.5],head:hd,
-    back:[],
-    body:[pathLine(sh,hip)],
-    front:[pathLine(hip,knee,ank,[ank[0]+4.5,ank[1]]),pathLine(sh,elb,hand)],
-    weights:[[hand[0],hand[1],4.8]]
-   }
-  }
- },
- curl:{
-  label:'Bicep curl',
-  dur:1.8,
-  cue:'Keep your elbows pinned to your sides and curl the weight smoothly toward your shoulders.',
-  match:/curl|bicep|hammer|preacher/,
-  pose(p){
-   const t=pingPong(p)
-   const ank=[29,54],fAnk=[33,53.2],hip=[29,31],sh=[29,17.5],hd=[29.5,11.5]
-   const elb=[29.5,28.5]
-   const ang=lerp(78,-62,t)
-   const hand=pt(elb[0],elb[1],10.5,ang)
-   return {
-    floor:55.5,head:hd,
-    back:[pathLine([hip[0]+2,hip[1]],[32.5,42.5],fAnk,[fAnk[0]+4.2,fAnk[1]])],
-    body:[pathLine(hip,sh)],
-    front:[pathLine(hip,[30,42.5],ank,[ank[0]+4.6,ank[1]]),pathLine(sh,elb,hand)],
-    weights:[[hand[0],hand[1],3.8]]
-   }
-  }
- },
- dip:{
-  label:'Tricep dip',
-  dur:1.9,
-  cue:'Keep hips close to the bench, bend elbows straight back, and press smoothly through your palms.',
-  match:/dip|tricep|skull|kickback|pushdown/,
-  pose(p){
-   const t=pingPong(p)
-   const hand=[23,37.5],heel=[51,54]
-   const yDrop=lerp(0,9,t)
-   const sh=[27.5,24.5+yDrop],hd=[29,18.8+yDrop],hip=[32.5,37.5+yDrop]
-   const elb=ik(sh[0],sh[1],hand[0],hand[1],8.4,8.4,1)
-   const knee=[(hip[0]+heel[0])/2,(hip[1]+heel[1])/2-1.5]
-   return {
-    floor:55.5,bench:[9,39.5,24,55.5],head:hd,
-    back:[],
-    body:[pathLine(sh,hip)],
-    front:[pathLine(hip,knee,heel,[heel[0]+1.5,heel[1]-3]),pathLine(sh,elb,hand)]
-   }
-  }
- },
- plank:{
-  label:'Plank hold',
-  dur:2.4,
-  cue:'Keep a straight line from heels to crown of your head; brace your abs and glutes steadily.',
-  match:/plank|hollow|bird\s*dog|isometric|superman|wall\s*hold/,
-  pose(p){
-   const t=pingPong(p)
-   const breath=lerp(0,-1.1,t)
-   const toe=[10,53.5],elb=[45,53.5],hand=[53.5,53.5]
-   const hip=[28,46.8+breath],sh=[45,42.5+breath*0.6],hd=[52,41.2+breath*0.5]
-   return {
-    floor:55.5,head:hd,
-    back:[pathLine([sh[0]+2,sh[1]+.4],[elb[0]+2,elb[1]-.4],[hand[0]+1,hand[1]-.4])],
-    body:[pathLine(toe,hip,sh)],
-    front:[pathLine(sh,elb,hand)],
-    pulse:[hip[0]+3,hip[1],lerp(2.2,5.6,t),lerp(0.65,0.12,t)]
-   }
-  }
- },
- crunch:{
-  label:'Crunch',
-  dur:1.9,
-  cue:'Exhale as you curl your shoulders off the floor toward your knees; lower slowly with control.',
-  match:/crunch|sit[\s-]*up|ab\b|abs|core|v[\s-]*up|dead\s*bug|leg\s*raise|twist|bicycle|toe\s*touch/,
-  pose(p){
-   const t=pingPong(p)
-   const hip=[29,52.2],ank=[50,54],knee=ik(hip[0],hip[1],ank[0],ank[1],13.5,13.5,-1)
-   const ang=lerp(174,126,t)
-   const sh=pt(hip[0],hip[1],16.2,ang)
-   const hd=pt(sh[0],sh[1],5.8,ang-12*t)
-   const elb=pt(sh[0],sh[1],7.4,ang-lerp(42,58,t))
-   const hand=pt(hd[0],hd[1],3.8,ang+45)
-   return {
-    floor:55.5,head:hd,
-    back:[pathLine([hip[0]+2,hip[1]-.5],[knee[0]+2.2,knee[1]-.5],[ank[0]+2.5,ank[1]-.5])],
-    body:[pathLine(hip,sh)],
-    front:[pathLine(hip,knee,ank,[ank[0]+4.5,ank[1]]),pathLine(sh,elb,hand)]
-   }
-  }
- },
- jump:{
-  label:'Jumping jack',
-  dur:1.15,
-  cue:'Land softly on the balls of your feet as arms sweep smoothly overhead in rhythm.',
-  match:/jump|jack|burpee|plyo|box|skip|hop|skater|star/,
-  pose(p){
-   const t=pingPong(p)
-   const lift=Math.sin(Math.PI*t)*4.2
-   const shY=23-lift,hipY=36-lift
-   const hd=[32,16.5-lift]
-   const lSh=[26.5,shY],rSh=[37.5,shY]
-   const armAng=lerp(74,-62,t)
-   const lElb=pt(lSh[0],lSh[1],7.2,180-armAng)
-   const lHand=pt(lElb[0],lElb[1],7.2,180-armAng-lerp(4,-12,t))
-   const rElb=pt(rSh[0],rSh[1],7.2,armAng)
-   const rHand=pt(rElb[0],rElb[1],7.2,armAng+lerp(4,-12,t))
-   const spread=lerp(2.6,11.5,t)
-   const footY=54-lift*0.8
-   const lAnk=[32-spread,footY],rAnk=[32+spread,footY]
-   const lKnee=[32-spread*0.58,(hipY+footY)/2],rKnee=[32+spread*0.58,(hipY+footY)/2]
-   return {
-    floor:55.5,head:hd,
-    back:[],
-    body:[pathLine(lSh,rSh),pathLine([32,shY],[32,hipY])],
-    front:[
-     pathLine([30,hipY],lKnee,lAnk),
-     pathLine([34,hipY],rKnee,rAnk),
-     pathLine(lSh,lElb,lHand),
-     pathLine(rSh,rElb,rHand)
-    ]
-   }
-  }
- },
- cardio:{
-  label:'Cardio stride',
-  dur:0.95,
-  cue:'Drive knees forward with tall posture and pump opposite arms cleanly from your shoulders.',
-  match:/run|jog|sprint|cardio|high\s*knee|mountain\s*climb|cycle|bike|elliptical|walk|march|stair|hiit|treadmill/,
-  pose(p){
-   const a=p*Math.PI*2
-   const bob=Math.abs(Math.sin(a))*2.4
-   const hip=[31,32.5-bob]
-   const sh=pt(hip[0],hip[1],13.5,-78)
-   const hd=pt(sh[0],sh[1],5.5,-82)
-   function leg(ph){
-    const s=Math.sin(ph),c=Math.cos(ph)
-    const thighAng=90-s*38
-    const knee=pt(hip[0],hip[1],11.5,thighAng)
-    const kneeBend=Math.max(8,(0.55-c*0.55)*74)
-    const ank=pt(knee[0],knee[1],11.2,thighAng+kneeBend)
-    return pathLine(hip,knee,ank)
-   }
-   function arm(ph){
-    const s=Math.sin(ph)
-    const upAng=90+s*42
-    const elb=pt(sh[0],sh[1],7.4,upAng)
-    const hand=pt(elb[0],elb[1],7.0,upAng-78)
-    return pathLine(sh,elb,hand)
-   }
-   return {
-    floor:55.5,head:hd,
-    back:[leg(a+Math.PI),arm(a)],
-    body:[pathLine(hip,sh)],
-    front:[leg(a),arm(a+Math.PI)]
-   }
-  }
- },
- stretch:{
-  label:'Mobility stretch',
-  dur:2.6,
-  cue:'Move gently through full range of motion and breathe deeply at each end range.',
-  match:/stretch|yoga|mobility|warm[\s-]*up|cool[\s-]*down|cat\s*cow|child|cobra|downward|calf|hamstring|hip\s*opener|foam/,
-  pose(p){
-   const sway=Math.sin(p*Math.PI*2)
-   const hip=[32,37]
-   const lAnk=[24,54],rAnk=[40,54]
-   const sh=pt(hip[0],hip[1],14,-90+sway*20)
-   const hd=pt(sh[0],sh[1],5.8,-90+sway*24)
-   const lUp=Math.max(0,sway),rUp=Math.max(0,-sway)
-   const lElb=pt(sh[0]-3.5,sh[1]+1,7.4,lerp(132,-122+lUp*48,lUp))
-   const lHand=pt(lElb[0],lElb[1],7.0,lerp(62,-72+lUp*52,lUp))
-   const rElb=pt(sh[0]+3.5,sh[1]+1,7.4,lerp(48,-58-rUp*48,rUp))
-   const rHand=pt(rElb[0],rElb[1],7.0,lerp(118,-108-rUp*52,rUp))
-   return {
-    floor:55.5,head:hd,
-    back:[],
-    body:[pathLine(hip,sh)],
-    front:[
-     pathLine([29.5,37],[26.5,45.5],lAnk),
-     pathLine([34.5,37],[37.5,45.5],rAnk),
-     pathLine([sh[0]-3.5,sh[1]+1],lElb,lHand),
-     pathLine([sh[0]+3.5,sh[1]+1],rElb,rHand)
-    ]
-   }
-  }
- },
- generic:{
-  label:'Strength rep',
-  dur:2.0,
-  cue:'Control both the lifting and lowering phase with steady breathing and braced posture.',
-  match:null,
-  pose(p){
-   const t=pingPong(p)
-   const lSh=[25,24],rSh=[39,24],hd=[32,17.5],hip=[32,37]
-   const lHand=[lerp(20,25.5,t),lerp(35,17,t)]
-   const rHand=[lerp(44,38.5,t),lerp(35,17,t)]
-   const lElb=ik(lSh[0],lSh[1],lHand[0],lHand[1],8.4,8.4,-1)
-   const rElb=ik(rSh[0],rSh[1],rHand[0],rHand[1],8.4,8.4,1)
-   return {
-    floor:55.5,head:hd,
-    back:[],
-    body:[pathLine(lSh,rSh),pathLine([32,24],hip)],
-    front:[
-     pathLine([29.5,37],[27,46],[25.5,54]),
-     pathLine([34.5,37],[37,46],[38.5,54]),
-     pathLine(lSh,lElb,lHand),
-     pathLine(rSh,rElb,rHand)
-    ],
-    weights:[[lHand[0],lHand[1],3.4],[rHand[0],rHand[1],3.4]]
-   }
-  }
- }
-}
-
-const EXERCISE_KEYS=Object.keys(EXERCISES)
-
-function matchExerciseType(name,override){
- if(override && EXERCISES[override])return override
- const s=(name||'').toLowerCase()
- for(const k of EXERCISE_KEYS){
-  const rx=EXERCISES[k].match
-  if(rx && rx.test(s))return k
- }
- return 'generic'
-}
-
-const svgCache={}
-function renderExerciseSVG(type,opts={}){
- const dark=!!opts.dark,speed=opts.speed||1,paused=!!opts.paused
- const cacheKey=type+'|'+(dark?1:0)+'|'+speed+'|'+(paused?1:0)
- if(svgCache[cacheKey])return svgCache[cacheKey]
- const spec=EXERCISES[type]||EXERCISES.generic
- const steps=20
- const frames=[]
- for(let i=0;i<=steps;i++)frames.push(spec.pose(i/steps))
- const dur=+(spec.dur/speed).toFixed(2)+'s'
- const mid=frames[Math.floor(steps/2)]
- const palette=dark
-  ?{fg:'#c1fa76',body:'#e7f7d4',back:'#628773',floor:'#ffffff2a',equip:'#87d653',accent:'#c1fa76'}
-  :{fg:'#192b23',body:'#192b23',back:'#7a9383',floor:'#c8d4bf',equip:'#589d2f',accent:'#67ad38'}
-
- const anim=(attr,vals)=>paused?'':'<animate attributeName="'+attr+'" dur="'+dur+'" repeatCount="indefinite" values="'+vals.join(';')+'"/>'
- let out='<svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-
- if(mid.floor)out+='<line x1="6" y1="'+mid.floor+'" x2="58" y2="'+mid.floor+'" stroke="'+palette.floor+'" stroke-width="2"/>'
- if(mid.bar){
-  const [[x1,y1],[x2,y2]]=mid.bar
-  out+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+palette.equip+'" stroke-width="3"/>'
- }
- if(mid.bench){
-  const [x1,y,x2,fl]=mid.bench
-  out+='<path d="M'+x1+' '+y+'H'+x2+'M'+(x1+3)+' '+y+'V'+fl+'M'+(x2-3)+' '+y+'V'+fl+'" stroke="'+palette.floor+'" stroke-width="3"/>'
- }
-
- const drawGroup=(prop,stroke,width)=>{
-  const count=(mid[prop]||[]).length
-  for(let idx=0;idx<count;idx++){
-   const vals=frames.map(f=>f[prop][idx])
-   const d0=paused?vals[Math.floor(steps/2)]:vals[0]
-   out+='<path d="'+d0+'" stroke="'+stroke+'" stroke-width="'+width+'">'+anim('d',vals)+'</path>'
-  }
- }
-
- drawGroup('back',palette.back,3.6)
- drawGroup('body',palette.body,4.6)
-
- if(mid.pulse){
-  const cx=frames.map(f=>R(f.pulse[0])),cy=frames.map(f=>R(f.pulse[1]))
-  const rs=frames.map(f=>R(f.pulse[2])),op=frames.map(f=>R(f.pulse[3]))
-  out+='<circle cx="'+cx[0]+'" cy="'+cy[0]+'" r="'+rs[0]+'" stroke="'+palette.accent+'" stroke-width="1.8" opacity="'+op[0]+'">'+anim('cx',cx)+anim('cy',cy)+anim('r',rs)+anim('opacity',op)+'</circle>'
- }
-
- drawGroup('front',palette.fg,3.9)
-
- if(mid.weights){
-  for(let idx=0;idx<mid.weights.length;idx++){
-   const cx=frames.map(f=>R(f.weights[idx][0]))
-   const cy=frames.map(f=>R(f.weights[idx][1]))
-   const r=mid.weights[idx][2]
-   const i0=paused?Math.floor(steps/2):0
-   out+='<circle cx="'+cx[i0]+'" cy="'+cy[i0]+'" r="'+r+'" fill="'+palette.equip+'" stroke="'+palette.fg+'" stroke-width="1.4">'+anim('cx',cx)+anim('cy',cy)+'</circle>'
-  }
- }
-
- const hcx=frames.map(f=>R(f.head[0])),hcy=frames.map(f=>R(f.head[1]))
- const hi=paused?Math.floor(steps/2):0
- out+='<circle cx="'+hcx[hi]+'" cy="'+hcy[hi]+'" r="4.1" fill="'+palette.fg+'">'+anim('cx',hcx)+anim('cy',hcy)+'</circle>'
-
- out+='</svg>'
- svgCache[cacheKey]=out
- return out
-}
+/*__ANIM_ENGINE_JS__*/
+/*__CATALOG_JS__*/
 
 /* ============================================================================
-   APP STATE & WORKOUT PLANNER LOGIC
+   APP STATE, TEMPLATES, FAVOURITES & NAVIGATION
    ============================================================================ */
-let day=new Date(),historyOpen=false
+let screen='home'
+let editingTemplateId=null
+let favTab='all' // 'favs' | 'all'
+let libQuery=''
+let libCat='All'
+let libLimit=60
+let day=new Date()
+
+const CATEGORIES=['All','Machines','Cables','Free Weights','Bodyweight','Swiss Ball & TRX','Cardio','Mobility']
 const exercise=(name='',sets=3,reps=10,icon='')=>({name,sets,reps,icon,checked:[]})
-const starter=()=>({title:'Full body',items:[
- exercise('Bodyweight squat',3,12),
- exercise('Push-up',3,10),
- exercise('Glute bridge',3,12),
- exercise('Reverse lunge',2,10)
-]})
-function loadPlans(){
- try{const v=JSON.parse(localStorage.getItem('plans'));if(v&&typeof v==='object')return v}catch(_){}
- return {[key(day)]:starter()}
+
+function loadJSON(k,fallback){
+ try{const v=JSON.parse(localStorage.getItem(k));if(v)return v}catch(_){}
+ return fallback
 }
-const plans=loadPlans()
-function save(){localStorage.setItem('plans',JSON.stringify(plans));render()}
+
+const plans=loadJSON('plans',{})
+const templates=loadJSON('templates',[])
+const favourites=loadJSON('favourites',[])
+
+function persistAll(){
+ localStorage.setItem('plans',JSON.stringify(plans))
+ localStorage.setItem('templates',JSON.stringify(templates))
+ localStorage.setItem('favourites',JSON.stringify(favourites))
+}
+function save(){persistAll();render()}
+
 const current=()=>plans[key(day)]
 const total=p=>p.items.reduce((a,x)=>a+x.sets,0)
 const count=p=>p.items.reduce((a,x)=>a+x.checked.length,0)
-function select(n){day=move(day,n);render()}
-function toggle(i,j){
+function parseDate(k){const [y,m,d]=k.split('-');return new Date(y,m-1,d,12)}
+
+function go(next){
+ if(next==='favourites'){favTab=favourites.length?'favs':'all';libLimit=60}
+ screen=next;scrollTo(0,0);render()
+}
+function goBack(){
+ if(modalStack.length){popModal();return true}
+ if(screen==='editTemplate'){go('templates');return true}
+ if(screen==='editDay'){go('log');return true}
+ if(screen!=='home'){go('home');return true}
+ return false
+}
+window.handleAndroidBack=()=>goBack()
+
+function selectDay(n){day=move(day,n);render()}
+function openDay(k){day=parseDate(k);go('log')}
+function toggleSet(i,j){
  const list=current().items[i].checked
  if(list.includes(j))list.splice(list.indexOf(j),1)
  else list.push(j)
  save()
 }
-
-/* Form Viewer Modal */
-let modalEl=null
-function closeModal(){if(modalEl){modalEl.remove();modalEl=null}}
-function openFormModal(index,speed=1,paused=false){
- closeModal()
- const p=current();if(!p||!p.items[index])return
- const x=p.items[index]
- const type=matchExerciseType(x.name,x.icon)
- const spec=EXERCISES[type]
- modalEl=document.createElement('div')
- modalEl.className='modal-bg'
- modalEl.onclick=e=>{if(e.target===modalEl)closeModal()}
- modalEl.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="'+escapeText(x.name)+' form preview">'
-  +'<div class="row"><div class="name"><h2>'+escapeText(x.name)+'</h2><small>'+escapeText(spec.label)+' · '+x.sets+' sets × '+x.reps+' reps</small></div><button onclick="closeModal()">Close</button></div>'
-  +'<div class="modal-stage">'+renderExerciseSVG(type,{dark:true,speed,paused})+'</div>'
-  +'<div class="cue-box"><strong>Form cue</strong>'+escapeText(spec.cue)+'</div>'
-  +'<div class="speed-row">'
-   +'<button class="'+(speed===0.5&&!paused?'active':'')+'" onclick="openFormModal('+index+',0.5,false)">0.5× Slow</button>'
-   +'<button class="'+(speed===1&&!paused?'active':'')+'" onclick="openFormModal('+index+',1,false)">1× Normal</button>'
-   +'<button class="'+(paused?'active':'')+'" onclick="openFormModal('+index+','+speed+','+(!paused)+')">'+(paused?'Play':'Pause')+'</button>'
-  +'</div></div>'
- document.body.append(modalEl)
+function favKey(name,rig){return name||rig}
+function isFav(k){return favourites.includes(k)}
+function toggleFav(k,rerender=true){
+ const idx=favourites.indexOf(k)
+ if(idx>=0)favourites.splice(idx,1)
+ else favourites.push(k)
+ persistAll()
+ if(rerender)render()
+}
+function applyTemplateToSelectedDay(id){
+ const tpl=templates.find(t=>t.id===id)
+ if(!tpl)return
+ plans[key(day)]={title:tpl.title,items:tpl.items.map(x=>exercise(x.name,x.sets,x.reps,x.icon||matchExerciseType(x.name)))}
+ save()
 }
 
-/* Icon Picker Modal for Editor */
-function openIconPicker(box){
- closeModal()
- const nameInput=box.querySelector('input')
- const currentType=matchExerciseType(nameInput.value,box.dataset.icon)
- modalEl=document.createElement('div')
- modalEl.className='modal-bg'
- modalEl.onclick=e=>{if(e.target===modalEl)closeModal()}
+/* ============================================================================
+   MODAL STACK: ANIMATED FORM GUIDE & A–Z MULTI-SELECT EXERCISE PICKER
+   ============================================================================ */
+const modalStack=[]
+function pushModal(el){modalStack.push(el);document.body.append(el);refreshAnimNodes()}
+function popModal(){const el=modalStack.pop();if(el)el.remove();refreshAnimNodes()}
+function closeAllModals(){while(modalStack.length)modalStack.pop().remove();refreshAnimNodes()}
+
+function openGuideModal(opts){
+ const guide=getExerciseGuide(opts.name,opts.type)
+ const speed=opts.speed||1,paused=!!opts.paused
+ const fKey=favKey(guide.title,guide.rig)
+ const fav=isFav(fKey)
+
+ const bg=document.createElement('div')
+ bg.className='modal-bg'
+ bg.onclick=e=>{if(e.target===bg)popModal()}
+ const box=document.createElement('div')
+ box.className='modal'
+ box.setAttribute('role','dialog')
+ box.setAttribute('aria-modal','true')
+ box.setAttribute('aria-label',guide.title+' animated guide')
+
+ const subtitle=opts.subtitle||(guide.muscle+' · '+guide.equipment)
+ box.innerHTML='<div class="row"><div class="name"><h2>'+escapeText(guide.title)+'</h2><small>'+escapeText(subtitle)+'</small></div>'
+  +'<button type="button" class="fav-btn'+(fav?' is-fav':'')+'" aria-label="'+(fav?'Remove from favourites':'Add to favourites')+'">'+(fav?ICONS.heartFilled:ICONS.heartOutline)+'</button>'
+  +'<button type="button" class="soft-btn">Close</button></div>'
+  +'<div class="modal-stage"><span class="stage-badge">'+escapeText(guide.equipment)+'</span>'+renderExerciseSVG(guide.rig,{dark:true,speed,paused})+'</div>'
+  +'<div class="cue-box"><strong>How to perform</strong><ol class="steps-list">'+guide.steps.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ol></div>'
+  +'<div class="speed-row">'
+   +'<button type="button" class="'+(speed===0.5&&!paused?'active':'')+'">0.5× Slow</button>'
+   +'<button type="button" class="'+(speed===1&&!paused?'active':'')+'">1× Normal</button>'
+   +'<button type="button" class="'+(paused?'active':'')+'">'+(paused?'Play':'Pause')+'</button>'
+  +'</div>'
+
+ const reopen=(sp,pa)=>{popModal();openGuideModal({...opts,name:guide.title,type:guide.rig,speed:sp,paused:pa})}
+ const [favBtn,closeBtn]=box.querySelectorAll('.row button')
+ favBtn.onclick=()=>{
+  toggleFav(fKey,false)
+  const nowFav=isFav(fKey)
+  favBtn.classList.toggle('is-fav',nowFav)
+  favBtn.innerHTML=nowFav?ICONS.heartFilled:ICONS.heartOutline
+  if(screen==='favourites'||screen==='log')renderCurrentBg()
+ }
+ closeBtn.onclick=popModal
+ const [slowBtn,normBtn,pauseBtn]=box.querySelectorAll('.speed-row button')
+ slowBtn.onclick=()=>reopen(0.5,false)
+ normBtn.onclick=()=>reopen(1,false)
+ pauseBtn.onclick=()=>reopen(speed,!paused)
+ bg.append(box)
+ pushModal(bg)
+}
+
+function renderCurrentBg(){
+ if(screen==='favourites')renderFavourites()
+ else if(screen==='log')renderLog()
+}
+
+function openCatalogGuide(idx){
+ const item=CATALOG[idx]
+ if(item)openGuideModal({name:item.name,type:item.rig})
+}
+
+function openPlanItemGuide(i){
+ const p=current();if(!p||!p.items[i])return
+ const x=p.items[i],g=getExerciseGuide(x.name,x.icon)
+ openGuideModal({name:x.name,type:g.rig,subtitle:x.sets+' sets × '+x.reps+' reps · '+g.equipment})
+}
+
+/* Filter helper for A–Z Catalog */
+function filterCatalog(query,cat,favOnly){
+ const q=(query||'').trim().toLowerCase()
+ return CATALOG.filter(item=>{
+  if(favOnly&&!isFav(item.name)&&!isFav(item.rig))return false
+  if(cat!=='All'&&item.cat!==cat)return false
+  if(!q)return true
+  return item.name.toLowerCase().includes(q)||item.muscle.toLowerCase().includes(q)||item.equipment.toLowerCase().includes(q)||item.cat.toLowerCase().includes(q)
+ })
+}
+
+/* Build A–Z Exercise List DOM (used in both Favourite/All Library AND Multi-Select Workout Picker) */
+function buildAZList(container,items,opts={}){
+ const limit=opts.limit||60
+ const slice=items.slice(0,limit)
+ container.innerHTML=''
+ if(!slice.length){
+  container.innerHTML='<div class="empty">'+emptyHistoryArt+'<p>'+(opts.emptyText||'No exercises match your filter.')+'</p></div>'
+  return
+ }
+ const sheet=document.createElement('div')
+ sheet.className='az-sheet'
+ let lastLetter=''
+ slice.forEach(item=>{
+  if(item.letter!==lastLetter){
+   lastLetter=item.letter
+   const hdr=document.createElement('div')
+   hdr.className='az-letter'
+   hdr.textContent=lastLetter
+   sheet.append(hdr)
+  }
+  const row=document.createElement('div')
+  row.className='az-row'
+
+  const thumb=document.createElement('button')
+  thumb.type='button'
+  thumb.className='az-thumb'
+  thumb.setAttribute('aria-label','View '+item.name+' animated guide')
+  thumb.innerHTML=renderExerciseSVG(item.rig,{live:false})+'<span class="az-play-dot" aria-hidden="true">▶</span>'
+  thumb.onclick=()=>openGuideModal({name:item.name,type:item.rig})
+
+  const info=document.createElement('button')
+  info.type='button'
+  info.className='az-info'
+  const isMach=item.cat==='Machines'||item.cat==='Cables'
+  info.innerHTML='<span class="az-title">'+escapeText(item.name)+'</span>'
+   +'<span class="az-sub">'+escapeText(item.muscle)+'</span>'
+   +'<span class="az-equip'+(isMach?' machine':'')+'">'+escapeText(item.equipment)+'</span>'
+  info.onclick=opts.onSelect?()=>opts.onSelect(item,row):()=>openGuideModal({name:item.name,type:item.rig})
+
+  row.append(thumb,info)
+
+  if(opts.mode==='pick'){
+   const sel=opts.selectedSet.has(item.name)
+   const chk=document.createElement('button')
+   chk.type='button'
+   chk.className='az-check-btn'
+   chk.setAttribute('aria-label','Select '+item.name)
+   chk.setAttribute('aria-pressed',sel?'true':'false')
+   chk.innerHTML='<span class="az-circle'+(sel?' on':'')+'">'+(sel?'✓':'')+'</span>'
+   chk.onclick=()=>opts.onSelect(item,row)
+   row.append(chk)
+  }else{
+   const fav=isFav(item.name)
+   const fbtn=document.createElement('button')
+   fbtn.type='button'
+   fbtn.className='fav-btn'+(fav?' is-fav':'')
+   fbtn.setAttribute('aria-label',(fav?'Remove ':'Add ')+item.name+' favourite')
+   fbtn.innerHTML=fav?ICONS.heartFilled:ICONS.heartOutline
+   fbtn.onclick=()=>{
+    toggleFav(item.name,false)
+    const now=isFav(item.name)
+    fbtn.classList.toggle('is-fav',now)
+    fbtn.innerHTML=now?ICONS.heartFilled:ICONS.heartOutline
+    if(opts.onFavChange)opts.onFavChange()
+   }
+   row.append(fbtn)
+  }
+  sheet.append(row)
+ })
+ container.append(sheet)
+
+ if(items.length>limit){
+  const more=document.createElement('button')
+  more.type='button'
+  more.className='soft-btn'
+  more.style.cssText='width:100%;margin-top:12px'
+  more.textContent='Load more ('+(items.length-limit)+' remaining)'
+  more.onclick=()=>opts.onLoadMore()
+  container.append(more)
+ }
+}
+
+/* Multi-select A–Z Exercise Picker for Create / Modify Workout */
+function openExercisePicker(onConfirm,singleTargetBox){
+ let pQuery='',pCat='All',pLimit=60
+ const selected=new Set()
+
+ const bg=document.createElement('div')
+ bg.className='modal-bg'
+ bg.onclick=e=>{if(e.target===bg)popModal()}
  const wrap=document.createElement('div')
- wrap.className='modal'
+ wrap.className='modal picker-modal'
  wrap.setAttribute('role','dialog')
  wrap.setAttribute('aria-modal','true')
- wrap.setAttribute('aria-label','Choose exercise animation')
- wrap.innerHTML='<div class="row"><div class="name"><h2>Exercise animation</h2><small>Auto-matched from name or choose one</small></div><button type="button" onclick="closeModal()">Close</button></div><div class="picker-grid"></div>'
- const grid=wrap.querySelector('.picker-grid')
- EXERCISE_KEYS.forEach(k=>{
-  const btn=document.createElement('button')
-  btn.type='button'
-  btn.className='picker-item'+(k===currentType?' selected':'')
-  btn.innerHTML=renderExerciseSVG(k,{dark:k===currentType})+'<span>'+escapeText(EXERCISES[k].label)+'</span>'
-  btn.onclick=()=>{
-   box.dataset.icon=k
-   updateEditIcon(box)
-   closeModal()
+ wrap.setAttribute('aria-label','Choose exercises')
+
+ wrap.innerHTML='<div class="row" style="margin-bottom:8px"><div class="name"><h2>Exercise Library</h2><small>Tap thumbnail for animated guide · select right circle</small></div><button type="button" class="soft-btn" id="pClose">Close</button></div>'
+  +'<div class="search-wrap"><input class="search-input" type="search" id="pSearch" placeholder="Search '+CATALOG.length+' exercises, machines, muscles..."></div>'
+  +'<div class="chips" id="pChips"></div>'
+  +'<div class="count-line" id="pCount"></div>'
+  +'<div class="picker-scroll" id="pList"></div>'
+  +(singleTargetBox?'':'<div class="picker-footer"><button type="button" class="primary" style="margin:0" id="pDone" disabled>Select exercises above</button></div>')
+
+ const searchEl=wrap.querySelector('#pSearch')
+ const chipsEl=wrap.querySelector('#pChips')
+ const countEl=wrap.querySelector('#pCount')
+ const listEl=wrap.querySelector('#pList')
+ const doneBtn=wrap.querySelector('#pDone')
+ wrap.querySelector('#pClose').onclick=popModal
+
+ function updateDone(){
+  if(!doneBtn)return
+  const n=selected.size
+  doneBtn.disabled=!n
+  doneBtn.textContent=n?('Add '+n+' exercise'+(n===1?'':'s')+' to workout'):'Select exercises above'
+ }
+
+ function renderChips(){
+  chipsEl.innerHTML=''
+  CATEGORIES.forEach(c=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.className='chip'+(c===pCat?' active':'')
+   b.textContent=c
+   b.onclick=()=>{pCat=c;pLimit=60;renderChips();renderList()}
+   chipsEl.append(b)
+  })
+ }
+
+ function renderList(){
+  const matched=filterCatalog(pQuery,pCat,false)
+  countEl.textContent=matched.length+' exercise'+(matched.length===1?'':'s')+(pCat!=='All'?' in '+pCat:'')
+  buildAZList(listEl,matched,{
+   mode:'pick',
+   limit:pLimit,
+   selectedSet:selected,
+   onSelect(item,rowEl){
+    if(singleTargetBox){
+     onConfirm([item])
+     popModal()
+     return
+    }
+    if(selected.has(item.name))selected.delete(item.name)
+    else selected.add(item.name)
+    const on=selected.has(item.name)
+    const circle=rowEl.querySelector('.az-circle')
+    const btn=rowEl.querySelector('.az-check-btn')
+    if(circle){circle.classList.toggle('on',on);circle.textContent=on?'✓':''}
+    if(btn)btn.setAttribute('aria-pressed',on?'true':'false')
+    updateDone()
+   },
+   onLoadMore(){pLimit+=80;renderList()}
+  })
+ }
+
+ searchEl.oninput=()=>{pQuery=searchEl.value;pLimit=60;renderList()}
+ if(doneBtn){
+  doneBtn.onclick=()=>{
+   const chosen=CATALOG.filter(item=>selected.has(item.name))
+   popModal()
+   onConfirm(chosen)
   }
-  grid.append(btn)
- })
- modalEl.append(wrap)
- document.body.append(modalEl)
+ }
+ renderChips()
+ renderList()
+ bg.append(wrap)
+ pushModal(bg)
 }
 
 function updateEditIcon(box){
  const nameVal=box.querySelector('input').value
  const type=matchExerciseType(nameVal,box.dataset.icon)
  const btn=box.querySelector('.icon-pick-btn')
- if(btn)btn.innerHTML=renderExerciseSVG(type)+'<span>✎</span>'
+ if(btn){btn.innerHTML=renderExerciseSVG(type)+'<span>▶</span>';refreshAnimNodes()}
 }
 
-window.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()})
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalStack.length)popModal()})
 
-function render(){
- closeModal()
- main.innerHTML='<header><span>'+logo+' Yet Another Workout Trainer</span><nav>'+['Plan','History'].map((t,i)=>'<button class="'+(historyOpen===!!i?'active':'')+'" onclick="historyOpen='+!!i+';render()">'+t+'</button>').join('')+'</nav></header>'
- if(historyOpen){
-  main.innerHTML+='<h1>Workout history</h1>'
-  const dates=Object.keys(plans).filter(k=>count(plans[k])).sort((a,b)=>parseDate(b)-parseDate(a))
-  if(!dates.length)main.innerHTML+='<div class="empty">'+emptyHistoryArt+'<p>Check off your first set to see it here.</p></div>'
-  for(const k of dates){
-   const p=plans[k]
-   main.innerHTML+='<button class="row card" style="width:100%;text-align:left" onclick="openDay(\''+k+'\')"><span class="name">'+escapeText(p.title)+'<small>'+fmt(parseDate(k),{dateStyle:'medium'})+'</small></span>'+count(p)+' / '+total(p)+' sets ›</button>'
-  }
+/* ============================================================================
+   SCREENS
+   ============================================================================ */
+function topBar(title,subtitle,backTarget='home'){
+ return '<div class="topbar"><button type="button" class="back-btn" aria-label="Back" onclick="go(\''+backTarget+'\')">'+ICONS.back+'</button><div class="topbar-title"><h1>'+escapeText(title)+'</h1>'+(subtitle?'<small>'+escapeText(subtitle)+'</small>':'')+'</div></div>'
+}
+
+function renderHome(){
+ const todayPlan=plans[key(new Date())]
+ const loggedSessions=Object.keys(plans).filter(k=>count(plans[k])).length
+ main.innerHTML='<div class="topbar"><div class="topbar-brand">'+logo+'<span>Workout Trainer</span></div></div>'
+  +'<div class="home-welcome"><h1>Ready to train?</h1><p>Choose an option below to plan, log, or view animated exercise guides.</p></div>'
+  +'<div class="home-panel" role="navigation" aria-label="Main menu">'
+   +'<button type="button" class="menu-item" onclick="go(\'templates\')">'
+    +'<span class="menu-icon">'+ICONS.dumbbell+'</span>'
+    +'<span class="menu-text"><span class="menu-title">Create / Modify Workout</span><span class="menu-sub">Create, edit, and customize your templates ('+templates.length+')</span></span>'
+    +'<span class="menu-chevron" aria-hidden="true">›</span>'
+   +'</button>'
+   +'<button type="button" class="menu-item" onclick="day=new Date();go(\'log\')">'
+    +'<span class="menu-icon">'+ICONS.log+'</span>'
+    +'<span class="menu-text"><span class="menu-title">Log Workout</span><span class="menu-sub">'+(todayPlan?escapeText(todayPlan.title)+' · '+count(todayPlan)+' of '+total(todayPlan)+' sets done':'Start or log today’s training session')+'</span></span>'
+    +'<span class="menu-chevron" aria-hidden="true">›</span>'
+   +'</button>'
+   +'<button type="button" class="menu-item" onclick="go(\'favourites\')">'
+    +'<span class="menu-icon">'+ICONS.fav+'</span>'
+    +'<span class="menu-text"><span class="menu-title">Favourite Exercises</span><span class="menu-sub">Animated machine & bodyweight guides ('+CATALOG.length+' exercises · '+favourites.length+' favs)</span></span>'
+    +'<span class="menu-chevron" aria-hidden="true">›</span>'
+   +'</button>'
+   +'<button type="button" class="menu-item" onclick="go(\'history\')">'
+    +'<span class="menu-icon">'+ICONS.history+'</span>'
+    +'<span class="menu-text"><span class="menu-title">Workout History</span><span class="menu-sub">View all completed training sessions ('+loggedSessions+')</span></span>'
+    +'<span class="menu-chevron" aria-hidden="true">›</span>'
+   +'</button>'
+  +'</div>'
+  +(todayPlan?'<div class="home-summary"><div><small>Today’s Plan</small><strong>'+escapeText(todayPlan.title)+'</strong><p>'+todayPlan.items.length+' exercises · '+count(todayPlan)+' / '+total(todayPlan)+' sets</p></div><button type="button" onclick="day=new Date();go(\'log\')">Continue</button></div>':'')
+}
+
+function renderTemplates(){
+ main.innerHTML='<div class="topbar centered">'
+   +'<button type="button" class="icon-nav-btn" aria-label="Back" onclick="go(\'home\')">'+ICONS.back+'</button>'
+   +'<div class="topbar-title"><h1>Create / Modify Workout</h1></div>'
+   +'<button type="button" class="icon-nav-btn" aria-label="Create new workout" onclick="editingTemplateId=null;go(\'editTemplate\')">'+ICONS.plus+'</button>'
+  +'</div>'
+  +'<div class="clean-sheet" id="woSheet"></div>'
+
+ const sheet=document.getElementById('woSheet')
+ if(!templates.length){
+  sheet.innerHTML='<div class="wo-empty">'+emptyHistoryArt+'<h2>No workouts yet</h2><p>Tap the + button in the top right to build your own custom workout from '+CATALOG.length+' guided exercises.</p><button type="button" class="primary" style="max-width:240px;margin:auto" onclick="editingTemplateId=null;go(\'editTemplate\')">+ Create workout</button></div>'
   return
  }
+
+ const list=document.createElement('div')
+ list.className='wo-list'
+ templates.forEach(tpl=>{
+  const firstType=tpl.items[0]?matchExerciseType(tpl.items[0].name,tpl.items[0].icon):'generic'
+  const totalSets=tpl.items.reduce((a,x)=>a+x.sets,0)
+  const row=document.createElement('button')
+  row.type='button'
+  row.className='wo-row'
+  row.onclick=()=>{editingTemplateId=tpl.id;go('editTemplate')}
+  row.innerHTML='<span class="wo-thumb">'+renderExerciseSVG(firstType,{dark:true})+'</span>'
+   +'<span class="wo-info"><span class="wo-name">'+escapeText(tpl.title)+'</span><span class="wo-meta">'+tpl.items.length+' exercise'+(tpl.items.length===1?'':'s')+' · '+totalSets+' sets</span></span>'
+  list.append(row)
+ })
+ sheet.append(list)
+ refreshAnimNodes()
+}
+
+function renderLog(){
  const start=-((day.getDay()+6)%7)
- main.innerHTML+='<div class="row"><h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2><div><button aria-label="Previous week" onclick="select(-7)">‹</button> <button onclick="day=new Date();render()">Today</button> <button aria-label="Next week" onclick="select(7)">›</button></div></div><div class="days">'+Array.from({length:7},(_,i)=>{
-  const n=start+i,d=move(day,n)
-  return '<button class="'+(n?'':'active')+'" onclick="select('+n+')"><small>'+fmt(d,{weekday:'short'})+'</small>'+d.getDate()+'<i class="'+(plans[key(d)]?'dot':'')+'"></i></button>'
- }).join('')+'</div>'
+ main.innerHTML=topBar('Log Workout',fmt(day,{month:'long',year:'numeric'}))
+  +'<div class="row"><h2>'+fmt(day,{month:'long',year:'numeric'})+'</h2><div><button type="button" aria-label="Previous week" onclick="selectDay(-7)">‹</button> <button type="button" onclick="day=new Date();render()">Today</button> <button type="button" aria-label="Next week" onclick="selectDay(7)">›</button></div></div>'
+  +'<div class="days">'+Array.from({length:7},(_,i)=>{
+   const n=start+i,d=move(day,n)
+   return '<button type="button" class="'+(n?'':'active')+'" onclick="selectDay('+n+')"><small>'+fmt(d,{weekday:'short'})+'</small>'+d.getDate()+'<i class="'+(plans[key(d)]?'dot':'')+'"></i></button>'
+  }).join('')+'</div>'
+
  const p=current()
  const heading=key(day)===key(new Date())?'Today':fmt(day,{weekday:'long',month:'short',day:'numeric'})
  if(!p){
-  main.innerHTML+='<div class="hero rest">'+heroRestArt+'<small>'+heading+'</small><h1>Rest day</h1><p>No workout planned. Recover and recharge.</p><button class="primary" onclick="edit(false)">+ Plan workout</button></div><button class="link" onclick="edit(true)">Use full body template</button>'
+  main.innerHTML+='<div class="hero rest">'+heroRestArt+'<small>'+heading+'</small><h1>Rest day</h1><p>No workout planned for this day. Pick a template or build one from the library.</p><button type="button" class="primary" onclick="go(\'editDay\')">+ Plan custom workout</button></div>'
+  if(templates.length){
+   main.innerHTML+='<div class="row section"><h2>Start from a template</h2></div>'
+   templates.forEach(t=>{
+    main.innerHTML+='<button type="button" class="row card" style="width:100%;text-align:left" onclick="applyTemplateToSelectedDay(\''+t.id+'\')"><span class="name"><strong>'+escapeText(t.title)+'</strong><small>'+t.items.length+' exercises</small></span><span>Use ›</span></button>'
+   })
+  }
   return
  }
+
  const isComplete=total(p)>0&&total(p)===count(p)
- main.innerHTML+='<div class="hero'+(isComplete?' complete':'')+'">'+(isComplete?heroCompleteArt:heroWorkoutArt)+'<small>'+heading+'</small><h1>'+escapeText(p.title)+'</h1><p>'+p.items.length+' exercises · '+count(p)+' of '+total(p)+' sets done</p><progress value="'+count(p)+'" max="'+total(p)+'"></progress><small>'+(isComplete?'✓ Workout complete':'Tap a set to log it · tap an icon to view form')+'</small></div><div class="row section"><h2>Exercises</h2><button class="link" onclick="edit(false)">Edit workout</button></div>'
+ main.innerHTML+='<div class="hero'+(isComplete?' complete':'')+'">'+(isComplete?heroCompleteArt:heroWorkoutArt)+'<small>'+heading+'</small><h1>'+escapeText(p.title)+'</h1><p>'+p.items.length+' exercises · '+count(p)+' of '+total(p)+' sets done</p><progress value="'+count(p)+'" max="'+total(p)+'"></progress><small>'+(isComplete?'✓ Workout complete':'Tap a set to log · tap icon for animated guide')+'</small></div>'
+  +'<div class="row section"><h2>Exercises</h2><button type="button" class="link" onclick="go(\'editDay\')">Edit workout</button></div>'
+
  p.items.forEach((x,i)=>{
-  const type=matchExerciseType(x.name,x.icon)
+  const g=getExerciseGuide(x.name,x.icon)
   const allDone=x.sets>0&&x.checked.length>=x.sets
-  main.innerHTML+='<div class="card"><div class="ex-head">'
-   +'<button type="button" class="ex-icon'+(allDone?' complete':'')+'" aria-label="View '+escapeText(x.name)+' form animation" onclick="openFormModal('+i+')">'+renderExerciseSVG(type,{dark:allDone})+'</button>'
-   +'<div class="ex-meta"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps · '+escapeText(EXERCISES[type].label)+'</small></div>'
+  const fav=isFav(g.title)
+  const card=document.createElement('div')
+  card.className='card'
+  card.innerHTML='<div class="ex-head">'
+   +'<button type="button" class="ex-icon'+(allDone?' complete':'')+'" aria-label="View '+escapeText(x.name)+' animated guide" onclick="openPlanItemGuide('+i+')">'+renderExerciseSVG(g.rig,{dark:allDone})+'</button>'
+   +'<div class="ex-meta" style="cursor:pointer" onclick="openPlanItemGuide('+i+')"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps · '+escapeText(g.equipment)+'</small></div>'
+   +'<button type="button" class="fav-btn'+(fav?' is-fav':'')+'" aria-label="'+(fav?'Remove from favourites':'Add to favourites')+'">'+(fav?ICONS.heartFilled:ICONS.heartOutline)+'</button>'
    +'</div><div class="sets">'+Array.from({length:x.sets},(_,j)=>{
-   const done=x.checked.includes(j)
-   return '<button aria-label="Set '+(j+1)+'" aria-pressed="'+done+'" class="'+(done?'done':'')+'" onclick="toggle('+i+','+j+')">'+(done?'✓':j+1)+'</button>'
-  }).join('')+'</div></div>'
+    const done=x.checked.includes(j)
+    return '<button type="button" aria-label="Set '+(j+1)+'" aria-pressed="'+done+'" class="'+(done?'done':'')+'" onclick="toggleSet('+i+','+j+')">'+(done?'✓':j+1)+'</button>'
+   }).join('')+'</div>'
+  card.querySelector('.fav-btn').onclick=()=>toggleFav(g.title)
+  main.append(card)
  })
+ refreshAnimNodes()
 }
 
-function parseDate(k){const [y,m,d]=k.split('-');return new Date(y,m-1,d,12)}
-function openDay(k){day=parseDate(k);historyOpen=false;render()}
+function renderFavourites(){
+ main.innerHTML=topBar('Exercise Guides','Tap any exercise for live animated guide')
+  +'<div class="seg" role="tablist">'
+   +'<button type="button" id="tabFav" class="'+(favTab==='favs'?'active':'')+'">Favourites ('+favourites.length+')</button>'
+   +'<button type="button" id="tabAll" class="'+(favTab==='all'?'active':'')+'">All Exercises ('+CATALOG.length+')</button>'
+  +'</div>'
+  +'<div class="search-wrap"><input id="libSearch" class="search-input" type="search" value="'+escapeText(libQuery)+'" placeholder="Search exercises, machines, muscles..."></div>'
+  +'<div class="chips" id="libChips"></div>'
+  +'<div class="count-line" id="libCount"></div>'
+  +'<div id="libList"></div>'
 
-function add(x=exercise(),index=-1){
+ const tabFav=document.getElementById('tabFav')
+ const tabAll=document.getElementById('tabAll')
+ const searchEl=document.getElementById('libSearch')
+ const chipsEl=document.getElementById('libChips')
+ const countEl=document.getElementById('libCount')
+ const listEl=document.getElementById('libList')
+
+ function refreshList(){
+  tabFav.textContent='Favourites ('+favourites.length+')'
+  const matched=filterCatalog(libQuery,libCat,favTab==='favs')
+  countEl.textContent=matched.length+' exercise'+(matched.length===1?'':'s')+(libCat!=='All'?' · '+libCat:'')+' · Tap any row for live animated guide'
+  buildAZList(listEl,matched,{
+   mode:'browse',
+   limit:libLimit,
+   emptyText:favTab==='favs'?'No favourite exercises yet. Tap the heart on any exercise in All Exercises to save it here.':'No exercises match your search.',
+   onFavChange(){
+    tabFav.textContent='Favourites ('+favourites.length+')'
+    if(favTab==='favs')refreshList()
+   },
+   onLoadMore(){libLimit+=80;refreshList()}
+  })
+ }
+
+ tabFav.onclick=()=>{favTab='favs';libLimit=60;renderFavourites()}
+ tabAll.onclick=()=>{favTab='all';libLimit=60;renderFavourites()}
+ searchEl.oninput=()=>{libQuery=searchEl.value;libLimit=60;refreshList()}
+ CATEGORIES.forEach(c=>{
+  const b=document.createElement('button')
+  b.type='button'
+  b.className='chip'+(c===libCat?' active':'')
+  b.textContent=c
+  b.onclick=()=>{libCat=c;libLimit=60;renderFavourites()}
+  chipsEl.append(b)
+ })
+ refreshList()
+}
+
+function renderHistory(){
+ main.innerHTML=topBar('Workout History','All logged training sessions')
+ const dates=Object.keys(plans).filter(k=>count(plans[k])).sort((a,b)=>parseDate(b)-parseDate(a))
+ if(!dates.length){
+  main.innerHTML+='<div class="empty">'+emptyHistoryArt+'<p>Check off your first set in Log Workout to see your history here.</p><button type="button" class="primary" onclick="day=new Date();go(\'log\')">Go to Log Workout</button></div>'
+  return
+ }
+ for(const k of dates){
+  const p=plans[k]
+  const doneSets=count(p),allSets=total(p)
+  main.innerHTML+='<button type="button" class="row card" style="width:100%;text-align:left" onclick="openDay(\''+k+'\')"><span class="name"><strong>'+escapeText(p.title)+'</strong><small>'+fmt(parseDate(k),{dateStyle:'medium'})+' · '+p.items.length+' exercises</small></span><span class="tag-pill">'+doneSets+' / '+allSets+' sets ›</span></button>'
+ }
+}
+
+function addEditorRow(x=exercise(),index=-1){
  const box=document.createElement('section')
  box.className='card'
  box.dataset.index=index
  box.dataset.icon=x.icon||''
  const initType=matchExerciseType(x.name,x.icon)
- box.innerHTML='<div class="edit-head"><button type="button" class="icon-pick-btn" aria-label="Choose exercise animation">'+renderExerciseSVG(initType)+'<span>✎</span></button><label>Exercise<input required pattern=".*\\S.*" maxlength="60" value="'+escapeText(x.name)+'"></label></div><div class="row"><label>Sets<input required type="number" min="1" max="30" value="'+x.sets+'"></label><label>Reps<input required type="number" min="1" max="999" value="'+x.reps+'"></label><button type="button" class="danger" onclick="this.closest(\'section\').remove()">Remove</button></div>'
+ box.innerHTML='<div class="edit-head"><button type="button" class="icon-pick-btn" aria-label="View animated guide">'+renderExerciseSVG(initType)+'<span>▶</span></button><label>Exercise<input required pattern=".*\\S.*" maxlength="90" value="'+escapeText(x.name)+'" placeholder="e.g. Lat Pulldown Machine Wide Grip"></label></div><div class="row"><label>Sets<input required type="number" min="1" max="30" value="'+x.sets+'"></label><label>Reps<input required type="number" min="1" max="999" value="'+x.reps+'"></label><button type="button" class="danger" onclick="this.closest(\'section\').remove();refreshAnimNodes()">Remove</button></div>'
  const nameInput=box.querySelector('input')
- nameInput.oninput=()=>updateEditIcon(box)
- box.querySelector('.icon-pick-btn').onclick=()=>openIconPicker(box)
+ nameInput.oninput=()=>{box.dataset.icon='';updateEditIcon(box)}
+ box.querySelector('.icon-pick-btn').onclick=()=>{
+  const v=nameInput.value.trim()
+  if(v)openGuideModal({name:v,type:box.dataset.icon})
+  else openExercisePicker(chosen=>{
+   if(!chosen.length)return
+   nameInput.value=chosen[0].name
+   box.dataset.icon=chosen[0].rig
+   updateEditIcon(box)
+  },box)
+ }
  document.querySelector('article').append(box)
+ refreshAnimNodes()
 }
 
-function edit(template){
- closeModal()
- const p=current()||(template?starter():{title:'',items:[exercise()]})
- main.innerHTML='<div class="row"><h2>'+fmt(day,{dateStyle:'medium'})+'</h2><button onclick="render()">Cancel</button></div><form><label>Workout name<input required pattern=".*\\S.*" maxlength="45" value="'+escapeText(p.title)+'"></label><article></article><button type="button" onclick="add()">+ Add exercise</button><button class="primary">Save workout</button><p role="alert"></p></form>'+(current()?'<button class="danger" onclick="this.nextElementSibling.hidden=false">Delete workout</button><div hidden>Delete this workout and its logged sets? <button class="danger" onclick="delete plans[key(day)];save()">Yes, delete</button><button onclick="render()">Cancel</button></div>':'')
- p.items.forEach(add)
+function renderEditor(mode){
+ const isTpl=mode==='template'
+ const existing=isTpl?(editingTemplateId?templates.find(t=>t.id===editingTemplateId):null):current()
+ const p=existing||{title:'',items:[]}
+ const backTarget=isTpl?'templates':'log'
+ main.innerHTML=topBar(isTpl?(existing?'Modify Workout':'Create Workout'):'Edit Workout',isTpl?'Template builder':fmt(day,{dateStyle:'medium'}),backTarget)
+  +'<form><label>Workout name<input required pattern=".*\\S.*" maxlength="50" value="'+escapeText(p.title)+'" placeholder="e.g. Upper Body, Leg Day"></label><article></article>'
+  +'<div class="add-btns">'
+   +'<button type="button" class="dark-btn" style="margin:0" id="browseLibBtn">+ Browse Library ('+CATALOG.length+')</button>'
+   +'<button type="button" class="soft-btn" onclick="addEditorRow()">+ Custom</button>'
+  +'</div>'
+  +'<button class="primary">Save workout</button><p role="alert" style="color:#a32e21;margin-top:8px;font-size:13.5px"></p></form>'
+  +(existing?'<button type="button" class="danger" onclick="this.nextElementSibling.hidden=false">Delete workout</button><div hidden style="margin-top:8px">Delete this workout? <button type="button" class="danger" id="confirmDel">Yes, delete</button> <button type="button" class="soft-btn" onclick="go(\''+backTarget+'\')">Cancel</button></div>':'')
+
+ p.items.forEach(addEditorRow)
+ document.getElementById('browseLibBtn').onclick=()=>{
+  openExercisePicker(chosen=>{
+   chosen.forEach(item=>addEditorRow(exercise(item.name,3,10,item.rig)))
+  })
+ }
+
+ const delBtn=document.getElementById('confirmDel')
+ if(delBtn)delBtn.onclick=()=>{
+  if(isTpl){
+   const idx=templates.findIndex(t=>t.id===editingTemplateId)
+   if(idx>=0)templates.splice(idx,1)
+   persistAll();go('templates')
+  }else{
+   delete plans[key(day)]
+   persistAll();go('log')
+  }
+ }
+
  document.querySelector('form').onsubmit=e=>{
   e.preventDefault()
   const items=Array.from(document.querySelectorAll('section'),box=>{
    const [name,sets,reps]=box.querySelectorAll('input')
-   const x=exercise(name.value.trim(),+sets.value,+reps.value,box.dataset.icon||'')
+   const x=exercise(name.value.trim(),+sets.value,+reps.value,box.dataset.icon||matchExerciseType(name.value.trim()))
    const old=p.items[box.dataset.index]
-   if(old && old.name===x.name && old.reps===x.reps)x.checked=old.checked.filter(j=>j<x.sets)
+   if(!isTpl&&old&&old.name===x.name&&old.reps===x.reps)x.checked=old.checked.filter(j=>j<x.sets)
    return x
   })
   const alert=document.querySelector('[role=alert]')
-  if(!items.length){alert.textContent='Add at least one exercise.';return}
-  const next={title:e.target.elements[0].value.trim(),items}
-  if(count(next)<count(p) && !alert.textContent.startsWith('Saving')){
-   alert.textContent='Saving will remove logs for changed or deleted sets. Tap Save again to confirm.';return
+  if(!items.length){alert.textContent='Add at least one exercise from the library or tap + Custom.';return}
+  const title=e.target.elements[0].value.trim()
+  if(isTpl){
+   if(existing){existing.title=title;existing.items=items}
+   else templates.unshift({id:'tpl-'+Date.now(),title,items})
+   persistAll();go('templates')
+  }else{
+   const next={title,items}
+   if(existing&&count(next)<count(p)&&!alert.textContent.startsWith('Saving')){
+    alert.textContent='Saving will remove logs for changed or deleted sets. Tap Save again to confirm.';return
+   }
+   plans[key(day)]=next;persistAll();go('log')
   }
-  plans[key(day)]=next;save();scrollTo(0,0)
  }
- scrollTo(0,0)
 }
-save()
+
+function render(){
+ closeAllModals()
+ animNodes=[]
+ if(screen==='home')renderHome()
+ else if(screen==='templates')renderTemplates()
+ else if(screen==='editTemplate')renderEditor('template')
+ else if(screen==='log')renderLog()
+ else if(screen==='editDay')renderEditor('day')
+ else if(screen==='favourites')renderFavourites()
+ else if(screen==='history')renderHistory()
+}
+
+persistAll()
+render()
 </script></html>
