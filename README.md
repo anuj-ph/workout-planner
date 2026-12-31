@@ -18,9 +18,15 @@ Choose **Plan workout** or **Edit workout**, then **Add exercise**. Search by ex
 
 Open **How to do it** in the picker or a saved workout for offline start and movement illustrations. These are simplified diagrams. Check the setup instructions on your machine and work within a comfortable range.
 
+### Lot 2 inventory
+
+The library now contains **695 selectable entries**. The 11 screenshots showed 231 rows in filename order (7, 9, 23, 24, 25, 24, 25, 24, 20, 25, 25). Overlapping screenshots repeated 18 rows, leaving 213 distinct labels. Ab Crunch Machine and Ab Roller were already in the picker.
+
+The 211 additions include 21 under A, 65 under B, 53 under C and 72 under D. Dynamic Calf Stretch joins the previous batch at Dynamic Chest Stretch. The partial Alternating Hang Clean row was readable in full in the next screenshot. Bar Dip, Battle Ropes and Dumbbell Swiss Ball Chest Press use suggested muscle groups. Decline Reverses Crunch was corrected to Decline Reverse Crunch.
+
 ### Lot 1 inventory
 
-The picker has 484 distinct labels. The 21 screenshots contained 482 rows, including 19 already in the first release. Ab Crunch Machine and Ab Roller are the two earlier exercises outside this batch. Counts include rest and class entries. Similar labels with separate source rows are preserved, including both incline push-up entries.
+The first batch brought the picker to 484 distinct labels. The 21 screenshots contained 482 rows, including 19 already in the first release. Ab Crunch Machine and Ab Roller are the two earlier exercises outside this batch. Counts include rest and class entries. Similar labels with separate source rows are preserved, including both incline push-up entries.
 
 | Screenshots in filename order | Selectable rows per screenshot |
 |---|---|
