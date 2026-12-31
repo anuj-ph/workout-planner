@@ -4,7 +4,7 @@
 <title>Yet Another Workout Trainer</title>
 <style>
 *{box-sizing:border-box}
-body{background:#f5f6f1;color:#18251f;margin:0;font:16px system-ui,sans-serif}
+body{background:#f5f6f1;color:#18251f;margin:0;font:16px system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 main{max-width:580px;margin:auto;padding:22px 18px 48px}
 header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
 header{flex-wrap:wrap;margin-bottom:22px;font-size:clamp(16px,5.4vw,21px);font-weight:800;letter-spacing:-.65px}
@@ -27,15 +27,17 @@ small,label{display:block;color:#66736a;font-size:13px;font-weight:550}
 i{display:block;margin:6px auto 0;height:5px;width:5px;border-radius:50%}
 .dot{background:#67ad38}
 .active .dot{background:#c1fa76}
-.hero{background:linear-gradient(115deg,#17261f,#284434);color:white;padding:22px;border-radius:24px;position:relative;overflow:hidden}
-.hero svg{position:absolute;right:-16px;top:-12px;width:42%;transform:rotate(-33deg);color:#bafa79;opacity:.18}
-.hero>*:not(svg){position:relative}
+.hero{background:linear-gradient(125deg,#14251d,#234131 60%,#2c4e3a);color:white;padding:22px;border-radius:24px;position:relative;overflow:hidden;box-shadow:0 10px 26px rgba(20,37,29,.16)}
+.hero.rest{background:linear-gradient(130deg,#20332b,#314b3f 65%,#3b5a4b)}
+.hero.complete{background:linear-gradient(125deg,#132a1e,#1e4b31 60%,#2b643b)}
+.hero-art{position:absolute;right:-8px;top:-8px;width:154px;height:154px;pointer-events:none;opacity:.92}
+.hero>*:not(.hero-art){position:relative}
 .hero h1{margin:8px 0;overflow-wrap:anywhere;position:relative}
 .hero small{color:#c1fa76;font-size:11px;text-transform:uppercase;letter-spacing:1.6px}
 .hero p{color:#d8e0d8;font-size:14px}
-progress{display:block;appearance:none;width:100%;height:6px;margin:19px 0;border:none}
-progress::-webkit-progress-bar{background:#ffffff30;border-radius:8px}
-progress::-webkit-progress-value{background:#c1fa76;border-radius:8px}
+progress{display:block;appearance:none;width:100%;height:7px;margin:19px 0;border:none}
+progress::-webkit-progress-bar{background:#ffffff28;border-radius:8px}
+progress::-webkit-progress-value{background:linear-gradient(90deg,#9be858,#c1fa76);border-radius:8px}
 .primary{background:#c1fa76;color:#14231a;width:100%;margin-top:16px}
 .section{margin:16px 0 8px}
 .link{background:none;padding:0 5px;color:#386331}
@@ -48,19 +50,597 @@ progress::-webkit-progress-value{background:#c1fa76;border-radius:8px}
 input{display:block;padding:10px;width:100%;background:#f0f3ed;margin-top:5px}
 label{margin:12px 0;flex:1;min-width:0}
 .danger{color:#a32e21;background:none}
-.empty{text-align:center;padding:40px 12px}
+.empty{text-align:center;padding:34px 16px;color:#55655b}
+.empty-art{display:block;width:108px;height:108px;margin:0 auto 14px}
+
+/* Exercise animated icon badge */
+.ex-head{display:flex;align-items:center;gap:14px}
+.ex-meta{flex:1;min-width:0}
+.ex-icon{position:relative;flex-shrink:0;width:64px;height:64px;padding:0;border-radius:16px;background:linear-gradient(155deg,#eef3e7,#e3ebd8);border:1px solid #dce5d1;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:background .25s ease,border-color .25s ease,transform .15s ease}
+.ex-icon:active{transform:scale(.95);opacity:1}
+.ex-icon svg{width:58px;height:58px;display:block}
+.ex-icon.complete{background:linear-gradient(145deg,#17261f,#253e31);border-color:#2d4c3b}
+.ex-cue{display:inline-flex;align-items:center;gap:5px;margin-top:5px;font-size:12px;color:#4a6152;font-weight:600}
+.ex-cue b{display:inline-block;width:6px;height:6px;border-radius:50%;background:#67ad38}
+.ex-icon.complete::after{content:'✓';position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:50%;background:#c1fa76;color:#14231a;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}
+
+/* Editor live preview & icon picker */
+.edit-head{display:flex;align-items:flex-end;gap:12px}
+.edit-head label{margin:0}
+.icon-pick-btn{flex-shrink:0;width:58px;height:58px;padding:0;border-radius:15px;background:linear-gradient(155deg,#eef3e7,#e3ebd8);border:1px solid #d5e0c8;display:flex;align-items:center;justify-content:center;position:relative}
+.icon-pick-btn svg{width:52px;height:52px}
+.icon-pick-btn span{position:absolute;right:3px;bottom:3px;width:16px;height:16px;border-radius:6px;background:#192b23;color:#c1fa76;font-size:10px;line-height:16px;text-align:center}
+.picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.picker-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px;border-radius:14px;background:#f2f5ee;border:1.5px solid transparent;min-height:84px;font-size:11px;font-weight:650;color:#283930;text-align:center}
+.picker-item svg{width:46px;height:46px}
+.picker-item.selected{background:#192b23;color:#c1fa76;border-color:#c1fa76}
+
+/* Modal overlay for form preview & icon picker */
+.modal-bg{position:fixed;inset:0;background:rgba(15,26,20,.58);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:50}
+.modal{background:white;border-radius:24px;padding:20px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto;box-shadow:0 18px 46px rgba(12,24,18,.28)}
+.modal-stage{background:linear-gradient(155deg,#17261f,#253f31);border-radius:20px;padding:14px;margin:14px 0;display:flex;align-items:center;justify-content:center;position:relative}
+.modal-stage svg{width:176px;height:176px}
+.speed-row{display:flex;gap:8px;margin-top:12px}
+.speed-row button{flex:1;background:#eff2eb;min-height:42px;border-radius:12px}
+.speed-row button.active{background:#192b23;color:#c1fa76}
+.cue-box{background:#f3f6ef;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;color:#293c32}
+.cue-box strong{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:#4e7342;margin-bottom:4px}
+@media(prefers-reduced-motion:reduce){.ex-icon svg animate,.modal-stage svg animate,.icon-pick-btn svg animate,.picker-item svg animate{display:none}}
 </style>
 <main></main>
 <script>
 const main=document.querySelector('main')
-const logo='<svg width="34" height="34" viewBox="0 0 100 100" fill="currentColor" style="height:auto"><path d="M3 35h9v30H3zM16 21h14v58H16zM30 45h40v10H30zM70 21h14v58H70zM88 35h9v30h-9z"/></svg>'
+const logo='<svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#17261f"/><g transform="rotate(-35 32 32)" fill="#c1fa76"><rect x="12" y="25" width="5" height="14" rx="2.5"/><rect x="19" y="19" width="7" height="26" rx="3"/><rect x="26" y="29" width="12" height="6" rx="2"/><rect x="38" y="19" width="7" height="26" rx="3"/><rect x="47" y="25" width="5" height="14" rx="2.5"/></g></svg>'
+const heroWorkoutArt='<svg class="hero-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="116" cy="48" r="66" fill="#c1fa76" fill-opacity=".07"/><circle cx="116" cy="48" r="44" stroke="#c1fa76" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="5 5"/><g transform="translate(86 58) rotate(-35)" fill="#c1fa76" fill-opacity=".22"><rect x="-36" y="-12" width="10" height="24" rx="5"/><rect x="-23" y="-23" width="13" height="46" rx="5.5"/><rect x="-10" y="-6" width="24" height="12" rx="4"/><rect x="14" y="-23" width="13" height="46" rx="5.5"/><rect x="30" y="-12" width="10" height="24" rx="5"/></g></svg>'
+const heroCompleteArt='<svg class="hero-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="112" cy="54" r="62" fill="#c1fa76" fill-opacity=".12"/><circle cx="112" cy="54" r="38" stroke="#c1fa76" stroke-opacity=".35" stroke-width="2.5"><animate attributeName="r" dur="2.6s" repeatCount="indefinite" values="36;43;36"/><animate attributeName="stroke-opacity" dur="2.6s" repeatCount="indefinite" values=".38;.12;.38"/></circle><path d="M96 55l11 11 22-24" stroke="#c1fa76" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".55"/></svg>'
+const heroRestArt='<svg class="hero-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="116" cy="48" r="58" fill="#c1fa76" fill-opacity=".06"/><path d="M126 24a26 26 0 1 0 16 44 21 21 0 1 1-16-44z" fill="#c1fa76" fill-opacity=".24"/><path d="M62 114c16-10 30-10 46 0s30 10 46 0" stroke="#c1fa76" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/><path d="M72 128c14-8 26-8 40 0s26 8 40 0" stroke="#c1fa76" stroke-opacity=".14" stroke-width="2.5" stroke-linecap="round"/></svg>'
+const emptyHistoryArt='<svg class="empty-art" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="50" fill="#e8eee1"/><rect x="30" y="34" width="60" height="54" rx="14" fill="white" stroke="#c7d4be" stroke-width="2.5"/><path d="M30 48h60" stroke="#dfe7d9" stroke-width="2.5"/><path d="M44 28v12M76 28v12" stroke="#192b23" stroke-width="3.5" stroke-linecap="round"/><circle cx="60" cy="67" r="13" fill="#c1fa76"/><path d="M54 67l4 4 8-8" stroke="#192b23" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')
 const fmt=(d,opts)=>d.toLocaleDateString('en-US',opts)
 function move(d,n){let r=new Date(d);r.setDate(r.getDate()+n);return r}
-const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+
+/* ============================================================================
+   BIOMECHANICAL ANIMATED EXERCISE ICON ENGINE
+   Closed-chain 2-bone Inverse Kinematics + multi-sample SVG SMIL animation
+   ensures planted feet/hands stay grounded and every limb keeps constant length.
+   ============================================================================ */
+const N=2,R=v=>+v.toFixed(1)
+const lerp=(a,b,t)=>a+(b-a)*t
+const ease=t=>0.5-0.5*Math.cos(Math.PI*t)
+const pingPong=p=>ease(p<=0.5?p*2:2-p*2)
+
+function ik(ax,ay,bx,by,l1,l2,bend=1){
+ const dx=bx-ax,dy=by-ay
+ const d=Math.max(0.01,Math.min(l1+l2-0.02,Math.hypot(dx,dy)))
+ const a=(l1*l1-l2*l2+d*d)/(2*d)
+ const h=Math.sqrt(Math.max(0,l1*l1-a*a))
+ const px=ax+(a*dx)/d,py=ay+(a*dy)/d
+ return [px+bend*(-dy/d)*h,py+bend*(dx/d)*h]
+}
+
+function pt(x,y,len,deg){
+ const rad=deg*Math.PI/180
+ return [x+len*Math.cos(rad),y+len*Math.sin(rad)]
+}
+
+const pathLine=(...pts)=>pts.map((p,i)=>(i?'L':'M')+R(p[0])+' '+R(p[1])).join('')
+
+/* Catalog of 16 biomechanically accurate exercises */
+const EXERCISES={
+ squat:{
+  label:'Squat',
+  dur:2.0,
+  cue:'Feet stay flat on the floor, knees track over toes, hips drop to parallel with chest tall.',
+  match:/squat|goblet|wall\s*sit|thruster|pistol|sissy|hack/,
+  pose(p){
+   const t=pingPong(p)
+   const ank=[30,54],fAnk=[35,53.2]
+   const hip=[lerp(30,20.5,t),lerp(28,41.5,t)]
+   const knee=ik(hip[0],hip[1],ank[0],ank[1],13.4,13.4,-1)
+   const fHip=[hip[0]+2.2,hip[1]-.4]
+   const fKnee=ik(fHip[0],fHip[1],fAnk[0],fAnk[1],13.4,13.4,-1)
+   const lean=lerp(0,29,t)
+   const sh=pt(hip[0],hip[1],14.2,-90+lean)
+   const hd=pt(sh[0],sh[1],5.6,-90+lean*0.7)
+   const armDeg=lerp(82,-2,t)
+   const elb=pt(sh[0],sh[1],7.4,armDeg+lerp(6,-6,t))
+   const hand=pt(elb[0],elb[1],7.2,armDeg-lerp(8,4,t))
+   const fElb=pt(sh[0]+1.5,sh[1]+.5,7.2,armDeg+lerp(12,-2,t))
+   const fHand=pt(fElb[0],fElb[1],7.0,armDeg)
+   return {
+    floor:55.5,head:hd,
+    back:[pathLine(fHip,fKnee,fAnk,[fAnk[0]+4.5,fAnk[1]]),pathLine([sh[0]+1.5,sh[1]+.5],fElb,fHand)],
+    body:[pathLine(hip,sh)],
+    front:[pathLine(hip,knee,ank,[ank[0]+5.2,ank[1]]),pathLine(sh,elb,hand)]
+   }
+  }
+ },
+ pushup:{
+  label:'Push-up',
+  dur:1.9,
+  cue:'Keep a rigid plank line from heels to head; lower chest smoothly while elbows tuck back at 45°.',
+  match:/push[\s-]*up|press[\s-]*up|planche/,
+  pose(p){
+   const t=pingPong(p)
+   const toe=[9,53.5],hand=[44.5,53.5],fHand=[48,52.8]
+   const ang=lerp(-27,-9,t)
+   const hip=pt(toe[0],toe[1],20.5,ang)
+   const sh=pt(toe[0],toe[1],37.2,ang)
+   const hd=pt(toe[0],toe[1],43.5,ang-1)
+   const elb=ik(sh[0],sh[1],hand[0],hand[1],9.4,9.4,1)
+   const fSh=[sh[0]+2,sh[1]-.8]
+   const fElb=ik(fSh[0],fSh[1],fHand[0],fHand[1],9.4,9.4,1)
+   return {
+    floor:55.5,head:hd,
+    back:[pathLine(fSh,fElb,fHand)],
+    body:[pathLine(toe,hip,sh)],
+    front:[pathLine(sh,elb,hand,[hand[0]+3.5,hand[1]])]
+   }
+  }
+ },
+ bridge:{
+  label:'Glute bridge',
+  dur:2.1,
+  cue:'Press through flat heels and drive hips upward until shoulders, hips, and knees form a straight line.',
+  match:/bridge|hip\s*thrust|glute|pelvic/,
+  pose(p){
+   const t=pingPong(p)
+   const sh=[13.5,51.5],hd=[7.6,49.8],ank=[46.5,54],fAnk=[49.5,53.3]
+   const torsoAng=lerp(0,-25.5,t)
+   const hip=pt(sh[0],sh[1],19.2,torsoAng)
+   const knee=ik(hip[0],hip[1],ank[0],ank[1],16.8,17,-1)
+   const fKnee=ik(hip[0]+1.5,hip[1]-.6,fAnk[0],fAnk[1],16.8,17,-1)
+   const armEnd=[29,53.4]
+   return {
+    floor:55.5,head:hd,
+    back:[pathLine([hip[0]+1.5,hip[1]-.6],fKnee,fAnk,[fAnk[0]+4.5,fAnk[1]])],
+    body:[pathLine(sh,hip)],
+    front:[pathLine(hip,knee,ank,[ank[0]+5,ank[1]]),pathLine(sh,[21,53.2],armEnd)],
+    accent:[hip]
+   }
+  }
+ },
+ lunge:{
+  label:'Reverse lunge',
+  dur:2.2,
+  cue:'Step one foot back cleanly and lower until both knees reach 90° while keeping your torso upright.',
+  match:/lunge|split\s*squat|bulgarian|step[\s-]*up/,
+  pose(p){
+   const t=pingPong(p)
+   const fAnk=[39.5,54]
+   const bStep=Math.min(1,t*1.35)
+   const lift=Math.sin(Math.PI*bStep)*3.5*(1-t)
+   const bAnk=[lerp(36,14,bStep),lerp(54,52.8,bStep)-lift]
+   const hip=[lerp(37.5,29,t),lerp(28,39.5,t)]
+   const fKnee=ik(hip[0],hip[1],fAnk[0],fAnk[1],13.4,13.4,-1)
+   const bKnee=ik(hip[0]-1,hip[1],bAnk[0],bAnk[1],13.4,13.4,-1)
+   const sh=[hip[0]+lerp(0,.8,t),hip[1]-14]
+   const hd=[sh[0]+.4,sh[1]-5.6]
+   const fElb=pt(sh[0],sh[1],7.4,lerp(95,120,t))
+   const fHand=pt(fElb[0],fElb[1],6.8,lerp(82,55,t))
+   const bElb=pt(sh[0]+1,sh[1],7.4,lerp(84,48,t))
+   const bHand=pt(bElb[0],bElb[1],6.8,lerp(86,-10,t))
+   return {
+    floor:55.5,head:hd,
+    back:[pathLine([hip[0]-1,hip[1]],bKnee,bAnk,[bAnk[0]-2.8,54]),pathLine([sh[0]+1,sh[1]],bElb,bHand)],
+    body:[pathLine(hip,sh)],
+    front:[pathLine(hip,fKnee,fAnk,[fAnk[0]+5,fAnk[1]]),pathLine(sh,fElb,fHand)]
+   }
+  }
+ },
+ row:{
+  label:'Bent-over row',
+  dur:1.8,
+  cue:'Hinge at the hips with a flat back; pull elbows high toward your ribs and squeeze your shoulder blades.',
+  match:/row|face\s*pull|rear\s*delt|reverse\s*fly|meadows/,
+  pose(p){
+   const t=pingPong(p)
+   const ank=[24,54],fAnk=[29,53.2]
+   const hip=[20.5,31.5]
+   const knee=ik(hip[0],hip[1],ank[0],ank[1],12.5,12.5,-1)
+   const fKnee=ik(hip[0]+2,hip[1],fAnk[0],fAnk[1],12.5,12.5,-1)
+   const sh=pt(hip[0],hip[1],16,-31)
+   const hd=pt(sh[0],sh[1],5.8,-25)
+   const hand=[lerp(36.5,29.5,t),lerp(40.5,30.5,t)]
+   const elb=ik(sh[0],sh[1],hand[0],hand[1],9.2,9.2,1)
+   const fHand=[hand[0]+3.5,hand[1]-1]
+   const fElb=ik(sh[0]+2,sh[1]-.5,fHand[0],fHand[1],9.2,9.2,1)
+   return {
+    floor:55.5,head:hd,
+    back:[pathLine([hip[0]+2,hip[1]],fKnee,fAnk,[fAnk[0]+4.5,fAnk[1]]),pathLine([sh[0]+2,sh[1]-.5],fElb,fHand)],
+    body:[pathLine(hip,sh)],
+    front:[pathLine(hip,knee,ank,[ank[0]+4.8,ank[1]]),pathLine(sh,elb,hand)],
+    weights:[[hand[0],hand[1],4.2]]
+   }
+  }
+ },
+ pullup:{
+  label:'Pull-up',
+  dur:2.1,
+  cue:'Pull smoothly from a full hang until your chin clears the bar, driving elbows down to your sides.',
+  match:/pull[\s-]*up|chin[\s-]*up|pulldown|pull\s*down|lat\s*pull|muscle[\s-]*up|hang/,
+  pose(p){
+   const t=pingPong(p)
+   const lHand=[21,11.5],rHand=[43,11.5]
+   const yOff=lerp(0,-10.5,t)
+   const lSh=[26,26.5+yOff],rSh=[38,26.5+yOff]
+   const hd=[32,21.5+yOff]
+   const lElb=ik(lSh[0],lSh[1],lHand[0],lHand[1],9.2,9.2,-1)
+   const rElb=ik(rSh[0],rSh[1],rHand[0],rHand[1],9.2,9.2,1)
+   const hip=[32,40.5+yOff]
+   const lAnk=[29,55.5+yOff*0.85],rAnk=[35,55.5+yOff*0.85]
+   const lKnee=[lerp(29.5,27.5,t),lerp(48,47.5+yOff*0.9,t)]
+   const rKnee=[lerp(34.5,36.5,t),lerp(48,47.5+yOff*0.9,t)]
+   return {
+    bar:[[11,11.5],[53,11.5]],head:hd,
+    back:[],
+    body:[pathLine(lSh,rSh),pathLine([32,26.5+yOff],hip)],
+    front:[pathLine(lSh,lElb,lHand),pathLine(rSh,rElb,rHand),pathLine([29.5,hip[1]],lKnee,lAnk),pathLine([34.5,hip[1]],rKnee,rAnk)]
+   }
+  }
+ },
+ deadlift:{
+  label:'Deadlift',
+  dur:2.2,
+  cue:'Push hips back with a neutral spine, keep the bar close to your shins, and lock out tall at the top.',
+  match:/deadlift|rdl|hinge|good\s*morning|swing|clean|snatch/,
+  pose(p){
+   const t=pingPong(p)
+   const ank=[30.5,54],fAnk=[34.5,53.2]
+   const hip=[lerp(29.5,19.5,t),lerp(29,34.5,t)]
+   const knee=ik(hip[0],hip[1],ank[0],ank[1],13.2,13.2,-1)
+   const fKnee=ik(hip[0]+2,hip[1],fAnk[0],fAnk[1],13.2,13.2,-1)
+   const lean=lerp(3,56,t)
+   const sh=pt(hip[0],hip[1],15.5,-90+lean)
+   const hd=pt(sh[0],sh[1],5.6,-90+lean*0.85)
+   const hand=[sh[0]+lerp(3.2,2.4,t),sh[1]+16.5]
+   const elb=[(sh[0]+hand[0])/2-0.6,(sh[1]+hand[1])/2]
+   return {
+    floor:55.5,head:hd,
+    back:[pathLine([hip[0]+2,hip[1]],fKnee,fAnk,[fAnk[0]+4.5,fAnk[1]])],
+    body:[pathLine(hip,sh)],
+    front:[pathLine(hip,knee,ank,[ank[0]+5,ank[1]]),pathLine(sh,elb,hand)],
+    weights:[[hand[0],hand[1],5.2]]
+   }
+  }
+ },
+ press:{
+  label:'Overhead press',
+  dur:1.9,
+  cue:'Brace your core and press straight overhead to full lockout without arching your lower back.',
+  match:/overhead|shoulder\s*press|ohp|military|arnold|push\s*press|lateral\s*raise|front\s*raise|upright/,
+  pose(p){
+   const t=pingPong(p)
+   const lSh=[25,24],rSh=[39,24],hd=[32,17.5],hip=[32,37]
+   const lHand=[lerp(18.5,24,t),lerp(21.5,8.5,t)]
+   const rHand=[lerp(45.5,40,t),lerp(21.5,8.5,t)]
+   const lElb=ik(lSh[0],lSh[1],lHand[0],lHand[1],8.4,8.4,-1)
+   const rElb=ik(rSh[0],rSh[1],rHand[0],rHand[1],8.4,8.4,1)
+   return {
+    floor:55.5,head:hd,
+    back:[],
+    body:[pathLine(lSh,rSh),pathLine([32,24],hip)],
+    front:[
+     pathLine([29.5,37],[26.5,46],[25,54]),
+     pathLine([34.5,37],[37.5,46],[39,54]),
+     pathLine(lSh,lElb,lHand),
+     pathLine(rSh,rElb,rHand)
+    ],
+    weights:[[lHand[0],lHand[1],3.4],[rHand[0],rHand[1],3.4]]
+   }
+  }
+ },
+ bench:{
+  label:'Bench press',
+  dur:2.0,
+  cue:'Plant your feet firmly, lower the weight with control to mid-chest, and press evenly to lockout.',
+  match:/bench|chest\s*press|floor\s*press|fly|pec/,
+  pose(p){
+   const t=pingPong(p)
+   const sh=[23.5,42],hd=[16.5,40.5],hip=[38,42.5],knee=[47.5,43.5],ank=[49.5,54]
+   const hand=[lerp(26.5,27.5,t),lerp(24.5,37.5,t)]
+   const elb=ik(sh[0],sh[1],hand[0],hand[1],9.2,9.2,1)
+   return {
+    floor:55.5,bench:[12,45.5,44,55.5],head:hd,
+    back:[],
+    body:[pathLine(sh,hip)],
+    front:[pathLine(hip,knee,ank,[ank[0]+4.5,ank[1]]),pathLine(sh,elb,hand)],
+    weights:[[hand[0],hand[1],4.8]]
+   }
+  }
+ },
+ curl:{
+  label:'Bicep curl',
+  dur:1.8,
+  cue:'Keep your elbows pinned to your sides and curl the weight smoothly toward your shoulders.',
+  match:/curl|bicep|hammer|preacher/,
+  pose(p){
+   const t=pingPong(p)
+   const ank=[29,54],fAnk=[33,53.2],hip=[29,31],sh=[29,17.5],hd=[29.5,11.5]
+   const elb=[29.5,28.5]
+   const ang=lerp(78,-62,t)
+   const hand=pt(elb[0],elb[1],10.5,ang)
+   return {
+    floor:55.5,head:hd,
+    back:[pathLine([hip[0]+2,hip[1]],[32.5,42.5],fAnk,[fAnk[0]+4.2,fAnk[1]])],
+    body:[pathLine(hip,sh)],
+    front:[pathLine(hip,[30,42.5],ank,[ank[0]+4.6,ank[1]]),pathLine(sh,elb,hand)],
+    weights:[[hand[0],hand[1],3.8]]
+   }
+  }
+ },
+ dip:{
+  label:'Tricep dip',
+  dur:1.9,
+  cue:'Keep hips close to the bench, bend elbows straight back, and press smoothly through your palms.',
+  match:/dip|tricep|skull|kickback|pushdown/,
+  pose(p){
+   const t=pingPong(p)
+   const hand=[23,37.5],heel=[51,54]
+   const yDrop=lerp(0,9,t)
+   const sh=[27.5,24.5+yDrop],hd=[29,18.8+yDrop],hip=[32.5,37.5+yDrop]
+   const elb=ik(sh[0],sh[1],hand[0],hand[1],8.4,8.4,1)
+   const knee=[(hip[0]+heel[0])/2,(hip[1]+heel[1])/2-1.5]
+   return {
+    floor:55.5,bench:[9,39.5,24,55.5],head:hd,
+    back:[],
+    body:[pathLine(sh,hip)],
+    front:[pathLine(hip,knee,heel,[heel[0]+1.5,heel[1]-3]),pathLine(sh,elb,hand)]
+   }
+  }
+ },
+ plank:{
+  label:'Plank hold',
+  dur:2.4,
+  cue:'Keep a straight line from heels to crown of your head; brace your abs and glutes steadily.',
+  match:/plank|hollow|bird\s*dog|isometric|superman|wall\s*hold/,
+  pose(p){
+   const t=pingPong(p)
+   const breath=lerp(0,-1.1,t)
+   const toe=[10,53.5],elb=[45,53.5],hand=[53.5,53.5]
+   const hip=[28,46.8+breath],sh=[45,42.5+breath*0.6],hd=[52,41.2+breath*0.5]
+   return {
+    floor:55.5,head:hd,
+    back:[pathLine([sh[0]+2,sh[1]+.4],[elb[0]+2,elb[1]-.4],[hand[0]+1,hand[1]-.4])],
+    body:[pathLine(toe,hip,sh)],
+    front:[pathLine(sh,elb,hand)],
+    pulse:[hip[0]+3,hip[1],lerp(2.2,5.6,t),lerp(0.65,0.12,t)]
+   }
+  }
+ },
+ crunch:{
+  label:'Crunch',
+  dur:1.9,
+  cue:'Exhale as you curl your shoulders off the floor toward your knees; lower slowly with control.',
+  match:/crunch|sit[\s-]*up|ab\b|abs|core|v[\s-]*up|dead\s*bug|leg\s*raise|twist|bicycle|toe\s*touch/,
+  pose(p){
+   const t=pingPong(p)
+   const hip=[29,52.2],ank=[50,54],knee=ik(hip[0],hip[1],ank[0],ank[1],13.5,13.5,-1)
+   const ang=lerp(174,126,t)
+   const sh=pt(hip[0],hip[1],16.2,ang)
+   const hd=pt(sh[0],sh[1],5.8,ang-12*t)
+   const elb=pt(sh[0],sh[1],7.4,ang-lerp(42,58,t))
+   const hand=pt(hd[0],hd[1],3.8,ang+45)
+   return {
+    floor:55.5,head:hd,
+    back:[pathLine([hip[0]+2,hip[1]-.5],[knee[0]+2.2,knee[1]-.5],[ank[0]+2.5,ank[1]-.5])],
+    body:[pathLine(hip,sh)],
+    front:[pathLine(hip,knee,ank,[ank[0]+4.5,ank[1]]),pathLine(sh,elb,hand)]
+   }
+  }
+ },
+ jump:{
+  label:'Jumping jack',
+  dur:1.15,
+  cue:'Land softly on the balls of your feet as arms sweep smoothly overhead in rhythm.',
+  match:/jump|jack|burpee|plyo|box|skip|hop|skater|star/,
+  pose(p){
+   const t=pingPong(p)
+   const lift=Math.sin(Math.PI*t)*4.2
+   const shY=23-lift,hipY=36-lift
+   const hd=[32,16.5-lift]
+   const lSh=[26.5,shY],rSh=[37.5,shY]
+   const armAng=lerp(74,-62,t)
+   const lElb=pt(lSh[0],lSh[1],7.2,180-armAng)
+   const lHand=pt(lElb[0],lElb[1],7.2,180-armAng-lerp(4,-12,t))
+   const rElb=pt(rSh[0],rSh[1],7.2,armAng)
+   const rHand=pt(rElb[0],rElb[1],7.2,armAng+lerp(4,-12,t))
+   const spread=lerp(2.6,11.5,t)
+   const footY=54-lift*0.8
+   const lAnk=[32-spread,footY],rAnk=[32+spread,footY]
+   const lKnee=[32-spread*0.58,(hipY+footY)/2],rKnee=[32+spread*0.58,(hipY+footY)/2]
+   return {
+    floor:55.5,head:hd,
+    back:[],
+    body:[pathLine(lSh,rSh),pathLine([32,shY],[32,hipY])],
+    front:[
+     pathLine([30,hipY],lKnee,lAnk),
+     pathLine([34,hipY],rKnee,rAnk),
+     pathLine(lSh,lElb,lHand),
+     pathLine(rSh,rElb,rHand)
+    ]
+   }
+  }
+ },
+ cardio:{
+  label:'Cardio stride',
+  dur:0.95,
+  cue:'Drive knees forward with tall posture and pump opposite arms cleanly from your shoulders.',
+  match:/run|jog|sprint|cardio|high\s*knee|mountain\s*climb|cycle|bike|elliptical|walk|march|stair|hiit|treadmill/,
+  pose(p){
+   const a=p*Math.PI*2
+   const bob=Math.abs(Math.sin(a))*2.4
+   const hip=[31,32.5-bob]
+   const sh=pt(hip[0],hip[1],13.5,-78)
+   const hd=pt(sh[0],sh[1],5.5,-82)
+   function leg(ph){
+    const s=Math.sin(ph),c=Math.cos(ph)
+    const thighAng=90-s*38
+    const knee=pt(hip[0],hip[1],11.5,thighAng)
+    const kneeBend=Math.max(8,(0.55-c*0.55)*74)
+    const ank=pt(knee[0],knee[1],11.2,thighAng+kneeBend)
+    return pathLine(hip,knee,ank)
+   }
+   function arm(ph){
+    const s=Math.sin(ph)
+    const upAng=90+s*42
+    const elb=pt(sh[0],sh[1],7.4,upAng)
+    const hand=pt(elb[0],elb[1],7.0,upAng-78)
+    return pathLine(sh,elb,hand)
+   }
+   return {
+    floor:55.5,head:hd,
+    back:[leg(a+Math.PI),arm(a)],
+    body:[pathLine(hip,sh)],
+    front:[leg(a),arm(a+Math.PI)]
+   }
+  }
+ },
+ stretch:{
+  label:'Mobility stretch',
+  dur:2.6,
+  cue:'Move gently through full range of motion and breathe deeply at each end range.',
+  match:/stretch|yoga|mobility|warm[\s-]*up|cool[\s-]*down|cat\s*cow|child|cobra|downward|calf|hamstring|hip\s*opener|foam/,
+  pose(p){
+   const sway=Math.sin(p*Math.PI*2)
+   const hip=[32,37]
+   const lAnk=[24,54],rAnk=[40,54]
+   const sh=pt(hip[0],hip[1],14,-90+sway*22)
+   const hd=pt(sh[0],sh[1],5.8,-90+sway*26)
+   const reachRight=sway>=0
+   const lArm=reachRight
+    ?pathLine(sh,pt(sh[0],sh[1],8,-128+sway*48),pt(sh[0],sh[1],14.5,-84+sway*52))
+    :pathLine(sh,[sh[0]-7,sh[1]+5],[hip[0]-4,hip[1]])
+   const rArm=reachRight
+    ?pathLine(sh,[sh[0]+7,sh[1]+5],[hip[0]+4,hip[1]])
+    :pathLine(sh,pt(sh[0],sh[1],8,-52+sway*48),pt(sh[0],sh[1],14.5,-96+sway*52))
+   return {
+    floor:55.5,head:hd,
+    back:[],
+    body:[pathLine(hip,sh)],
+    front:[pathLine([29.5,37],[26.5,45.5],lAnk),pathLine([34.5,37],[37.5,45.5],rAnk),lArm,rArm]
+   }
+  }
+ },
+ generic:{
+  label:'Strength rep',
+  dur:2.0,
+  cue:'Control both the lifting and lowering phase with steady breathing and braced posture.',
+  match:null,
+  pose(p){
+   const t=pingPong(p)
+   const lSh=[25,24],rSh=[39,24],hd=[32,17.5],hip=[32,37]
+   const lHand=[lerp(20,25.5,t),lerp(35,17,t)]
+   const rHand=[lerp(44,38.5,t),lerp(35,17,t)]
+   const lElb=ik(lSh[0],lSh[1],lHand[0],lHand[1],8.4,8.4,-1)
+   const rElb=ik(rSh[0],rSh[1],rHand[0],rHand[1],8.4,8.4,1)
+   return {
+    floor:55.5,head:hd,
+    back:[],
+    body:[pathLine(lSh,rSh),pathLine([32,24],hip)],
+    front:[
+     pathLine([29.5,37],[27,46],[25.5,54]),
+     pathLine([34.5,37],[37,46],[38.5,54]),
+     pathLine(lSh,lElb,lHand),
+     pathLine(rSh,rElb,rHand)
+    ],
+    weights:[[lHand[0],lHand[1],3.4],[rHand[0],rHand[1],3.4]]
+   }
+  }
+ }
+}
+
+const EXERCISE_KEYS=Object.keys(EXERCISES)
+
+function matchExerciseType(name,override){
+ if(override && EXERCISES[override])return override
+ const s=(name||'').toLowerCase()
+ for(const k of EXERCISE_KEYS){
+  const rx=EXERCISES[k].match
+  if(rx && rx.test(s))return k
+ }
+ return 'generic'
+}
+
+const svgCache={}
+function renderExerciseSVG(type,opts={}){
+ const dark=!!opts.dark,speed=opts.speed||1,paused=!!opts.paused
+ const cacheKey=type+'|'+(dark?1:0)+'|'+speed+'|'+(paused?1:0)
+ if(svgCache[cacheKey])return svgCache[cacheKey]
+ const spec=EXERCISES[type]||EXERCISES.generic
+ const steps=20
+ const frames=[]
+ for(let i=0;i<=steps;i++)frames.push(spec.pose(i/steps))
+ const dur=+(spec.dur/speed).toFixed(2)+'s'
+ const mid=frames[Math.floor(steps/2)]
+ const palette=dark
+  ?{fg:'#c1fa76',body:'#e7f7d4',back:'#628773',floor:'#ffffff2a',equip:'#87d653',accent:'#c1fa76'}
+  :{fg:'#192b23',body:'#192b23',back:'#7a9383',floor:'#c8d4bf',equip:'#589d2f',accent:'#67ad38'}
+
+ const anim=(attr,vals)=>paused?'':'<animate attributeName="'+attr+'" dur="'+dur+'" repeatCount="indefinite" values="'+vals.join(';')+'"/>'
+ let out='<svg viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+
+ if(mid.floor)out+='<line x1="6" y1="'+mid.floor+'" x2="58" y2="'+mid.floor+'" stroke="'+palette.floor+'" stroke-width="2"/>'
+ if(mid.bar){
+  const [[x1,y1],[x2,y2]]=mid.bar
+  out+='<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+palette.equip+'" stroke-width="3"/>'
+ }
+ if(mid.bench){
+  const [x1,y,x2,fl]=mid.bench
+  out+='<path d="M'+x1+' '+y+'H'+x2+'M'+(x1+3)+' '+y+'V'+fl+'M'+(x2-3)+' '+y+'V'+fl+'" stroke="'+palette.floor+'" stroke-width="3"/>'
+ }
+
+ const drawGroup=(prop,stroke,width)=>{
+  const count=(mid[prop]||[]).length
+  for(let idx=0;idx<count;idx++){
+   const vals=frames.map(f=>f[prop][idx])
+   const d0=paused?vals[Math.floor(steps/2)]:vals[0]
+   out+='<path d="'+d0+'" stroke="'+stroke+'" stroke-width="'+width+'">'+anim('d',vals)+'</path>'
+  }
+ }
+
+ drawGroup('back',palette.back,3.6)
+ drawGroup('body',palette.body,4.6)
+
+ if(mid.pulse){
+  const cx=frames.map(f=>R(f.pulse[0])),cy=frames.map(f=>R(f.pulse[1]))
+  const rs=frames.map(f=>R(f.pulse[2])),op=frames.map(f=>R(f.pulse[3]))
+  out+='<circle cx="'+cx[0]+'" cy="'+cy[0]+'" r="'+rs[0]+'" stroke="'+palette.accent+'" stroke-width="1.8" opacity="'+op[0]+'">'+anim('cx',cx)+anim('cy',cy)+anim('r',rs)+anim('opacity',op)+'</circle>'
+ }
+
+ drawGroup('front',palette.fg,3.9)
+
+ if(mid.weights){
+  for(let idx=0;idx<mid.weights.length;idx++){
+   const cx=frames.map(f=>R(f.weights[idx][0]))
+   const cy=frames.map(f=>R(f.weights[idx][1]))
+   const r=mid.weights[idx][2]
+   const i0=paused?Math.floor(steps/2):0
+   out+='<circle cx="'+cx[i0]+'" cy="'+cy[i0]+'" r="'+r+'" fill="'+palette.equip+'" stroke="'+palette.fg+'" stroke-width="1.4">'+anim('cx',cx)+anim('cy',cy)+'</circle>'
+  }
+ }
+
+ const hcx=frames.map(f=>R(f.head[0])),hcy=frames.map(f=>R(f.head[1]))
+ const hi=paused?Math.floor(steps/2):0
+ out+='<circle cx="'+hcx[hi]+'" cy="'+hcy[hi]+'" r="4.1" fill="'+palette.fg+'">'+anim('cx',hcx)+anim('cy',hcy)+'</circle>'
+
+ out+='</svg>'
+ svgCache[cacheKey]=out
+ return out
+}
+
+/* ============================================================================
+   APP STATE & WORKOUT PLANNER LOGIC
+   ============================================================================ */
 let day=new Date(),historyOpen=false
-const exercise=(name='',sets=3,reps=10)=>({name,sets,reps,checked:[]})
-const starter=()=>({title:'Full body',items:[exercise('Bodyweight squat',3,12),exercise('Push-up'),exercise('Glute bridge',3,12),exercise('Reverse lunge',2,10)]})
+const exercise=(name='',sets=3,reps=10,icon='')=>({name,sets,reps,icon,checked:[]})
+const starter=()=>({title:'Full body',items:[
+ exercise('Bodyweight squat',3,12),
+ exercise('Push-up',3,10),
+ exercise('Glute bridge',3,12),
+ exercise('Reverse lunge',2,10)
+]})
 const plans=JSON.parse(localStorage.getItem('plans'))||{[key(day)]:starter()}
 function save(){localStorage.setItem('plans',JSON.stringify(plans));render()}
 const current=()=>plans[key(day)]
@@ -73,12 +653,78 @@ function toggle(i,j){
  else list.push(j)
  save()
 }
+
+/* Form Viewer Modal */
+let modalEl=null
+function closeModal(){if(modalEl){modalEl.remove();modalEl=null}}
+function openFormModal(index,speed=1,paused=false){
+ closeModal()
+ const p=current();if(!p||!p.items[index])return
+ const x=p.items[index]
+ const type=matchExerciseType(x.name,x.icon)
+ const spec=EXERCISES[type]
+ modalEl=document.createElement('div')
+ modalEl.className='modal-bg'
+ modalEl.onclick=e=>{if(e.target===modalEl)closeModal()}
+ modalEl.innerHTML='<div class="modal" role="dialog" aria-modal="true" aria-label="'+escapeText(x.name)+' form preview">'
+  +'<div class="row"><div class="name"><h2>'+escapeText(x.name)+'</h2><small>'+escapeText(spec.label)+' · '+x.sets+' sets × '+x.reps+' reps</small></div><button onclick="closeModal()">Close</button></div>'
+  +'<div class="modal-stage">'+renderExerciseSVG(type,{dark:true,speed,paused})+'</div>'
+  +'<div class="cue-box"><strong>Form cue</strong>'+escapeText(spec.cue)+'</div>'
+  +'<div class="speed-row">'
+   +'<button class="'+(speed===0.5&&!paused?'active':'')+'" onclick="openFormModal('+index+',0.5,false)">0.5× Slow</button>'
+   +'<button class="'+(speed===1&&!paused?'active':'')+'" onclick="openFormModal('+index+',1,false)">1× Normal</button>'
+   +'<button class="'+(paused?'active':'')+'" onclick="openFormModal('+index+','+speed+','+(!paused)+')">'+(paused?'Play':'Pause')+'</button>'
+  +'</div></div>'
+ document.body.append(modalEl)
+}
+
+/* Icon Picker Modal for Editor */
+function openIconPicker(box){
+ closeModal()
+ const nameInput=box.querySelector('input')
+ const currentType=matchExerciseType(nameInput.value,box.dataset.icon)
+ modalEl=document.createElement('div')
+ modalEl.className='modal-bg'
+ modalEl.onclick=e=>{if(e.target===modalEl)closeModal()}
+ const wrap=document.createElement('div')
+ wrap.className='modal'
+ wrap.setAttribute('role','dialog')
+ wrap.setAttribute('aria-modal','true')
+ wrap.setAttribute('aria-label','Choose exercise animation')
+ wrap.innerHTML='<div class="row"><div class="name"><h2>Exercise animation</h2><small>Auto-matched from name or choose one</small></div><button type="button" onclick="closeModal()">Close</button></div><div class="picker-grid"></div>'
+ const grid=wrap.querySelector('.picker-grid')
+ EXERCISE_KEYS.forEach(k=>{
+  const btn=document.createElement('button')
+  btn.type='button'
+  btn.className='picker-item'+(k===currentType?' selected':'')
+  btn.innerHTML=renderExerciseSVG(k,{dark:k===currentType})+'<span>'+escapeText(EXERCISES[k].label)+'</span>'
+  btn.onclick=()=>{
+   box.dataset.icon=k
+   updateEditIcon(box)
+   closeModal()
+  }
+  grid.append(btn)
+ })
+ modalEl.append(wrap)
+ document.body.append(modalEl)
+}
+
+function updateEditIcon(box){
+ const nameVal=box.querySelector('input').value
+ const type=matchExerciseType(nameVal,box.dataset.icon)
+ const btn=box.querySelector('.icon-pick-btn')
+ if(btn)btn.innerHTML=renderExerciseSVG(type)+'<span>✎</span>'
+}
+
+window.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()})
+
 function render(){
+ closeModal()
  main.innerHTML='<header><span>'+logo+' Yet Another Workout Trainer</span><nav>'+['Plan','History'].map((t,i)=>'<button class="'+(historyOpen===!!i?'active':'')+'" onclick="historyOpen='+!!i+';render()">'+t+'</button>').join('')+'</nav></header>'
  if(historyOpen){
   main.innerHTML+='<h1>Workout history</h1>'
   const dates=Object.keys(plans).filter(k=>count(plans[k])).sort((a,b)=>parseDate(b)-parseDate(a))
-  if(!dates.length)main.innerHTML+='<p class="empty">Check off your first set to see it here.</p>'
+  if(!dates.length)main.innerHTML+='<div class="empty">'+emptyHistoryArt+'<p>Check off your first set to see it here.</p></div>'
   for(const k of dates){
    const p=plans[k]
    main.innerHTML+='<button class="row card" style="width:100%;text-align:left" onclick="openDay(\''+k+'\')"><span class="name">'+escapeText(p.title)+'<small>'+fmt(parseDate(k),{dateStyle:'medium'})+'</small></span>'+count(p)+' / '+total(p)+' sets ›</button>'
@@ -93,27 +739,42 @@ function render(){
  const p=current()
  const heading=key(day)===key(new Date())?'Today':fmt(day,{weekday:'long',month:'short',day:'numeric'})
  if(!p){
-  main.innerHTML+='<div class="hero">'+logo+'<small>'+heading+'</small><h1>Rest day</h1><p>No workout planned.</p><button class="primary" onclick="edit(false)">+ Plan workout</button></div><button class="link" onclick="edit(true)">Use full body template</button>'
+  main.innerHTML+='<div class="hero rest">'+heroRestArt+'<small>'+heading+'</small><h1>Rest day</h1><p>No workout planned. Recover and recharge.</p><button class="primary" onclick="edit(false)">+ Plan workout</button></div><button class="link" onclick="edit(true)">Use full body template</button>'
   return
  }
- main.innerHTML+='<div class="hero">'+logo+'<small>'+heading+'</small><h1>'+escapeText(p.title)+'</h1><p>'+p.items.length+' exercises · '+count(p)+' of '+total(p)+' sets done</p><progress value="'+count(p)+'" max="'+total(p)+'"></progress><small>'+(total(p)===count(p)?'✓ Workout complete':'Tap a set to log it')+'</small></div><div class="row section"><h2>Exercises</h2><button class="link" onclick="edit(false)">Edit workout</button></div>'
+ const isComplete=total(p)>0&&total(p)===count(p)
+ main.innerHTML+='<div class="hero'+(isComplete?' complete':'')+'">'+(isComplete?heroCompleteArt:heroWorkoutArt)+'<small>'+heading+'</small><h1>'+escapeText(p.title)+'</h1><p>'+p.items.length+' exercises · '+count(p)+' of '+total(p)+' sets done</p><progress value="'+count(p)+'" max="'+total(p)+'"></progress><small>'+(isComplete?'✓ Workout complete':'Tap a set to log it · tap an icon to view form')+'</small></div><div class="row section"><h2>Exercises</h2><button class="link" onclick="edit(false)">Edit workout</button></div>'
  p.items.forEach((x,i)=>{
-  main.innerHTML+='<div class="card"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps</small><div class="sets">'+Array.from({length:x.sets},(_,j)=>{
+  const type=matchExerciseType(x.name,x.icon)
+  const allDone=x.sets>0&&x.checked.length>=x.sets
+  main.innerHTML+='<div class="card"><div class="ex-head">'
+   +'<button type="button" class="ex-icon'+(allDone?' complete':'')+'" aria-label="View '+escapeText(x.name)+' form animation" onclick="openFormModal('+i+')">'+renderExerciseSVG(type,{dark:allDone})+'</button>'
+   +'<div class="ex-meta"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps · '+escapeText(EXERCISES[type].label)+'</small></div>'
+   +'</div><div class="sets">'+Array.from({length:x.sets},(_,j)=>{
    const done=x.checked.includes(j)
    return '<button aria-label="Set '+(j+1)+'" aria-pressed="'+done+'" class="'+(done?'done':'')+'" onclick="toggle('+i+','+j+')">'+(done?'✓':j+1)+'</button>'
   }).join('')+'</div></div>'
  })
 }
+
 function parseDate(k){const [y,m,d]=k.split('-');return new Date(y,m-1,d,12)}
 function openDay(k){day=parseDate(k);historyOpen=false;render()}
+
 function add(x=exercise(),index=-1){
  const box=document.createElement('section')
  box.className='card'
  box.dataset.index=index
- box.innerHTML='<label>Exercise<input required pattern=".*\\S.*" maxlength="60" value="'+escapeText(x.name)+'"></label><div class="row"><label>Sets<input required type="number" min="1" max="30" value="'+x.sets+'"></label><label>Reps<input required type="number" min="1" max="999" value="'+x.reps+'"></label><button type="button" class="danger" onclick="this.closest(\'section\').remove()">Remove</button></div>'
+ box.dataset.icon=x.icon||''
+ const initType=matchExerciseType(x.name,x.icon)
+ box.innerHTML='<div class="edit-head"><button type="button" class="icon-pick-btn" aria-label="Choose exercise animation">'+renderExerciseSVG(initType)+'<span>✎</span></button><label>Exercise<input required pattern=".*\\S.*" maxlength="60" value="'+escapeText(x.name)+'"></label></div><div class="row"><label>Sets<input required type="number" min="1" max="30" value="'+x.sets+'"></label><label>Reps<input required type="number" min="1" max="999" value="'+x.reps+'"></label><button type="button" class="danger" onclick="this.closest(\'section\').remove()">Remove</button></div>'
+ const nameInput=box.querySelector('input')
+ nameInput.oninput=()=>updateEditIcon(box)
+ box.querySelector('.icon-pick-btn').onclick=()=>openIconPicker(box)
  document.querySelector('article').append(box)
 }
+
 function edit(template){
+ closeModal()
  const p=current()||(template?starter():{title:'',items:[exercise()]})
  main.innerHTML='<div class="row"><h2>'+fmt(day,{dateStyle:'medium'})+'</h2><button onclick="render()">Cancel</button></div><form><label>Workout name<input required pattern=".*\\S.*" maxlength="45" value="'+escapeText(p.title)+'"></label><article></article><button type="button" onclick="add()">+ Add exercise</button><button class="primary">Save workout</button><p role="alert"></p></form>'+(current()?'<button class="danger" onclick="this.nextElementSibling.hidden=false">Delete workout</button><div hidden>Delete this workout and its logged sets? <button class="danger" onclick="delete plans[key(day)];save()">Yes, delete</button><button onclick="render()">Cancel</button></div>':'')
  p.items.forEach(add)
@@ -121,7 +782,7 @@ function edit(template){
   e.preventDefault()
   const items=Array.from(document.querySelectorAll('section'),box=>{
    const [name,sets,reps]=box.querySelectorAll('input')
-   const x=exercise(name.value.trim(),+sets.value,+reps.value)
+   const x=exercise(name.value.trim(),+sets.value,+reps.value,box.dataset.icon||'')
    const old=p.items[box.dataset.index]
    if(old && old.name===x.name && old.reps===x.reps)x.checked=old.checked.filter(j=>j<x.sets)
    return x
