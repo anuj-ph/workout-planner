@@ -59,8 +59,8 @@ body:has(dialog[open]){overflow:hidden}
 #results h3{font-size:12px;letter-spacing:1.1px;text-transform:uppercase;color:#52665b;margin:18px 4px 10px}
 .option{background:white;border-radius:16px;margin-bottom:9px;padding:10px 12px 2px}
 .pick{width:100%;text-align:left;padding:0;gap:12px;font-size:16px}
-.pick svg,.poses svg{background:#edf4ed;border-radius:12px}
-.pick svg{width:60px;flex:none}
+.pick img,.poses svg{background:#edf4ed;border-radius:12px}
+.pick img{width:60px;flex:none}
 .pick small{margin-top:4px}
 .pick b{width:24px;height:24px;border-radius:50%;border:2px solid #ced7d0;text-align:center}
 .pick[aria-pressed=true] b{background:#c1fa76;border-color:#c1fa76}
@@ -77,7 +77,6 @@ li+li{margin-top:8px}
 #browse{background:#1e392e;color:white;width:100%}
 #picker .tools{padding:0 16px 8px;font-size:14px}
 .tools select{font:inherit;padding:8px 12px;background:#edf4ed;border:none;color:#193e30;border-radius:10px}
-#more{width:100%;margin:4px 0 12px}
 @media(max-height:340px){#picker>div.row,#picker footer{padding:3px 10px}#picker .tools{padding:0 10px 2px}}
 </style>
 <main></main>
@@ -1467,12 +1466,15 @@ function pose(type,end){
 }
 function guide(i){
  if(i<0)return ''
- const [name,muscle,type,start,finish]=library[i]
- return `<details><summary>How to do it</summary><div class="poses">
+ return '<details><summary>How to do it</summary>'+guideBody(i)+'</details>'
+}
+function guideBody(i){
+ const [,,type,start,finish]=library[i]
+ return `<div class="poses">
  <figure>${pose(type,false)}<figcaption>1 · Start</figcaption></figure>
  <figure>${pose(type,true)}<figcaption>2 · Move</figcaption></figure></div>
   ${type.includes(' ')?'<small>Movement pattern · equipment omitted</small>':''}
- ${type==='rear'?'<small>View from above</small>':''}<ol><li>${start}</li><li>${finish}</li></ol></details>`
+ ${type==='rear'?'<small>View from above</small>':''}<ol><li>${start}</li><li>${finish}</li></ol>`
 }
 const picker=document.querySelector('#picker')
 const results=picker.querySelector('#results')
@@ -1486,6 +1488,9 @@ function remember(items){
  localStorage.setItem('recent',JSON.stringify([...new Set([...names,...recent])].slice(0,5)))
 }
 function openLibrary(){
+ prepareList()
+ for(const i of selected)rows[i].firstElementChild.setAttribute('aria-pressed','false')
+ results.querySelectorAll('details[open]').forEach(d=>d.open=false)
  selected.clear()
  filter.value=''
  search.value=''
@@ -1508,39 +1513,97 @@ const normalize=text=>text.toLowerCase().replace(/['’]/g,'').replace(/[-–—
 const searchIndex=library.map(([name,muscles])=>normalize(name+' '+muscles))
 const letters=[...new Set(library.map(([name])=>name[0].toUpperCase()))]
 for(const letter of letters)filter.add(new Option(letter,letter))
-let matches=[],shown=0,recent=[]
-function listExercises(){
- const terms=normalize(search.value.trim()).split(/\s+/)
- recent=JSON.parse(localStorage.getItem('recent')||'[]').map(match)
- matches=library.map((_,i)=>i).filter(i=>
-  (!filter.value||library[i][0][0].toUpperCase()===filter.value)&&
-  terms.every(word=>searchIndex[i].includes(word)))
- if(!filter.value&&!search.value.trim()){
-  matches.sort((a,b)=>(recent.includes(a)?recent.indexOf(a):99)-(recent.includes(b)?recent.indexOf(b):99))
- }else recent=[]
- picker.querySelector('#count').textContent=matches.length===library.length?library.length+' exercises':matches.length+' of '+library.length
- results.innerHTML=matches.length?'':'<p class="empty">No matches. Try another letter or muscle.</p>'
- results.scrollTop=0
- shown=0
- moreExercises()
- updateCount()
-}
-function groupName(i){
- return recent.includes(i)?'Recent exercises':library[i][0][0].toUpperCase()
-}
-function moreExercises(){
- results.querySelector('#more')?.remove()
- let html=''
- const limit=Math.min(shown+36,matches.length)
- for(;shown<limit;shown++){
-  const i=matches[shown]
-  const [name,muscle,type]=library[i]
-  if(!shown||groupName(i)!==groupName(matches[shown-1]))html+='<h3>'+groupName(i)+'</h3>'
-  html+='<div class="option"><button class="pick row" aria-label="'+escapeText(name)+'" aria-pressed="'+selected.has(i)+'" onclick="choose('+i+',this)">'+
-   pose(type,false)+'<span class="name">'+escapeText(name)+'<small>'+escapeText(muscle)+'</small></span><b aria-hidden="true"></b></button>'+guide(i)+'</div>'
+// Keep one row per exercise. Filtering changes visibility, not the DOM tree.
+const rows=[]
+const headings=new Map()
+const thumbnails=new Map()
+const recentHeading=document.createElement('h3')
+recentHeading.textContent='Recent exercises'
+const empty=document.createElement('p')
+empty.className='empty'
+empty.textContent='No matches. Try another letter or muscle.'
+let pinned=[]
+
+function loadPreview(img){
+ const type=library[Number(img.dataset.index)][2]
+ const key=type.split(' ')[0]
+ if(!thumbnails.has(key)){
+  const svg=pose(type,false).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')
+  thumbnails.set(key,'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg))
  }
- if(shown<matches.length)html+='<button id="more" onclick="moreExercises()">Show more · '+(matches.length-shown)+' remaining</button>'
- results.insertAdjacentHTML('beforeend',html)
+ img.src=thumbnails.get(key)
+}
+
+function prepareList(){
+ if(rows.length)return
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries){
+   if(!entry.isIntersecting)continue
+   observer.unobserve(entry.target)
+   loadPreview(entry.target)
+  }
+ },{root:results,rootMargin:'500px 0px'})
+ let html=''
+ library.forEach(([name,muscle],i)=>{
+  const letter=name[0].toUpperCase()
+  if(i===0||library[i-1][0].toUpperCase()!==letter)html+='<h3>'+letter+'</h3>'
+  html+='<div class="option"><button class="pick row" aria-label="'+escapeText(name)+'" aria-pressed="false" data-index="'+i+'">'+
+   '<img width="60" height="56" alt="" decoding="async" data-index="'+i+'">'+
+   '<span class="name">'+escapeText(name)+'<small>'+escapeText(muscle)+'</small></span><b aria-hidden="true"></b></button>'+
+   '<details data-index="'+i+'"><summary>How to do it</summary></details></div>'
+ })
+ results.innerHTML=html
+ results.querySelectorAll('h3').forEach(h=>headings.set(h.textContent,h))
+ rows.push(...results.querySelectorAll('.option'))
+ results.prepend(recentHeading)
+ results.append(empty)
+ results.querySelectorAll('img').forEach(img=>observer.observe(img))
+ results.addEventListener('click',event=>{
+  const button=event.target.closest('.pick')
+  if(button)choose(Number(button.dataset.index),button)
+ })
+ results.addEventListener('toggle',event=>{
+  const details=event.target
+  if(details.open && details.childElementCount===1){
+   details.insertAdjacentHTML('beforeend',guideBody(Number(details.dataset.index)))
+  }else if(!details.open){
+   while(details.childElementCount>1)details.lastElementChild.remove()
+  }
+ },true)
+}
+
+// Restore at most five moved rows to their original alphabetic positions.
+function pinRecent(indices){
+ if(indices.length===pinned.length && indices.every((i,n)=>i===pinned[n].index))return
+ for(const {index,anchor} of pinned)anchor.replaceWith(rows[index])
+ pinned=indices.map(index=>{
+  const anchor=document.createComment('recent')
+  rows[index].before(anchor)
+  return {index,anchor}
+ })
+ recentHeading.after(...indices.map(i=>rows[i]))
+}
+function listExercises(){
+ const query=normalize(search.value.trim())
+ const terms=query.split(/\s+/)
+ const recent=!filter.value&&!query ? JSON.parse(localStorage.getItem('recent')||'[]').map(match).filter(i=>i>=0) : []
+ pinRecent(recent)
+ recentHeading.hidden=!recent.length
+ const visibleLetters=new Set()
+ let count=0
+ rows.forEach((row,i)=>{
+  const letter=library[i][0].toUpperCase()
+  const show=(!filter.value||letter===filter.value)&&(!query||terms.every(word=>searchIndex[i].includes(word)))
+  if(row.hidden===show)row.hidden=!show
+  if(!show)return
+  count++
+  if(!recent.includes(i))visibleLetters.add(letter)
+ })
+ headings.forEach((heading,letter)=>heading.hidden=!visibleLetters.has(letter))
+ empty.hidden=count>0
+ picker.querySelector('#count').textContent=count===library.length?count+' exercises':count+' of '+library.length
+ results.scrollTop=0
+ updateCount()
 }
 function applyChoices(){
  const blank=[...document.querySelectorAll('article section')].find(box=>!box.querySelector('input').value.trim())
@@ -1583,10 +1646,10 @@ function render(){
  }
  main.innerHTML+='<div class="hero">'+logo+'<small>'+heading+'</small><h1>'+escapeText(p.title)+'</h1><p>'+p.items.length+' exercises · '+count(p)+' of '+total(p)+' sets done</p><progress value="'+count(p)+'" max="'+total(p)+'"></progress><small>'+(total(p)===count(p)?'✓ Workout complete':'Tap a set to log it')+'</small></div><div class="row section"><h2>Exercises</h2><button class="link" onclick="edit(false)">Edit workout</button></div>'
  p.items.forEach((x,i)=>{
-  main.innerHTML+='<div class="card"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps</small>'+guide(match(x.name))+'<div class="sets">'+Array.from({length:x.sets},(_,j)=>{
+  main.insertAdjacentHTML('beforeend','<div class="card"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps</small>'+guide(match(x.name))+'<div class="sets">'+Array.from({length:x.sets},(_,j)=>{
    const done=x.checked.includes(j)
    return '<button aria-label="Set '+(j+1)+'" aria-pressed="'+done+'" class="'+(done?'done':'')+'" onclick="toggle('+i+','+j+')">'+(done?'✓':j+1)+'</button>'
-  }).join('')+'</div></div>'
+  }).join('')+'</div></div>')
  })
 }
 function parseDate(k){const [y,m,d]=k.split('-');return new Date(y,m-1,d,12)}

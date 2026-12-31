@@ -56,10 +56,16 @@ with sync_playwright() as playwright:
     picker = page.get_by_role("dialog")
     assert not errors, errors
     picker.wait_for()
-    picks = picker.locator(".pick")
+    picks = picker.locator(".option:not([hidden]) .pick")
     assert picker.locator("#count").inner_text() == "695 exercises"
-    assert picks.count() == 36
-    assert picker.locator("figure svg").count() == 72
+    assert picks.count() == 695
+    assert picker.locator("#more").count() == 0
+    assert picker.locator("figure svg").count() == 0
+    page.wait_for_function("document.querySelector('.pick img').naturalWidth > 0")
+    loaded = picker.locator(".pick img[src]").count()
+    assert 0 < loaded < 36, loaded
+    print(f"First viewport requested {loaded} thumbnails for 695 rows.")
+    assert not picks.last.locator("img").get_attribute("src")
     # Simulate the reduced WebView area with the keyboard up, then restored.
     picks.first.click()
     picker.locator("summary").first.click()
@@ -77,9 +83,12 @@ with sync_playwright() as playwright:
                 }""")
     picker.locator("summary").first.click()
     picks.first.click()
-    # Check the complete rendered library, including every additional batch.
-    while picker.locator("#more").count():
-        picker.locator("#more").click()
+    # Jump directly to the last row without any intervening button clicks.
+    picks.last.scroll_into_view_if_needed()
+    page.wait_for_function("Array.from(document.querySelectorAll('.pick img')).at(-1).naturalWidth > 0")
+    picks.last.click()
+    assert picker.get_by_text("1 selected").is_visible()
+    picks.last.click()
     names = picks.evaluate_all("buttons => buttons.map(b => b.getAttribute('aria-label'))")
     assert len(names) == len(set(names)) == 695
     assert 'Step Ups (8" Step)' in names
@@ -89,14 +98,19 @@ with sync_playwright() as playwright:
             "Dumbbell Shoulder Press 1&1/2", "Dumbbell Shoulder Press",
             "Dynamic Calf Stretch", "Dynamic Chest Stretch"} <= set(names)
     assert names[-1] == "Zottman Curl"
-    assert picker.locator(".option").evaluate_all("""rows => rows.every(row => {
-        const poses = row.querySelectorAll('figure svg')
-        return poses.length === 2 && poses[0].innerHTML !== poses[1].innerHTML &&
-               !/undefined|NaN/.test(row.innerHTML) && row.querySelectorAll('li').length === 2
-    })""")
+    # Check every guide without mounting them all in the live picker.
+    assert page.evaluate("""() => {
+        const preview = document.createElement('div')
+        return library.every((_,i) => {
+            preview.innerHTML = guideBody(i)
+            const poses = preview.querySelectorAll('figure svg')
+            return poses.length === 2 && poses[0].innerHTML !== poses[1].innerHTML &&
+                !/undefined|NaN/.test(preview.innerHTML) && preview.querySelectorAll('li').length === 2
+        })
+    }""")
     for option in picker.locator(".option").all()[::45]:
         option.locator("summary").click()
-        assert option.locator("figure").last.is_visible()
+        option.locator("figure").last.wait_for(state="visible")
         assert option.locator("li").count() == 2
         assert option.locator("figure svg").first.inner_html() != option.locator("figure svg").last.inner_html()
         option.locator("summary").click()
@@ -106,6 +120,11 @@ with sync_playwright() as playwright:
     click("+ Add exercise")
     assert picker.locator("#apply").is_disabled()
     search = picker.get_by_role("searchbox")
+    page.evaluate("window.savedRow = document.querySelector('.option')")
+    search.fill("no-such-exercise-123")
+    assert picks.count() == 0
+    search.fill("")
+    assert page.evaluate("window.savedRow === document.querySelector('.option')")
     for query, expected in [("wide grip", 11), ("worlds greatest", 1),
                             ("YBell", 3), ("Zercher", 1), ("Zottman", 1),
                             ("wrist roller", 1), ("hamstrings", 54),
@@ -150,7 +169,11 @@ with sync_playwright() as playwright:
     click("+ Add exercise")
     assert page.locator("article section").count() == 6
     assert picker.get_by_text("Recent exercises").is_visible()
-    assert picks.count() == 36
+    assert picker.locator('.pick[aria-pressed="true"]').count() == 0
+    search.fill("Zottman")
+    assert picks.count() == 1
+    search.fill("")
+    assert picks.count() == 695
     assert picker.locator("#count").inner_text() == "695 exercises"
     assert picker.evaluate("(node) => node.scrollWidth <= node.clientWidth")
     assert not errors, errors

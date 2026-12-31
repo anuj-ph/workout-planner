@@ -34,6 +34,6 @@ The first batch brought the picker to 484 distinct labels. The 21 screenshots co
 | 8–14 | 19, 24, 24, 24, 24, 25, 25 |
 | 15–21 | 25, 25, 25, 25, 24, 19, 14 |
 
-Search covers every row. Use **All letters** to filter by initial and **Show more** to load another 36 rows. Selections survive filter changes. Most new diagrams show the shared movement pattern and omit equipment. They are simplified cues, especially for complex lifts. Seek qualified coaching for unfamiliar movements.
+Search covers every row. Scroll continuously through the full list or use **All letters** to filter by initial. Thumbnails load near the screen and guides open on demand. Selections survive filter changes. Most new diagrams show the shared movement pattern and omit equipment. They are simplified cues, especially for complex lifts. Seek qualified coaching for unfamiliar movements.
 
 The source cuts off the end of “Seated Bent Over One Arm Dumbbell Triceps Extension P…”. Its basic extension guide does not infer the missing word. Two apparent label typos were corrected to “Horizontal Leg Press Wide Stance” and “Seated Biceps Stretch With Partner”. Where the screenshot omitted a muscle group, a suggested group was added.
