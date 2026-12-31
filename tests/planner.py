@@ -143,6 +143,8 @@ with sync_playwright() as playwright:
     letters = picker.get_by_label("First letter")
     letters.select_option("S")
     assert picker.locator("#count").inner_text() == "156 of 695"
+    assert picks.count() == 156
+    assert picker.locator("h3:visible").all_inner_texts() == ["S"]
     search.fill("seated cable row wide hammer")
     assert picks.count() == 1
     picks.first.click()

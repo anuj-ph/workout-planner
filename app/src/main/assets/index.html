@@ -1546,7 +1546,7 @@ function prepareList(){
  let html=''
  library.forEach(([name,muscle],i)=>{
   const letter=name[0].toUpperCase()
-  if(i===0||library[i-1][0].toUpperCase()!==letter)html+='<h3>'+letter+'</h3>'
+  if(i===0||library[i-1][0][0].toUpperCase()!==letter)html+='<h3>'+letter+'</h3>'
   html+='<div class="option"><button class="pick row" aria-label="'+escapeText(name)+'" aria-pressed="false" data-index="'+i+'">'+
    '<img width="60" height="56" alt="" decoding="async" data-index="'+i+'">'+
    '<span class="name">'+escapeText(name)+'<small>'+escapeText(muscle)+'</small></span><b aria-hidden="true"></b></button>'+
@@ -1592,7 +1592,7 @@ function listExercises(){
  const visibleLetters=new Set()
  let count=0
  rows.forEach((row,i)=>{
-  const letter=library[i][0].toUpperCase()
+  const letter=library[i][0][0].toUpperCase()
   const show=(!filter.value||letter===filter.value)&&(!query||terms.every(word=>searchIndex[i].includes(word)))
   if(row.hidden===show)row.hidden=!show
   if(!show)return
