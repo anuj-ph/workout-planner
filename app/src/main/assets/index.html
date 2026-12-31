@@ -5,7 +5,7 @@
 <style>
 *{box-sizing:border-box}
 body{background:#f5f6f1;color:#18251f;margin:0;font:16px system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-main{max-width:580px;margin:auto;padding:20px 18px 52px}
+main{max-width:580px;margin:auto;padding:14px 18px 52px}
 header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 svg{vertical-align:middle}
 button,input{font:inherit;color:inherit;border:none;border-radius:14px;min-height:48px}
@@ -19,7 +19,7 @@ small,label{display:block;color:#66736a;font-size:13px;font-weight:550}
 /* Top bar */
 .topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
 .topbar-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.6px}
-.topbar.centered{background:white;margin:-20px -18px 0;padding:10px 8px;border-bottom:1px solid #eceee9}
+.topbar.centered{background:white;margin:-14px -18px 0;padding:10px 8px;border-bottom:1px solid #eceee9}
 .topbar.centered .topbar-title{text-align:center}
 .topbar.centered .topbar-title h1{font-size:18px;font-weight:750;letter-spacing:-.2px}
 .icon-nav-btn{width:48px;height:48px;padding:0;border-radius:14px;background:transparent;color:#242c27;display:flex;align-items:center;justify-content:center;flex-shrink:0}
@@ -94,10 +94,18 @@ label{margin:10px 0;flex:1;min-width:0}
 .search-wrap{position:relative;margin-bottom:10px}
 .search-input{margin:0;padding:12px 42px 12px 14px;background:white;border:1px solid #dfe5da;border-radius:14px;font-size:15px}
 .search-clear{position:absolute;right:2px;top:0;width:44px;height:48px;background:none;color:#6d7a71;font-size:18px;padding:0;min-height:48px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;align-items:center}
 .chips::-webkit-scrollbar{display:none}
-.chip{flex-shrink:0;background:#e8ede3;color:#28382f;min-height:40px;padding:0 14px;border-radius:999px;font-size:13px}
+.ctrl-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.ctrl-lbl{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#5a695f;flex-shrink:0;min-width:42px}
+.ctrl-row .chips{flex:1;padding-bottom:4px}
+.chip{flex-shrink:0;background:#e8ede3;color:#28382f;min-height:40px;padding:0 13px;border-radius:999px;font-size:12.5px}
 .chip.active{background:#192b23;color:#c1fa76}
+.sub-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:2px;scrollbar-width:none}
+.sub-chips::-webkit-scrollbar{display:none}
+.sub-chip{flex-shrink:0;background:#f0f4eb;border:1px solid #d5dfd0;color:#24352c;min-height:38px;padding:0 12px;border-radius:999px;font-size:12px}
+.sub-chip.active{background:#2d5939;border-color:#2d5939;color:white}
+.sub-chip.letter-chip{min-width:38px;padding:0 8px;text-align:center;font-weight:750}
 
 /* A–Z Exercise Catalog rows (matching the uploaded screenshots) */
 .az-sheet{background:white;border-radius:20px;overflow:hidden;box-shadow:0 1px 4px rgba(20,37,29,.05)}
@@ -206,11 +214,31 @@ let screen='home'
 let editingTemplateId=null
 let favTab='all' // 'favs' | 'all'
 let libQuery=''
-let libCat='All'
+let libSort='all'      // 'all' | 'az' | 'muscle' | 'stretches'
+let libFilter='all'    // 'all' | 'muscle' | 'stretches' | 'az' | equipment category
+let libMuscle='All'
+let libLetter='All'
 let libLimit=60
 let day=new Date()
 
-const CATEGORIES=['All','Machines','Cables','Free Weights','Bodyweight','Swiss Ball & TRX','Cardio','Mobility']
+const SORT_OPTIONS=[
+ {id:'all',label:'All'},
+ {id:'az',label:'A to Z'},
+ {id:'muscle',label:'Muscle Group'},
+ {id:'stretches',label:'Stretches'}
+]
+const FILTER_OPTIONS=[
+ {id:'all',label:'All'},
+ {id:'muscle',label:'Muscle Group'},
+ {id:'stretches',label:'Stretches'},
+ {id:'az',label:'A to Z'},
+ {id:'Machines',label:'Machines'},
+ {id:'Cables',label:'Cables'},
+ {id:'Free Weights',label:'Free Weights'},
+ {id:'Bodyweight',label:'Bodyweight'},
+ {id:'Swiss Ball & TRX',label:'Swiss Ball & TRX'},
+ {id:'Cardio',label:'Cardio'}
+]
 const exercise=(name='',sets=3,reps=10,icon='')=>({name,sets,reps,icon,checked:[]})
 
 function loadJSON(k,fallback){
@@ -340,20 +368,116 @@ function openPlanItemGuide(i){
  openGuideModal({name:x.name,type:g.rig,subtitle:x.sets+' sets × '+x.reps+' reps · '+g.equipment})
 }
 
-/* Filter helper for A–Z Catalog */
-function filterCatalog(query,cat,favOnly){
- const q=(query||'').trim().toLowerCase()
- return CATALOG.filter(item=>{
+/* Filter & Sort helper for Exercise Catalog */
+function queryCatalog(opts){
+ const q=(opts.query||'').trim().toLowerCase()
+ const filter=opts.filter||'all'
+ const sort=opts.sort||'all'
+ const muscle=opts.muscle||'All'
+ const letter=opts.letter||'All'
+ const favOnly=!!opts.favOnly
+
+ const filtered=CATALOG.filter(item=>{
   if(favOnly&&!isFav(item.name)&&!isFav(item.rig))return false
-  if(cat!=='All'&&item.cat!==cat)return false
+  if(filter==='stretches'){if(!item.isStretch)return false}
+  else if(filter==='muscle'){if(muscle!=='All'&&item.muscleGroup!==muscle)return false}
+  else if(filter==='az'){if(letter!=='All'&&item.letter!==letter)return false}
+  else if(filter!=='all'){if(item.cat!==filter)return false}
   if(!q)return true
-  return item.name.toLowerCase().includes(q)||item.muscle.toLowerCase().includes(q)||item.equipment.toLowerCase().includes(q)||item.cat.toLowerCase().includes(q)
+  return item.name.toLowerCase().includes(q)
+   ||item.muscle.toLowerCase().includes(q)
+   ||item.muscleGroup.toLowerCase().includes(q)
+   ||item.equipment.toLowerCase().includes(q)
+   ||item.cat.toLowerCase().includes(q)
  })
+
+ if(sort==='muscle'){
+  return filtered.slice().sort((a,b)=>{
+   const c=a.muscleGroup.localeCompare(b.muscleGroup)
+   return c!==0?c:a.name.localeCompare(b.name)
+  })
+ }
+ if(sort==='stretches'){
+  return filtered.slice().sort((a,b)=>{
+   if(a.isStretch!==b.isStretch)return a.isStretch?-1:1
+   return a.name.localeCompare(b.name)
+  })
+ }
+ return filtered.slice().sort((a,b)=>a.name.localeCompare(b.name))
 }
 
-/* Build A–Z Exercise List DOM (used in both Favourite/All Library AND Multi-Select Workout Picker) */
+function sectionHeaderFor(item,sort){
+ if(sort==='muscle')return item.muscleGroup
+ if(sort==='stretches')return item.isStretch?'Stretches & Mobility':'Strength & Conditioning'
+ return item.letter
+}
+
+/* Reusable Sort + Filter bar (All, Muscle Group, Stretches, A to Z + Equipment) */
+function renderCatalogControls(sortEl,filterEl,subEl,state,onChange){
+ sortEl.innerHTML=''
+ SORT_OPTIONS.forEach(opt=>{
+  const b=document.createElement('button')
+  b.type='button'
+  b.className='chip'+(state.sort===opt.id?' active':'')
+  b.textContent=opt.label
+  b.onclick=()=>{
+   state.sort=opt.id
+   state.limit=60
+   renderCatalogControls(sortEl,filterEl,subEl,state,onChange)
+   onChange()
+  }
+  sortEl.append(b)
+ })
+
+ filterEl.innerHTML=''
+ FILTER_OPTIONS.forEach(opt=>{
+  const b=document.createElement('button')
+  b.type='button'
+  b.className='chip'+(state.filter===opt.id?' active':'')
+  b.textContent=opt.label
+  b.onclick=()=>{
+   state.filter=opt.id
+   if(opt.id==='muscle'&&state.sort==='all')state.sort='muscle'
+   if(opt.id==='stretches'&&state.sort==='all')state.sort='stretches'
+   if(opt.id==='az')state.sort='az'
+   if(opt.id==='all'){state.muscle='All';state.letter='All'}
+   state.limit=60
+   renderCatalogControls(sortEl,filterEl,subEl,state,onChange)
+   onChange()
+  }
+  filterEl.append(b)
+ })
+
+ subEl.innerHTML=''
+ if(state.filter==='muscle'){
+  subEl.hidden=false
+  ;['All',...MUSCLE_GROUPS].forEach(mg=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.className='sub-chip'+(state.muscle===mg?' active':'')
+   b.textContent=mg==='All'?'All Muscles':mg
+   b.onclick=()=>{state.muscle=mg;state.limit=60;renderCatalogControls(sortEl,filterEl,subEl,state,onChange);onChange()}
+   subEl.append(b)
+  })
+ }else if(state.filter==='az'){
+  subEl.hidden=false
+  ;['All',...CATALOG_LETTERS].forEach(lt=>{
+   const b=document.createElement('button')
+   b.type='button'
+   b.className='sub-chip letter-chip'+(state.letter===lt?' active':'')
+   b.textContent=lt
+   b.onclick=()=>{state.letter=lt;state.limit=60;renderCatalogControls(sortEl,filterEl,subEl,state,onChange);onChange()}
+   subEl.append(b)
+  })
+ }else{
+  subEl.hidden=true
+ }
+}
+
+/* Build Grouped Exercise List DOM (used in both Favourite/All Library AND Multi-Select Workout Picker) */
 function buildAZList(container,items,opts={}){
  const limit=opts.limit||60
+ const sort=opts.sort||'all'
  const slice=items.slice(0,limit)
  container.innerHTML=''
  if(!slice.length){
@@ -362,13 +486,14 @@ function buildAZList(container,items,opts={}){
  }
  const sheet=document.createElement('div')
  sheet.className='az-sheet'
- let lastLetter=''
+ let lastHdr=''
  slice.forEach(item=>{
-  if(item.letter!==lastLetter){
-   lastLetter=item.letter
+  const hdrText=sectionHeaderFor(item,sort)
+  if(hdrText!==lastHdr){
+   lastHdr=hdrText
    const hdr=document.createElement('div')
    hdr.className='az-letter'
-   hdr.textContent=lastLetter
+   hdr.textContent=lastHdr
    sheet.append(hdr)
   }
   const row=document.createElement('div')
@@ -386,7 +511,7 @@ function buildAZList(container,items,opts={}){
   info.className='az-info'
   const isMach=item.cat==='Machines'||item.cat==='Cables'
   info.innerHTML='<span class="az-title">'+escapeText(item.name)+'</span>'
-   +'<span class="az-sub">'+escapeText(item.muscle)+'</span>'
+   +'<span class="az-sub">'+escapeText(item.muscleGroup)+' · '+escapeText(item.muscle)+'</span>'
    +'<span class="az-equip'+(isMach?' machine':'')+'">'+escapeText(item.equipment)+'</span>'
   info.onclick=opts.onSelect?()=>opts.onSelect(item,row):()=>openGuideModal({name:item.name,type:item.rig})
 
@@ -433,9 +558,9 @@ function buildAZList(container,items,opts={}){
  }
 }
 
-/* Multi-select A–Z Exercise Picker for Create / Modify Workout */
+/* Multi-select Exercise Picker for Create / Modify Workout */
 function openExercisePicker(onConfirm,singleTargetBox){
- let pQuery='',pCat='All',pLimit=60
+ const pState={query:'',sort:'all',filter:'all',muscle:'All',letter:'All',limit:60}
  const selected=new Set()
 
  const bg=document.createElement('div')
@@ -447,15 +572,19 @@ function openExercisePicker(onConfirm,singleTargetBox){
  wrap.setAttribute('aria-modal','true')
  wrap.setAttribute('aria-label','Choose exercises')
 
- wrap.innerHTML='<div class="row" style="margin-bottom:8px"><div class="name"><h2>Exercise Library</h2><small>Tap thumbnail for animated guide · select right circle</small></div><button type="button" class="soft-btn" id="pClose">Close</button></div>'
-  +'<div class="search-wrap"><input class="search-input" type="search" id="pSearch" placeholder="Search '+CATALOG.length+' exercises, machines, muscles..."></div>'
-  +'<div class="chips" id="pChips"></div>'
+ wrap.innerHTML='<div class="row" style="margin-bottom:8px"><div class="name"><h2>Exercise Library</h2><small>Tap thumbnail for guide · select right circle</small></div><button type="button" class="soft-btn" id="pClose">Close</button></div>'
+  +'<div class="search-wrap"><input class="search-input" type="search" id="pSearch" placeholder="Search '+CATALOG.length+' exercises, muscles, stretches..."></div>'
+  +'<div class="ctrl-row"><span class="ctrl-lbl">Sort</span><div class="chips" id="pSort"></div></div>'
+  +'<div class="ctrl-row"><span class="ctrl-lbl">Filter</span><div class="chips" id="pFilter"></div></div>'
+  +'<div class="sub-chips" id="pSub" hidden></div>'
   +'<div class="count-line" id="pCount"></div>'
   +'<div class="picker-scroll" id="pList"></div>'
   +(singleTargetBox?'':'<div class="picker-footer"><button type="button" class="primary" style="margin:0" id="pDone" disabled>Select exercises above</button></div>')
 
  const searchEl=wrap.querySelector('#pSearch')
- const chipsEl=wrap.querySelector('#pChips')
+ const sortEl=wrap.querySelector('#pSort')
+ const filterEl=wrap.querySelector('#pFilter')
+ const subEl=wrap.querySelector('#pSub')
  const countEl=wrap.querySelector('#pCount')
  const listEl=wrap.querySelector('#pList')
  const doneBtn=wrap.querySelector('#pDone')
@@ -468,24 +597,14 @@ function openExercisePicker(onConfirm,singleTargetBox){
   doneBtn.textContent=n?('Add '+n+' exercise'+(n===1?'':'s')+' to workout'):'Select exercises above'
  }
 
- function renderChips(){
-  chipsEl.innerHTML=''
-  CATEGORIES.forEach(c=>{
-   const b=document.createElement('button')
-   b.type='button'
-   b.className='chip'+(c===pCat?' active':'')
-   b.textContent=c
-   b.onclick=()=>{pCat=c;pLimit=60;renderChips();renderList()}
-   chipsEl.append(b)
-  })
- }
-
  function renderList(){
-  const matched=filterCatalog(pQuery,pCat,false)
-  countEl.textContent=matched.length+' exercise'+(matched.length===1?'':'s')+(pCat!=='All'?' in '+pCat:'')
+  const matched=queryCatalog(pState)
+  const sortLbl=(SORT_OPTIONS.find(o=>o.id===pState.sort)||SORT_OPTIONS[0]).label
+  countEl.textContent=matched.length+' exercise'+(matched.length===1?'':'s')+' · Sorted by '+sortLbl
   buildAZList(listEl,matched,{
    mode:'pick',
-   limit:pLimit,
+   sort:pState.sort,
+   limit:pState.limit,
    selectedSet:selected,
    onSelect(item,rowEl){
     if(singleTargetBox){
@@ -502,11 +621,11 @@ function openExercisePicker(onConfirm,singleTargetBox){
     if(btn)btn.setAttribute('aria-pressed',on?'true':'false')
     updateDone()
    },
-   onLoadMore(){pLimit+=80;renderList()}
+   onLoadMore(){pState.limit+=80;renderList()}
   })
  }
 
- searchEl.oninput=()=>{pQuery=searchEl.value;pLimit=60;renderList()}
+ searchEl.oninput=()=>{pState.query=searchEl.value;pState.limit=60;renderList()}
  if(doneBtn){
   doneBtn.onclick=()=>{
    const chosen=CATALOG.filter(item=>selected.has(item.name))
@@ -514,7 +633,7 @@ function openExercisePicker(onConfirm,singleTargetBox){
    onConfirm(chosen)
   }
  }
- renderChips()
+ renderCatalogControls(sortEl,filterEl,subEl,pState,renderList)
  renderList()
  bg.append(wrap)
  pushModal(bg)
@@ -649,26 +768,41 @@ function renderFavourites(){
    +'<button type="button" id="tabFav" class="'+(favTab==='favs'?'active':'')+'">Favourites ('+favourites.length+')</button>'
    +'<button type="button" id="tabAll" class="'+(favTab==='all'?'active':'')+'">All Exercises ('+CATALOG.length+')</button>'
   +'</div>'
-  +'<div class="search-wrap"><input id="libSearch" class="search-input" type="search" value="'+escapeText(libQuery)+'" placeholder="Search exercises, machines, muscles..."></div>'
-  +'<div class="chips" id="libChips"></div>'
+  +'<div class="search-wrap"><input id="libSearch" class="search-input" type="search" value="'+escapeText(libQuery)+'" placeholder="Search exercises, muscles, stretches..."></div>'
+  +'<div class="ctrl-row"><span class="ctrl-lbl">Sort</span><div class="chips" id="libSort"></div></div>'
+  +'<div class="ctrl-row"><span class="ctrl-lbl">Filter</span><div class="chips" id="libFilter"></div></div>'
+  +'<div class="sub-chips" id="libSub" hidden></div>'
   +'<div class="count-line" id="libCount"></div>'
   +'<div id="libList"></div>'
 
  const tabFav=document.getElementById('tabFav')
  const tabAll=document.getElementById('tabAll')
  const searchEl=document.getElementById('libSearch')
- const chipsEl=document.getElementById('libChips')
+ const sortEl=document.getElementById('libSort')
+ const filterEl=document.getElementById('libFilter')
+ const subEl=document.getElementById('libSub')
  const countEl=document.getElementById('libCount')
  const listEl=document.getElementById('libList')
 
+ const lState={
+  get query(){return libQuery},set query(v){libQuery=v},
+  get sort(){return libSort},set sort(v){libSort=v},
+  get filter(){return libFilter},set filter(v){libFilter=v},
+  get muscle(){return libMuscle},set muscle(v){libMuscle=v},
+  get letter(){return libLetter},set letter(v){libLetter=v},
+  get limit(){return libLimit},set limit(v){libLimit=v}
+ }
+
  function refreshList(){
   tabFav.textContent='Favourites ('+favourites.length+')'
-  const matched=filterCatalog(libQuery,libCat,favTab==='favs')
-  countEl.textContent=matched.length+' exercise'+(matched.length===1?'':'s')+(libCat!=='All'?' · '+libCat:'')+' · Tap any row for live animated guide'
+  const matched=queryCatalog({...lState,favOnly:favTab==='favs'})
+  const sortLbl=(SORT_OPTIONS.find(o=>o.id===libSort)||SORT_OPTIONS[0]).label
+  countEl.textContent=matched.length+' exercise'+(matched.length===1?'':'s')+' · Sorted by '+sortLbl+' · Tap any row for guide'
   buildAZList(listEl,matched,{
    mode:'browse',
+   sort:libSort,
    limit:libLimit,
-   emptyText:favTab==='favs'?'No favourite exercises yet. Tap the heart on any exercise in All Exercises to save it here.':'No exercises match your search.',
+   emptyText:favTab==='favs'?'No favourite exercises yet. Tap the heart on any exercise in All Exercises to save it here.':'No exercises match your filter.',
    onFavChange(){
     tabFav.textContent='Favourites ('+favourites.length+')'
     if(favTab==='favs')refreshList()
@@ -680,14 +814,7 @@ function renderFavourites(){
  tabFav.onclick=()=>{favTab='favs';libLimit=60;renderFavourites()}
  tabAll.onclick=()=>{favTab='all';libLimit=60;renderFavourites()}
  searchEl.oninput=()=>{libQuery=searchEl.value;libLimit=60;refreshList()}
- CATEGORIES.forEach(c=>{
-  const b=document.createElement('button')
-  b.type='button'
-  b.className='chip'+(c===libCat?' active':'')
-  b.textContent=c
-  b.onclick=()=>{libCat=c;libLimit=60;renderFavourites()}
-  chipsEl.append(b)
- })
+ renderCatalogControls(sortEl,filterEl,subEl,lState,refreshList)
  refreshList()
 }
 

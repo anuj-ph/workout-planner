@@ -6,3 +6,6 @@ local.properties
 *.jks
 *.apk
 *.aab
+.aistudio/
+.build-outputs/
+public/assets/aistudio/

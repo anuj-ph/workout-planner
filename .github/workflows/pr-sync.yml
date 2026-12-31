@@ -1,0 +1,34 @@
+name: Auto Pull Request on Branch Sync
+on:
+  push:
+    branches-ignore:
+      - main
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Create or update Pull Request to main
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -nE "s/^[[:space:]]*versionName[[:space:]]+['\"]([^'\"]+)['\"].*/\1/p" app/build.gradle | head -n 1)
+          VERSION="${VERSION:-dev}"
+
+          EXISTING_PR=$(gh pr list --head "$BRANCH" --base main --state open --json number --jq '.[0].number // empty')
+          TITLE="Sync v${VERSION} (${BRANCH})"
+          COMMITS=$(git log origin/main..HEAD --pretty=format:"- %s (%h)" 2>/dev/null || echo "- Synced changes from ${BRANCH}")
+          BODY=$(printf 'Automated pull request for branch `%s` (app version `%s`).\n\n### Changes\n%s\n\nMerge this pull request into `main` to automatically build and publish Release `v%s`.' "$BRANCH" "$VERSION" "$COMMITS" "$VERSION")
+
+          if [ -n "$EXISTING_PR" ]; then
+            gh pr edit "$EXISTING_PR" --title "$TITLE" --body "$BODY"
+          else
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "$BODY"
+          fi

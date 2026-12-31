@@ -12,6 +12,7 @@ import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayOutputStream;
@@ -59,10 +60,18 @@ public class MainActivity extends Activity {
     }
 
     private void attachWebView() {
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(SURFACE_BG);
+        root.setClipToPadding(true);
+
         WebView webView = new WebView(this);
         webView.setBackgroundColor(SURFACE_BG);
+        root.addView(webView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
         page = webView;
-        setContentView(webView);
+        setContentView(root);
 
         View decor = getWindow().getDecorView();
         decor.setBackgroundColor(SURFACE_BG);
@@ -81,10 +90,12 @@ public class MainActivity extends Activity {
             decor.setSystemUiVisibility(flags);
         }
 
-        webView.setOnApplyWindowInsetsListener((view, insets) -> {
+        root.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 Insets bars = insets.getInsets(
-                        WindowInsets.Type.systemBars() | WindowInsets.Type.ime());
+                        WindowInsets.Type.systemBars()
+                                | WindowInsets.Type.displayCutout()
+                                | WindowInsets.Type.ime());
                 view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
                 return WindowInsets.CONSUMED;
             } else {
@@ -100,7 +111,7 @@ public class MainActivity extends Activity {
                 return insets;
             }
         });
-        webView.requestApplyInsets();
+        root.requestApplyInsets();
 
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);

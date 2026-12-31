@@ -432,12 +432,43 @@ const RAW_CATALOG_PART1=[
  ['Zottman Curl','Biceps Arms','curl','Dumbbells','Free Weights']
 ]
 
+function classifyMuscleGroup(name,muscle,cat){
+ const n=(name||'').toLowerCase(),m=(muscle||'').toLowerCase()
+ if(cat==='Mobility'||/stretch|foam\s*roller|child's\s*pose|happy\s*cat|hug\s*knees|hug\s*a\s*ball|circle|disloc|crossover|balance|\brest\b|pelvic\s*tilt/.test(n))return 'Stretches'
+ if(/chest|pec/.test(m))return 'Chest'
+ if(/tricep/.test(m))return 'Triceps'
+ if(/bicep|forearm/.test(m))return 'Biceps & Forearms'
+ if(/shoulder|delt|rotator|neck/.test(m))return 'Shoulders'
+ if(/lat|back|trap|rhomboid/.test(m))return 'Back'
+ if(/quad|hamstring|glute|calf|calves|leg|adductor|abductor|hip|thigh|lower\s*body|feet|ankle/.test(m))return 'Legs & Glutes'
+ if(/abs|abdomin|oblique|core|stomach|torso/.test(m))return 'Abs & Core'
+ if(/cardio|hiit|full\s*body|run|cycle|skip|jump|speed/.test(m)||cat==='Cardio')return 'Cardio & Full Body'
+ return 'Cardio & Full Body'
+}
+
 const _mergedRaw=(typeof RAW_CATALOG_PART2!=='undefined'?RAW_CATALOG_PART2.concat(RAW_CATALOG_PART1):RAW_CATALOG_PART1)
 const _seenNames=new Set()
 const CATALOG=_mergedRaw
  .filter(r=>{const k=r[0].toLowerCase();if(_seenNames.has(k))return false;_seenNames.add(k);return true})
- .map((r,idx)=>({id:'ex-'+idx,name:r[0],muscle:r[1],rig:r[2],equipment:r[3],cat:r[4],letter:(r[0].match(/[A-Za-z]/)||['#'])[0].toUpperCase()}))
+ .map((r,idx)=>{
+  const muscleGroup=classifyMuscleGroup(r[0],r[1],r[4])
+  const isStretch=muscleGroup==='Stretches'||r[4]==='Mobility'||/stretch|foam\s*roller/.test(r[0].toLowerCase())
+  return {
+   id:'ex-'+idx,
+   name:r[0],
+   muscle:r[1],
+   rig:r[2],
+   equipment:r[3],
+   cat:r[4],
+   muscleGroup,
+   isStretch,
+   letter:(r[0].match(/[A-Za-z]/)||['#'])[0].toUpperCase()
+  }
+ })
  .sort((a,b)=>a.name.localeCompare(b.name))
+
+const MUSCLE_GROUPS=['Chest','Back','Shoulders','Biceps & Forearms','Triceps','Legs & Glutes','Abs & Core','Cardio & Full Body','Stretches']
+const CATALOG_LETTERS=[...new Set(CATALOG.map(c=>c.letter))].sort()
 
 const CATALOG_MAP={}
 CATALOG.forEach(item=>{CATALOG_MAP[item.name.toLowerCase()]=item})
