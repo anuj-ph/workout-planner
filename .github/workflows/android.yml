@@ -2,9 +2,11 @@ name: Android builds
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,3 +27,57 @@ jobs:
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          VERSION=$(sed -nE "s/^[[:space:]]*versionName[[:space:]]+['\"]([^'\"]+)['\"].*/\1/p" app/build.gradle | head -n 1)
+          if [ -z "$VERSION" ]; then
+            echo "Could not read versionName from app/build.gradle" >&2
+            exit 1
+          fi
+
+          APK_SRC=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          AAB_SRC=$(ls app/build/outputs/bundle/release/*.aab | head -n 1)
+          mkdir -p release-assets
+          APK_OUT="release-assets/workout-planner-${VERSION}-debug.apk"
+          AAB_OUT="release-assets/workout-planner-${VERSION}-release.aab"
+          cp "$APK_SRC" "$APK_OUT"
+          cp "$AAB_SRC" "$AAB_OUT"
+
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            TAG="v${VERSION}-pr${PR_NUMBER}"
+            TITLE="${VERSION} test build for pull request #${PR_NUMBER}"
+            NOTES="Automated test build for pull request #${PR_NUMBER} (commit ${COMMIT_SHA:0:7})."
+            IS_PRERELEASE="true"
+          else
+            TAG="v${VERSION}"
+            TITLE="v${VERSION}"
+            NOTES="Automated build for ${VERSION} (commit ${COMMIT_SHA:0:7})."
+            if echo "$VERSION" | grep -qE -- '-(rc|alpha|beta)'; then
+              IS_PRERELEASE="true"
+            else
+              IS_PRERELEASE="false"
+            fi
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES" --prerelease="$IS_PRERELEASE"
+            gh release upload "$TAG" "$APK_OUT" "$AAB_OUT" --clobber
+          elif [ "$IS_PRERELEASE" = "true" ]; then
+            gh release create "$TAG" "$APK_OUT" "$AAB_OUT" \
+              --target "$COMMIT_SHA" \
+              --title "$TITLE" \
+              --notes "$NOTES" \
+              --prerelease
+          else
+            gh release create "$TAG" "$APK_OUT" "$AAB_OUT" \
+              --target "$COMMIT_SHA" \
+              --title "$TITLE" \
+              --notes "$NOTES"
+          fi

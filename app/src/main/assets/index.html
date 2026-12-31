@@ -506,20 +506,23 @@ const EXERCISES={
    const sway=Math.sin(p*Math.PI*2)
    const hip=[32,37]
    const lAnk=[24,54],rAnk=[40,54]
-   const sh=pt(hip[0],hip[1],14,-90+sway*22)
-   const hd=pt(sh[0],sh[1],5.8,-90+sway*26)
-   const reachRight=sway>=0
-   const lArm=reachRight
-    ?pathLine(sh,pt(sh[0],sh[1],8,-128+sway*48),pt(sh[0],sh[1],14.5,-84+sway*52))
-    :pathLine(sh,[sh[0]-7,sh[1]+5],[hip[0]-4,hip[1]])
-   const rArm=reachRight
-    ?pathLine(sh,[sh[0]+7,sh[1]+5],[hip[0]+4,hip[1]])
-    :pathLine(sh,pt(sh[0],sh[1],8,-52+sway*48),pt(sh[0],sh[1],14.5,-96+sway*52))
+   const sh=pt(hip[0],hip[1],14,-90+sway*20)
+   const hd=pt(sh[0],sh[1],5.8,-90+sway*24)
+   const lUp=Math.max(0,sway),rUp=Math.max(0,-sway)
+   const lElb=pt(sh[0]-3.5,sh[1]+1,7.4,lerp(132,-122+lUp*48,lUp))
+   const lHand=pt(lElb[0],lElb[1],7.0,lerp(62,-72+lUp*52,lUp))
+   const rElb=pt(sh[0]+3.5,sh[1]+1,7.4,lerp(48,-58-rUp*48,rUp))
+   const rHand=pt(rElb[0],rElb[1],7.0,lerp(118,-108-rUp*52,rUp))
    return {
     floor:55.5,head:hd,
     back:[],
     body:[pathLine(hip,sh)],
-    front:[pathLine([29.5,37],[26.5,45.5],lAnk),pathLine([34.5,37],[37.5,45.5],rAnk),lArm,rArm]
+    front:[
+     pathLine([29.5,37],[26.5,45.5],lAnk),
+     pathLine([34.5,37],[37.5,45.5],rAnk),
+     pathLine([sh[0]-3.5,sh[1]+1],lElb,lHand),
+     pathLine([sh[0]+3.5,sh[1]+1],rElb,rHand)
+    ]
    }
   }
  },
@@ -641,7 +644,11 @@ const starter=()=>({title:'Full body',items:[
  exercise('Glute bridge',3,12),
  exercise('Reverse lunge',2,10)
 ]})
-const plans=JSON.parse(localStorage.getItem('plans'))||{[key(day)]:starter()}
+function loadPlans(){
+ try{const v=JSON.parse(localStorage.getItem('plans'));if(v&&typeof v==='object')return v}catch(_){}
+ return {[key(day)]:starter()}
+}
+const plans=loadPlans()
 function save(){localStorage.setItem('plans',JSON.stringify(plans));render()}
 const current=()=>plans[key(day)]
 const total=p=>p.items.reduce((a,x)=>a+x.sets,0)

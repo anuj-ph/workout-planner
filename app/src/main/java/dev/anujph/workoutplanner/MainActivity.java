@@ -5,6 +5,7 @@ import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.WebResourceRequest;
@@ -17,11 +18,18 @@ import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final int SURFACE_BG = 0xFFF5F6F1;
+    private WebView page;
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().getDecorView().setBackgroundColor(SURFACE_BG);
+
+        page = new WebView(this);
+        page.setBackgroundColor(SURFACE_BG);
+        setContentView(page);
+
+        View decor = getWindow().getDecorView();
+        decor.setBackgroundColor(SURFACE_BG);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             WindowInsetsController controller = getWindow().getInsetsController();
             if (controller != null) {
@@ -34,12 +42,9 @@ public class MainActivity extends Activity {
         } else {
             @SuppressWarnings("deprecation")
             int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            getWindow().getDecorView().setSystemUiVisibility(flags);
+            decor.setSystemUiVisibility(flags);
         }
 
-        WebView page = new WebView(this);
-        page.setBackgroundColor(SURFACE_BG);
-        setContentView(page);
         page.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 Insets bars = insets.getInsets(
@@ -59,6 +64,7 @@ public class MainActivity extends Activity {
                 return insets;
             }
         });
+        page.requestApplyInsets();
 
         page.getSettings().setJavaScriptEnabled(true);
         page.getSettings().setDomStorageEnabled(true);
@@ -83,5 +89,16 @@ public class MainActivity extends Activity {
         } catch (IOException error) {
             throw new IllegalStateException(error);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (page != null) {
+            ViewGroup parent = (ViewGroup) page.getParent();
+            if (parent != null) parent.removeView(page);
+            page.destroy();
+            page = null;
+        }
+        super.onDestroy();
     }
 }
