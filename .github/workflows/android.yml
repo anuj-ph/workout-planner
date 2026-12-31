@@ -43,6 +43,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COMMIT_SHA: ${{ github.sha }}
+          RUN_NUM: ${{ github.run_number }}
         run: |
           set -euo pipefail
           VERSION=$(sed -nE "s/^[[:space:]]*versionName[[:space:]]+['\"]([^'\"]+)['\"].*/\1/p" app/build.gradle | head -n 1)
@@ -51,23 +52,24 @@ jobs:
             exit 1
           fi
 
+          REL_VER="$VERSION"
+          TAG="v${REL_VER}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            REL_VER="${VERSION}.${RUN_NUM}"
+            TAG="v${REL_VER}"
+          fi
+          TITLE="$TAG"
+
           APK_SRC=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
           AAB_SRC=$(ls app/build/outputs/bundle/release/*.aab | head -n 1)
           mkdir -p release-assets
-          APK_OUT="release-assets/workout-planner-${VERSION}-debug.apk"
-          AAB_OUT="release-assets/workout-planner-${VERSION}-release.aab"
+          APK_OUT="release-assets/workout-planner-${REL_VER}-debug.apk"
+          AAB_OUT="release-assets/workout-planner-${REL_VER}-release.aab"
           cp "$APK_SRC" "$APK_OUT"
           cp "$AAB_SRC" "$AAB_OUT"
 
-          TAG="v${VERSION}"
-          TITLE="v${VERSION}"
+          gh release create "$TAG" "$APK_OUT" "$AAB_OUT" \
+            --target "$COMMIT_SHA" \
+            --title "$TITLE" \
+            --generate-notes
 
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "$TITLE" --prerelease=false
-            gh release upload "$TAG" "$APK_OUT" "$AAB_OUT" --clobber
-          else
-            gh release create "$TAG" "$APK_OUT" "$AAB_OUT" \
-              --target "$COMMIT_SHA" \
-              --title "$TITLE" \
-              --generate-notes
-          fi
