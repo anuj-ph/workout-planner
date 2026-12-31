@@ -94,18 +94,21 @@ label{margin:10px 0;flex:1;min-width:0}
 .search-wrap{position:relative;margin-bottom:10px}
 .search-input{margin:0;padding:12px 42px 12px 14px;background:white;border:1px solid #dfe5da;border-radius:14px;font-size:15px}
 .search-clear{position:absolute;right:2px;top:0;width:44px;height:48px;background:none;color:#6d7a71;font-size:18px;padding:0;min-height:48px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;align-items:center}
+[hidden]{display:none!important}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none;align-items:center;flex-shrink:0}
 .chips::-webkit-scrollbar{display:none}
-.ctrl-row{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-.ctrl-lbl{font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#5a695f;flex-shrink:0;min-width:42px}
-.ctrl-row .chips{flex:1;padding-bottom:4px}
-.chip{flex-shrink:0;background:#e8ede3;color:#28382f;min-height:40px;padding:0 13px;border-radius:999px;font-size:12.5px}
+.ctrl-row{display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-shrink:0}
+.ctrl-lbl{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:#5a695f;flex-shrink:0;width:40px}
+.ctrl-row .chips{flex:1;min-width:0;min-height:38px}
+.chip{flex-shrink:0;background:#e8ede3;color:#28382f;min-height:36px;padding:0 11px;border-radius:999px;font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .chip.active{background:#192b23;color:#c1fa76}
-.sub-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:2px;scrollbar-width:none}
+.sub-chips{display:flex;gap:6px;flex-shrink:0;margin:2px 0 8px;padding:8px;background:#f3f6ef;border:1px solid #e1e8da;border-radius:14px;scrollbar-width:none}
 .sub-chips::-webkit-scrollbar{display:none}
-.sub-chip{flex-shrink:0;background:#f0f4eb;border:1px solid #d5dfd0;color:#24352c;min-height:38px;padding:0 12px;border-radius:999px;font-size:12px}
-.sub-chip.active{background:#2d5939;border-color:#2d5939;color:white}
-.sub-chip.letter-chip{min-width:38px;padding:0 8px;text-align:center;font-weight:750}
+.sub-chips.wrap-tray{flex-wrap:wrap;align-items:flex-start;max-height:126px;overflow-y:auto}
+.sub-chips.letter-tray{flex-wrap:nowrap;align-items:center;overflow-x:auto;min-height:50px}
+.sub-chip{flex:0 0 auto;background:white;border:1px solid #d5dfd0;color:#24352c;min-height:34px;padding:4px 11px;border-radius:999px;font-size:12px;font-weight:650;line-height:1.15;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.sub-chip.active{background:#192b23;border-color:#192b23;color:#c1fa76}
+.sub-chip.letter-chip{min-width:34px;padding:0 8px;text-align:center;font-weight:750}
 
 /* A–Z Exercise Catalog rows (matching the uploaded screenshots) */
 .az-sheet{background:white;border-radius:20px;overflow:hidden;box-shadow:0 1px 4px rgba(20,37,29,.05)}
@@ -163,9 +166,10 @@ label{margin:10px 0;flex:1;min-width:0}
 /* Modal overlay for animated form guide & multi-select A-Z exercise picker */
 .modal-bg{position:fixed;inset:0;background:rgba(15,26,20,.66);display:flex;align-items:center;justify-content:center;padding:12px;z-index:50}
 .modal{background:white;border-radius:24px;padding:18px;width:100%;max-width:440px;max-height:90vh;overflow-y:auto;box-shadow:0 18px 46px rgba(12,24,18,.28)}
-.modal.picker-modal{display:flex;flex-direction:column;max-height:90vh;padding:16px;overflow:hidden}
-.picker-scroll{flex:1;overflow-y:auto;margin:6px -16px;padding:0 16px}
-.picker-footer{padding-top:10px;border-top:1px solid #eceee9;display:flex;gap:8px}
+.modal.picker-modal{display:flex;flex-direction:column;height:88vh;max-height:88vh;padding:16px;overflow:hidden}
+.modal.picker-modal>*{flex-shrink:0}
+.modal.picker-modal>.picker-scroll{flex:1 1 0;min-height:0;overflow-y:auto;margin:6px -16px;padding:0 16px;-webkit-overflow-scrolling:touch}
+.picker-footer{padding-top:10px;border-top:1px solid #eceee9;display:flex;gap:8px;flex-shrink:0}
 .modal-stage{background:linear-gradient(155deg,#17261f,#243f30);border-radius:20px;padding:12px;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
 .modal-stage svg{width:204px;height:204px}
 .stage-badge{position:absolute;left:12px;top:12px;background:rgba(193,250,118,.16);border:1px solid rgba(193,250,118,.35);color:#c1fa76;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
@@ -449,8 +453,10 @@ function renderCatalogControls(sortEl,filterEl,subEl,state,onChange){
  })
 
  subEl.innerHTML=''
+ subEl.classList.remove('wrap-tray','letter-tray')
  if(state.filter==='muscle'){
   subEl.hidden=false
+  subEl.classList.add('wrap-tray')
   ;['All',...MUSCLE_GROUPS].forEach(mg=>{
    const b=document.createElement('button')
    b.type='button'
@@ -461,6 +467,7 @@ function renderCatalogControls(sortEl,filterEl,subEl,state,onChange){
   })
  }else if(state.filter==='az'){
   subEl.hidden=false
+  subEl.classList.add('letter-tray')
   ;['All',...CATALOG_LETTERS].forEach(lt=>{
    const b=document.createElement('button')
    b.type='button'
