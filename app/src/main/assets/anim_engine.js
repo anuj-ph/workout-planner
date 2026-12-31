@@ -1387,61 +1387,551 @@ function matchExerciseType(name,override){
  return 'generic'
 }
 
+/* ============================================================================
+   REALISTIC ANATOMICAL HUMAN SYNTHESIZER & 30FPS VIEWPORT-CULLED ANIMATOR
+   ============================================================================ */
+const UNILATERAL_RIGS=new Set(['side_plank','cable_kickback','donkey_kick','foam_roller','neck_ext','wood_chop'])
+
+function parsePoly(d){
+ const nums=(d.match(/-?\d+(\.\d+)?/g)||[]).map(Number)
+ const pts=[]
+ for(let i=0;i+1<nums.length;i+=2)pts.push([nums[i],nums[i+1]])
+ return pts
+}
+const dist2=(a,b)=>(a[0]-b[0])*(a[0]-b[0])+(a[1]-b[1])*(a[1]-b[1])
+const lerpPt=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+function normVec(dx,dy,fx=0,fy=-1){
+ const l=Math.hypot(dx,dy)
+ return l>0.001?[dx/l,dy/l]:[fx,fy]
+}
+function addVec(p,v,s){return [p[0]+v[0]*s,p[1]+v[1]*s]}
+
+/* Organic tapered muscle/limb capsule between joints a -> b with optional mid-belly contour */
+function limbPath(a,b,r1,r2,bulgeL=0,bulgeR=0){
+ const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)
+ if(L<0.12){
+  const r=Math.max(r1,r2)
+  return 'M'+R(a[0]-r)+' '+R(a[1])+'A'+R(r)+' '+R(r)+' 0 1 0 '+R(a[0]+r)+' '+R(a[1])+'A'+R(r)+' '+R(r)+' 0 1 0 '+R(a[0]-r)+' '+R(a[1])+'Z'
+ }
+ const ux=dx/L,uy=dy/L,nx=-uy,ny=ux
+ const aL=[a[0]+nx*r1,a[1]+ny*r1],aR=[a[0]-nx*r1,a[1]-ny*r1]
+ const bL=[b[0]+nx*r2,b[1]+ny*r2],bR=[b[0]-nx*r2,b[1]-ny*r2]
+ const mid=lerpPt(a,b,0.38),mr=r1*0.62+r2*0.38
+ const mL=[mid[0]+nx*(mr+bulgeL),mid[1]+ny*(mr+bulgeL)]
+ const mR=[mid[0]-nx*(mr+bulgeR),mid[1]-ny*(mr+bulgeR)]
+ const bCap=[b[0]+ux*r2*1.05,b[1]+uy*r2*1.05]
+ const bCL=[b[0]+ux*r2*0.95+nx*r2*0.72,b[1]+uy*r2*0.95+ny*r2*0.72]
+ const bCR=[b[0]+ux*r2*0.95-nx*r2*0.72,b[1]+uy*r2*0.95-ny*r2*0.72]
+ const aCap=[a[0]-ux*r1*1.05,a[1]-uy*r1*1.05]
+ const aCL=[a[0]-ux*r1*0.95+nx*r1*0.72,a[1]-uy*r1*0.95+ny*r1*0.72]
+ const aCR=[a[0]-ux*r1*0.95-nx*r1*0.72,a[1]-uy*r1*0.95-ny*r1*0.72]
+ return 'M'+R(aL[0])+' '+R(aL[1])
+  +'Q'+R(mL[0])+' '+R(mL[1])+' '+R(bL[0])+' '+R(bL[1])
+  +'Q'+R(bCL[0])+' '+R(bCL[1])+' '+R(bCap[0])+' '+R(bCap[1])
+  +'Q'+R(bCR[0])+' '+R(bCR[1])+' '+R(bR[0])+' '+R(bR[1])
+  +'Q'+R(mR[0])+' '+R(mR[1])+' '+R(aR[0])+' '+R(aR[1])
+  +'Q'+R(aCR[0])+' '+R(aCR[1])+' '+R(aCap[0])+' '+R(aCap[1])
+  +'Q'+R(aCL[0])+' '+R(aCL[1])+' '+R(aL[0])+' '+R(aL[1])+'Z'
+}
+
+function circlePath(p,r){
+ return 'M'+R(p[0]-r)+' '+R(p[1])+'A'+R(r)+' '+R(r)+' 0 1 0 '+R(p[0]+r)+' '+R(p[1])+'A'+R(r)+' '+R(r)+' 0 1 0 '+R(p[0]-r)+' '+R(p[1])+'Z'
+}
+
+function sneakerPaths(ank,toe,knee,fVec,isFront){
+ let fd
+ if(toe&&Math.hypot(toe[0]-ank[0],toe[1]-ank[1])>0.5){
+  fd=normVec(toe[0]-ank[0],toe[1]-ank[1],1,0)
+ }else if(isFront){
+  fd=normVec(ank[0]-32,1.2,0.5,0.8)
+ }else{
+  const shin=normVec(ank[0]-knee[0],ank[1]-knee[1],0,1)
+  const p1=[-shin[1],shin[0]],p2=[shin[1],-shin[0]]
+  fd=(p1[0]*fVec[0]+p1[1]*fVec[1])>=(p2[0]*fVec[0]+p2[1]*fVec[1])?p1:p2
+ }
+ const shinDir=normVec(ank[0]-knee[0],ank[1]-knee[1],0,1)
+ // Down direction points along shin (toward sole)
+ const dn=shinDir
+ const heel=addVec(ank,fd,-1.45)
+ const heelBot=addVec(heel,dn,1.45)
+ const toeTip=addVec(ank,fd,3.45)
+ const toeBot=addVec(toeTip,dn,1.45)
+ const vamp=addVec(addVec(ank,fd,1.45),dn,-0.35)
+ const collar=addVec(addVec(ank,fd,-0.7),dn,-0.8)
+ const shoe='M'+R(collar[0])+' '+R(collar[1])
+  +'L'+R(vamp[0])+' '+R(vamp[1])
+  +'Q'+R(toeTip[0]+fd[0]*0.6)+' '+R(toeTip[1]+fd[1]*0.6)+' '+R(toeBot[0])+' '+R(toeBot[1])
+  +'L'+R(heelBot[0])+' '+R(heelBot[1])
+  +'Q'+R(heel[0]-fd[0]*0.5)+' '+R(heel[1]-fd[1]*0.5)+' '+R(collar[0])+' '+R(collar[1])+'Z'
+ const sole='M'+R(heelBot[0])+' '+R(heelBot[1])+'L'+R(toeBot[0])+' '+R(toeBot[1])
+ return {shoe,sole}
+}
+
+function buildSideTorso(sh,hip,fVec){
+ const u=normVec(hip[0]-sh[0],hip[1]-sh[1],0,1)
+ const L=Math.max(6,Math.hypot(hip[0]-sh[0],hip[1]-sh[1]))
+ const pTop=addVec(sh,u,-1.4)
+ const pChest=addVec(sh,u,L*0.26)
+ const pWaist=addVec(sh,u,L*0.70)
+ const pHip=addVec(sh,u,L*0.96)
+ const pPelv=addVec(sh,u,L*1.12)
+
+ const shF=addVec(pTop,fVec,2.3),shB=addVec(pTop,fVec,-2.2)
+ const chF=addVec(pChest,fVec,3.4),chB=addVec(pChest,fVec,-2.65)
+ const wF=addVec(pWaist,fVec,2.35),wB=addVec(pWaist,fVec,-2.15)
+ const hF=addVec(pHip,fVec,2.55),hB=addVec(pHip,fVec,-3.15)
+ const plF=addVec(pPelv,fVec,1.8),plB=addVec(pPelv,fVec,-2.2)
+
+ const shirt='M'+R(shF[0])+' '+R(shF[1])
+  +'Q'+R(chF[0])+' '+R(chF[1])+' '+R(wF[0])+' '+R(wF[1])
+  +'L'+R(wB[0])+' '+R(wB[1])
+  +'Q'+R(chB[0])+' '+R(chB[1])+' '+R(shB[0])+' '+R(shB[1])
+  +'Q'+R(sh[0]-u[0]*2.2)+' '+R(sh[1]-u[1]*2.2)+' '+R(shF[0])+' '+R(shF[1])+'Z'
+
+ const shorts='M'+R(wF[0])+' '+R(wF[1])
+  +'Q'+R(hF[0])+' '+R(hF[1])+' '+R(plF[0])+' '+R(plF[1])
+  +'L'+R(plB[0])+' '+R(plB[1])
+  +'Q'+R(hB[0])+' '+R(hB[1])+' '+R(wB[0])+' '+R(wB[1])+'Z'
+
+ const trim='M'+R(addVec(sh,u,L*0.66)[0]+fVec[0]*2.3)+' '+R(addVec(sh,u,L*0.66)[1]+fVec[1]*2.3)
+  +'L'+R(addVec(sh,u,L*0.66)[0]-fVec[0]*2.15)+' '+R(addVec(sh,u,L*0.66)[1]-fVec[1]*2.15)
+ return {shirt,shorts,trim}
+}
+
+function buildFrontTorso(lSh,rSh,sh,hip){
+ const u=normVec(hip[0]-sh[0],hip[1]-sh[1],0,1)
+ const L=Math.max(6,Math.hypot(hip[0]-sh[0],hip[1]-sh[1]))
+ const rVec=normVec(rSh[0]-lSh[0],rSh[1]-lSh[1],1,0)
+ const sw=Math.max(4.6,Math.hypot(rSh[0]-lSh[0],rSh[1]-lSh[1])*0.56)
+ const ww=sw*0.62,hw=sw*0.72
+
+ const topL=addVec(addVec(sh,u,-1.4),rVec,-sw)
+ const topR=addVec(addVec(sh,u,-1.4),rVec,sw)
+ const chL=addVec(addVec(sh,u,L*0.28),rVec,-sw*0.92)
+ const chR=addVec(addVec(sh,u,L*0.28),rVec,sw*0.92)
+ const wL=addVec(addVec(sh,u,L*0.72),rVec,-ww)
+ const wR=addVec(addVec(sh,u,L*0.72),rVec,ww)
+ const hL=addVec(addVec(sh,u,L*1.04),rVec,-hw)
+ const hR=addVec(addVec(sh,u,L*1.04),rVec,hw)
+ const cr=addVec(sh,u,L*1.16)
+
+ const shirt='M'+R(topL[0])+' '+R(topL[1])
+  +'Q'+R(sh[0]-u[0]*2)+' '+R(sh[1]-u[1]*2)+' '+R(topR[0])+' '+R(topR[1])
+  +'Q'+R(chR[0])+' '+R(chR[1])+' '+R(wR[0])+' '+R(wR[1])
+  +'L'+R(wL[0])+' '+R(wL[1])
+  +'Q'+R(chL[0])+' '+R(chL[1])+' '+R(topL[0])+' '+R(topL[1])+'Z'
+
+ const shorts='M'+R(wL[0])+' '+R(wL[1])
+  +'L'+R(wR[0])+' '+R(wR[1])
+  +'Q'+R(hR[0])+' '+R(hR[1])+' '+R(addVec(cr,rVec,hw*0.65)[0])+' '+R(addVec(cr,rVec,hw*0.65)[1])
+  +'L'+R(cr[0])+' '+R(cr[1])
+  +'L'+R(addVec(cr,rVec,-hw*0.65)[0])+' '+R(addVec(cr,rVec,-hw*0.65)[1])
+  +'Q'+R(hL[0])+' '+R(hL[1])+' '+R(wL[0])+' '+R(wL[1])+'Z'
+
+ const neckCol=addVec(sh,u,1.2)
+ const trim='M'+R(addVec(sh,rVec,-2.1)[0])+' '+R(addVec(sh,rVec,-2.1)[1])
+  +'Q'+R(neckCol[0])+' '+R(neckCol[1])+' '+R(addVec(sh,rVec,2.1)[0])+' '+R(addVec(sh,rVec,2.1)[1])
+  +'M'+R(wL[0])+' '+R(wL[1])+'L'+R(wR[0])+' '+R(wR[1])
+ return {shirt,shorts,trim}
+}
+
+function buildMuscleGlow(info,muscleStr){
+ const m=(muscleStr||'').toLowerCase()
+ const paths=[]
+ const {sh,hip,fVec,isFront,lSh,rSh,arms,legs}=info
+ const u=normVec(hip[0]-sh[0],hip[1]-sh[1],0,1)
+ const L=Math.max(6,Math.hypot(hip[0]-sh[0],hip[1]-sh[1]))
+
+ const wantChest=/chest|pec/.test(m)
+ const wantBack=/back|lat|trap|rhomb|rear/.test(m)
+ const wantSh=/shoulder|delt|trap|neck/.test(m)
+ const wantBi=/bicep|arm/.test(m)
+ const wantTri=/tricep/.test(m)
+ const wantFore=/forearm|wrist/.test(m)
+ const wantAbs=/abs|core|oblique/.test(m)
+ const wantQuad=/quad|leg|thigh|full\s*body|cardio/.test(m)
+ const wantHam=/hamstring|posterior/.test(m)
+ const wantGlute=/glute|hip/.test(m)
+ const wantCalf=/calf|calves/.test(m)
+
+ if(wantChest){
+  if(isFront){
+   const rVec=normVec(rSh[0]-lSh[0],rSh[1]-lSh[1],1,0)
+   const c=addVec(sh,u,L*0.26)
+   paths.push(circlePath(addVec(c,rVec,-2.1),2.1),circlePath(addVec(c,rVec,2.1),2.1))
+  }else{
+   paths.push(limbPath(addVec(addVec(sh,u,L*0.14),fVec,1.5),addVec(addVec(sh,u,L*0.42),fVec,1.7),1.6,1.3))
+  }
+ }
+ if(wantBack){
+  if(isFront){
+   const rVec=normVec(rSh[0]-lSh[0],rSh[1]-lSh[1],1,0)
+   paths.push(limbPath(addVec(addVec(sh,u,L*0.16),rVec,-3.4),addVec(addVec(sh,u,L*0.56),rVec,-2.4),1.4,1.1))
+   paths.push(limbPath(addVec(addVec(sh,u,L*0.16),rVec,3.4),addVec(addVec(sh,u,L*0.56),rVec,2.4),1.4,1.1))
+  }else{
+   paths.push(limbPath(addVec(addVec(sh,u,L*0.14),fVec,-1.5),addVec(addVec(sh,u,L*0.58),fVec,-1.3),1.7,1.3))
+  }
+ }
+ if(wantAbs){
+  if(isFront){
+   paths.push(limbPath(addVec(sh,u,L*0.38),addVec(sh,u,L*0.76),1.9,1.6))
+  }else{
+   paths.push(limbPath(addVec(addVec(sh,u,L*0.42),fVec,1.5),addVec(addVec(sh,u,L*0.78),fVec,1.4),1.4,1.3))
+  }
+ }
+ if(wantSh){
+  if(isFront){paths.push(circlePath(lSh,2.3),circlePath(rSh,2.3))}
+  else{paths.push(circlePath(sh,2.5))}
+ }
+ if(wantBi||wantTri){
+  arms.forEach(a=>{
+   if(a.length>=2){
+    const p1=lerpPt(a[0],a[1],0.26),p2=lerpPt(a[0],a[1],0.78)
+    paths.push(limbPath(p1,p2,1.5,1.25))
+   }
+  })
+ }
+ if(wantFore){
+  arms.forEach(a=>{
+   if(a.length>=3){
+    paths.push(limbPath(lerpPt(a[1],a[2],0.15),lerpPt(a[1],a[2],0.75),1.3,0.95))
+   }
+  })
+ }
+ if(wantGlute){
+  if(isFront){paths.push(circlePath(addVec(hip,u,0.6),3.1))}
+  else{paths.push(circlePath(addVec(hip,fVec,-1.6),2.6))}
+ }
+ if(wantQuad||wantHam){
+  legs.forEach(lg=>{
+   if(lg.length>=2){
+    const p1=lerpPt(lg[0],lg[1],0.25),p2=lerpPt(lg[0],lg[1],0.82)
+    paths.push(limbPath(p1,p2,2.05,1.45))
+   }
+  })
+ }
+ if(wantCalf){
+  legs.forEach(lg=>{
+   if(lg.length>=3){
+    paths.push(limbPath(lerpPt(lg[1],lg[2],0.15),lerpPt(lg[1],lg[2],0.68),1.65,1.15))
+   }
+  })
+ }
+ return paths.join('')
+}
+
+/* Convert any kinematic pose from EXERCISES[type] into anatomical SVG geometry */
+function synthesizeHuman(pose,spec,type,phase){
+ const hd=pose.head||[32,18]
+ const bodyPts=(pose.body||[]).map(parsePoly).filter(a=>a.length>=2)
+ const frontPts=(pose.front||[]).map(parsePoly).filter(a=>a.length>=2)
+ const backPts=(pose.back||[]).map(parsePoly).filter(a=>a.length>=2)
+
+ let isFront=false,lSh=null,rSh=null,sh=[32,26],hip=[32,40],plankLeg=null
+ if(bodyPts.length>=2&&bodyPts[0].length===2&&bodyPts[1].length===2){
+  isFront=true
+  lSh=bodyPts[0][0];rSh=bodyPts[0][1]
+  if(lSh[0]>rSh[0]){const tmp=lSh;lSh=rSh;rSh=tmp}
+  const b1=bodyPts[1]
+  if(dist2(b1[0],hd)<=dist2(b1[1],hd)){sh=b1[0];hip=b1[1]}else{sh=b1[1];hip=b1[0]}
+ }else if(bodyPts.length>=1){
+  const b0=bodyPts[0]
+  if(b0.length>=3){
+   // Plank / Pushup / TRX / Burpee: 3-point chain [sh, hip, ank] or [ank, hip, sh]
+   if(dist2(b0[0],hd)<=dist2(b0[b0.length-1],hd)){
+    sh=b0[0];hip=b0[1];plankLeg=[b0[1],lerpPt(b0[1],b0[2],0.5),b0[2]]
+   }else{
+    sh=b0[b0.length-1];hip=b0[1];plankLeg=[b0[1],lerpPt(b0[1],b0[0],0.5),b0[0]]
+   }
+  }else{
+   if(dist2(b0[0],hd)<=dist2(b0[1],hd)){sh=b0[0];hip=b0[1]}else{sh=b0[1];hip=b0[0]}
+  }
+ }
+
+ // Classify limbs (arm vs leg) by whether first joint is nearer shoulder or hip
+ const classify=chains=>{
+  const arms=[],legs=[]
+  chains.forEach(c=>{
+   const dS=isFront?Math.min(dist2(c[0],sh),dist2(c[0],lSh),dist2(c[0],rSh)):dist2(c[0],sh)
+   const dH=dist2(c[0],hip)
+   if(dS<=dH)arms.push(c)
+   else legs.push(c)
+  })
+  return {arms,legs}
+ }
+ const fr=classify(frontPts)
+ const bk=classify(backPts)
+ if(plankLeg)fr.legs.unshift(plankLeg)
+
+ // Determine side-view facing perpendicular vector fVec (points toward chest / front of body)
+ const u=normVec(hip[0]-sh[0],hip[1]-sh[1],0,1)
+ const midT=lerpPt(sh,hip,0.5)
+ let fVec=[1,0]
+ if(!isFront){
+  const p1=[-u[1],u[0]],p2=[u[1],-u[0]]
+  // Average of knees, elbows, and hands reliably indicates which side is the front of the body
+  let rx=0,ry=0,cnt=0
+  fr.arms.forEach(a=>{const p=a[a.length-1];rx+=p[0]-midT[0];ry+=p[1]-midT[1];cnt++})
+  fr.legs.forEach(l=>{if(l.length>=2){rx+=(l[1][0]-midT[0])*1.2;ry+=(l[1][1]-midT[1])*1.2;cnt+=1.2}})
+  if(cnt>0){
+   const dot1=rx*p1[0]+ry*p1[1],dot2=rx*p2[0]+ry*p2[1]
+   fVec=dot1>=dot2?p1:p2
+  }else{
+   fVec=p1[0]>=0?p1:p2
+  }
+ }
+
+ // Auto-synthesize subtle depth-offset far-side limbs for bilateral side-view rigs without explicit back limbs
+ const bkArms=bk.arms.slice(),bkLegs=bk.legs.slice()
+ if(!isFront&&!bkArms.length&&!bkLegs.length&&!UNILATERAL_RIGS.has(type)){
+  const ox=fVec[0]>=0?-1.6:1.6,oy=-0.85
+  const shift=c=>c.map(p=>[p[0]+ox,p[1]+oy])
+  if(fr.legs.length===1)bkLegs.push(shift(fr.legs[0]))
+  if(fr.arms.length===1)bkArms.push(shift(fr.arms[0]))
+ }
+
+ const buildLimbLayers=(arms,legs)=>{
+  let shorts='',skin='',sleeve='',shoe='',sole=''
+  legs.forEach(lg=>{
+   if(lg.length>=2){
+    const thighEnd=lerpPt(lg[0],lg[1],0.56)
+    shorts+=limbPath(lg[0],thighEnd,2.95,2.45,0.2,0.1)
+    skin+=limbPath(lerpPt(lg[0],lg[1],0.45),lg[1],2.45,1.85,0.2,0.1)
+   }
+   if(lg.length>=3){
+    // Calf muscle curve
+    skin+=limbPath(lg[1],lg[2],1.85,1.08,0.1,0.45)
+    const sn=sneakerPaths(lg[2],lg[3]||null,lg[1],fVec,isFront)
+    shoe+=sn.shoe;sole+=sn.sole
+   }
+  })
+  arms.forEach(ar=>{
+   if(ar.length>=2){
+    const slEnd=lerpPt(ar[0],ar[1],0.34)
+    sleeve+=limbPath(ar[0],slEnd,2.25,1.95,0.1,0.1)
+    skin+=limbPath(lerpPt(ar[0],ar[1],0.22),ar[1],1.95,1.5,0.25,0.12)
+   }
+   if(ar.length>=3){
+    skin+=limbPath(ar[1],ar[2],1.5,0.98,0.12,0.08)
+    skin+=circlePath(ar[2],1.38) // anatomical hand/fist
+   }else if(ar.length===2){
+    skin+=circlePath(ar[1],1.38)
+   }
+  })
+  return {shorts,skin,sleeve,shoe,sole}
+ }
+
+ const bkL=buildLimbLayers(bkArms,bkLegs)
+ const frL=buildLimbLayers(fr.arms,fr.legs)
+ const torso=isFront?buildFrontTorso(lSh,rSh,sh,hip):buildSideTorso(sh,hip,fVec)
+ const neck=limbPath(sh,lerpPt(sh,hd,0.78),1.6,1.35)
+
+ // Head transform: aligns local head (+y = down toward torso, +x = facing direction in side view)
+ const up=normVec(hd[0]-sh[0],hd[1]-sh[1],0,-1)
+ const headDeg=Math.atan2(up[1],up[0])*180/Math.PI+90
+ let headFlip=1
+ if(!isFront){
+  // Local +x after rotating by headDeg is [cos(headDeg), sin(headDeg)] = [-up[1], up[0]]
+  const localRight=[-up[1],up[0]]
+  headFlip=(localRight[0]*fVec[0]+localRight[1]*fVec[1])>=0?1:-1
+ }
+ const headTx='translate('+R(hd[0])+' '+R(hd[1])+') rotate('+R(headDeg)+')'+(isFront?'':' scale('+headFlip+' 1)')
+
+ // Ground contact shadow under lowest human point
+ let minX=99,maxX=-99
+ const track=p=>{if(p[0]<minX)minX=p[0];if(p[0]>maxX)maxX=p[0]}
+ track(sh);track(hip);track(hd)
+ fr.legs.forEach(l=>l.forEach(track))
+ fr.arms.forEach(a=>a.forEach(track))
+ const shCx=minX<maxX?(minX+maxX)*0.5:32
+ const shRx=minX<maxX?Math.min(20,Math.max(8,(maxX-minX)*0.48)):12
+
+ const intensity=pingPong(phase)
+ const muscleGlow=buildMuscleGlow({sh,hip,fVec,isFront,lSh,rSh,arms:fr.arms,legs:fr.legs},spec.muscle)
+
+ return {
+  isFront,
+  shadow:[shCx,pose.floor||56,shRx,2.0],
+  bkShorts:bkL.shorts,bkSkin:bkL.skin,bkSleeve:bkL.sleeve,bkShoe:bkL.shoe,bkSole:bkL.sole,
+  neck,
+  torsoShirt:torso.shirt,torsoShorts:torso.shorts,torsoTrim:torso.trim,
+  headTx,
+  frShorts:frL.shorts,frSkin:frL.skin,frSleeve:frL.sleeve,frShoe:frL.shoe,frSole:frL.sole,
+  muscleGlow,
+  muscleOp:R(0.24+0.64*intensity)
+ }
+}
+
 function renderExerciseSVG(type,opts={}){
  const dark=!!opts.dark,speed=opts.speed||1,paused=!!opts.paused
  const live=opts.live!==false&&!paused
  const spec=EXERCISES[type]||EXERCISES.generic
- const pose=spec.pose(live?0:0.42)
+ const initP=live?0:0.42
+ const pose=spec.pose(initP)
+ const hu=synthesizeHuman(pose,spec,type,initP)
+
  const pal=dark
-  ?{fg:'#c1fa76',body:'#e7f7d4',back:'#628773',floor:'#ffffff26',machine:'#5d7c6b',cable:'#c1fa7699',equip:'#87d653',ballFill:'#87d65338',accent:'#c1fa76'}
-  :{fg:'#192b23',body:'#192b23',back:'#7a9383',floor:'#ccd6c4',machine:'#93a898',cable:'#4e8c2c',equip:'#589d2f',ballFill:'#67ad3828',accent:'#67ad38'}
- let out='<svg class="ex-svg" data-ex="'+type+'" data-speed="'+speed+'" data-live="'+(live?1:0)+'" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
- if(pose.floor)out+='<line x1="5" y1="'+pose.floor+'" x2="59" y2="'+pose.floor+'" stroke="'+pal.floor+'" stroke-width="2"/>'
- ;(pose.machine||[]).forEach(d=>{out+='<path d="'+d+'" stroke="'+pal.machine+'" stroke-width="2.6"/>'})
- ;(pose.machineCircles||[]).forEach(c=>{out+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" stroke="'+pal.machine+'" stroke-width="2"/>'})
- if(pose.stack)out+='<rect data-p="stack" x="'+R(pose.stack[0])+'" y="'+R(pose.stack[1])+'" width="'+R(pose.stack[2])+'" height="'+R(pose.stack[3])+'" rx="1.4" fill="'+pal.equip+'" opacity=".88"/>'
- ;(pose.cables||[]).forEach((d,i)=>{out+='<path data-p="cab:'+i+'" d="'+d+'" stroke="'+pal.cable+'" stroke-width="1.6"/>'})
- if(pose.ball)out+='<circle data-p="ball" cx="'+R(pose.ball[0])+'" cy="'+R(pose.ball[1])+'" r="'+R(pose.ball[2])+'" fill="'+pal.ballFill+'" stroke="'+pal.equip+'" stroke-width="2.2"/>'
- ;(pose.dynMachine||[]).forEach((d,i)=>{out+='<path data-p="dm:'+i+'" d="'+d+'" stroke="'+pal.equip+'" stroke-width="2.8"/>'})
- ;(pose.back||[]).forEach((d,i)=>{out+='<path data-p="back:'+i+'" d="'+d+'" stroke="'+pal.back+'" stroke-width="3.4"/>'})
- ;(pose.body||[]).forEach((d,i)=>{out+='<path data-p="body:'+i+'" d="'+d+'" stroke="'+pal.body+'" stroke-width="4.4"/>'})
- if(pose.pulse)out+='<circle data-p="pulse" cx="'+R(pose.pulse[0])+'" cy="'+R(pose.pulse[1])+'" r="'+R(pose.pulse[2])+'" stroke="'+pal.accent+'" stroke-width="1.8" opacity="'+R(pose.pulse[3])+'"/>'
- ;(pose.front||[]).forEach((d,i)=>{out+='<path data-p="front:'+i+'" d="'+d+'" stroke="'+pal.fg+'" stroke-width="3.7"/>'})
- ;(pose.weights||[]).forEach((w,i)=>{out+='<circle data-p="w:'+i+'" cx="'+R(w[0])+'" cy="'+R(w[1])+'" r="'+w[2]+'" fill="'+pal.equip+'" stroke="'+pal.fg+'" stroke-width="1.3"/>'})
- out+='<circle data-p="head" cx="'+R(pose.head[0])+'" cy="'+R(pose.head[1])+'" r="3.9" fill="'+pal.fg+'"/>'
+  ?{
+    floor:'#ffffff22',shadow:'#07100c',
+    machineOuter:'#3d5649',machineInner:'#789987',
+    cable:'#c1fa76b8',equip:'#9ae652',equipDark:'#355c25',ballFill:'#87d65336',accent:'#c1fa76',
+    skin:'#f0c1a2',skinEdge:'#b98160',bkSkin:'#c79273',
+    hair:'#1b2220',hairHi:'#394842',eye:'#1b2220',
+    shirt:'#2c6d51',shirtHi:'#4da37c',bkShirt:'#1f4d39',
+    shorts:'#22302b',bkShorts:'#18221f',
+    shoe:'#eef3ea',bkShoe:'#9fb0a4',sole:'#c1fa76',
+    glow:'#ff6442'
+   }
+  :{
+    floor:'#c9d4c0',shadow:'#192b23',
+    machineOuter:'#6a7f73',machineInner:'#a2b4a8',
+    cable:'#4a892a',equip:'#589d2f',equipDark:'#27471b',ballFill:'#67ad3828',accent:'#5a9e31',
+    skin:'#e8b695',skinEdge:'#ba8160',bkSkin:'#c69274',
+    hair:'#232b27',hairHi:'#45534c',eye:'#1e2723',
+    shirt:'#1f3f33',shirtHi:'#3b6e59',bkShirt:'#162e25',
+    shorts:'#2c373b',bkShorts:'#1e2629',
+    shoe:'#ffffff',bkShoe:'#b9c4bc',sole:'#6eb83b',
+    glow:'#ff5533'
+   }
+
+ let out='<svg class="ex-svg" data-ex="'+type+'" data-speed="'+speed+'" data-live="'+(live?1:0)+'" data-dark="'+(dark?1:0)+'" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+
+ // Floor & soft ground shadow
+ if(pose.floor){
+  out+='<line x1="4" y1="'+pose.floor+'" x2="60" y2="'+pose.floor+'" stroke="'+pal.floor+'" stroke-width="1.8"/>'
+  out+='<ellipse data-p="shadow" cx="'+R(hu.shadow[0])+'" cy="'+R(hu.shadow[1])+'" rx="'+R(hu.shadow[2])+'" ry="'+R(hu.shadow[3])+'" fill="'+pal.shadow+'" opacity="'+(dark?'0.35':'0.12')+'"/>'
+ }
+
+ // Static gym machine frames (dual-pass metallic steel bevel)
+ ;(pose.machine||[]).forEach(d=>{
+  out+='<path d="'+d+'" stroke="'+pal.machineOuter+'" stroke-width="3.2"/>'
+  out+='<path d="'+d+'" stroke="'+pal.machineInner+'" stroke-width="1.3"/>'
+ })
+ ;(pose.machineCircles||[]).forEach(c=>{
+  out+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+pal.machineOuter+'" stroke="'+pal.machineInner+'" stroke-width="1.2"/>'
+  out+='<circle cx="'+c[0]+'" cy="'+c[1]+'" r="0.7" fill="'+pal.equip+'"/>'
+ })
+
+ // Weight stack with individual plate lines
+ if(pose.stack){
+  const [sx,sy,sw,sh]=pose.stack
+  out+='<g data-p="stackGrp" transform="translate('+R(sx)+' '+R(sy)+')">'
+   +'<rect x="0" y="0" width="'+R(sw)+'" height="'+R(sh)+'" rx="1.2" fill="'+pal.equipDark+'" stroke="'+pal.equip+'" stroke-width="0.9"/>'
+   +'<path d="M0.7 '+R(sh*0.33)+'H'+R(sw-0.7)+'M0.7 '+R(sh*0.66)+'H'+R(sw-0.7)+'" stroke="'+pal.equip+'" stroke-width="0.8" opacity=".85"/>'
+   +'</g>'
+ }
+ ;(pose.cables||[]).forEach((d,i)=>{out+='<path data-p="cab:'+i+'" d="'+d+'" stroke="'+pal.cable+'" stroke-width="1.4"/>'})
+ if(pose.ball)out+='<circle data-p="ball" cx="'+R(pose.ball[0])+'" cy="'+R(pose.ball[1])+'" r="'+R(pose.ball[2])+'" fill="'+pal.ballFill+'" stroke="'+pal.equip+'" stroke-width="2.0"/>'
+ ;(pose.dynMachine||[]).forEach((d,i)=>{out+='<path data-p="dm:'+i+'" d="'+d+'" stroke="'+pal.equip+'" stroke-width="2.6"/>'})
+
+ // Back (far-side) human limbs for 3D depth
+ out+='<path data-p="bkShorts" d="'+hu.bkShorts+'" fill="'+pal.bkShorts+'"/>'
+ out+='<path data-p="bkSkin" d="'+hu.bkSkin+'" fill="'+pal.bkSkin+'"/>'
+ out+='<path data-p="bkSleeve" d="'+hu.bkSleeve+'" fill="'+pal.bkShirt+'"/>'
+ out+='<path data-p="bkShoe" d="'+hu.bkShoe+'" fill="'+pal.bkShoe+'"/>'
+ out+='<path data-p="bkSole" d="'+hu.bkSole+'" stroke="'+pal.sole+'" stroke-width="1.1" opacity=".7"/>'
+
+ // Neck & Sculpted Athletic Torso
+ out+='<path data-p="neck" d="'+hu.neck+'" fill="'+pal.skin+'"/>'
+ out+='<path data-p="torsoShorts" d="'+hu.torsoShorts+'" fill="'+pal.shorts+'"/>'
+ out+='<path data-p="torsoShirt" d="'+hu.torsoShirt+'" fill="'+pal.shirt+'"/>'
+ out+='<path data-p="torsoTrim" d="'+hu.torsoTrim+'" stroke="'+pal.shirtHi+'" stroke-width="1.05" opacity=".85"/>'
+
+ // Realistic Human Head with Hair & Facial Profile
+ out+='<g data-p="headGrp" transform="'+hu.headTx+'">'
+ if(hu.isFront){
+  out+='<circle cx="-3.3" cy="0.3" r="0.8" fill="'+pal.skinEdge+'"/>'
+   +'<circle cx="3.3" cy="0.3" r="0.8" fill="'+pal.skinEdge+'"/>'
+   +'<ellipse cx="0" cy="0" rx="3.4" ry="3.85" fill="'+pal.skin+'" stroke="'+pal.skinEdge+'" stroke-width="0.45"/>'
+   +'<path d="M-3.5 -0.4C-3.7 -3.0 -2.0 -4.2 0 -4.2C2.0 -4.2 3.7 -3.0 3.5 -0.4C2.5 -1.8 1.2 -2.2 0 -2.2C-1.2 -2.2 -2.5 -1.8 -3.5 -0.4Z" fill="'+pal.hair+'"/>'
+   +'<circle cx="-1.25" cy="0.1" r="0.42" fill="'+pal.eye+'"/>'
+   +'<circle cx="1.25" cy="0.1" r="0.42" fill="'+pal.eye+'"/>'
+ }else{
+  out+='<path d="M-2.2 -3.3C0.2 -4.1 2.7 -3.1 3.1 -1.1L3.85 0.15L3.0 0.9C2.8 2.5 1.4 3.7 -0.3 3.75C-2.3 3.75 -3.7 2.2 -3.7 0.1C-3.7 -1.5 -3.1 -2.8 -2.2 -3.3Z" fill="'+pal.skin+'" stroke="'+pal.skinEdge+'" stroke-width="0.45"/>'
+   +'<path d="M-2.7 -2.9C-1.2 -4.4 1.8 -4.3 3.0 -2.4C1.8 -2.7 0.4 -2.3 -0.5 -1.3C-1.0 -0.7 -1.2 0.3 -1.6 1.2C-2.9 1.0 -3.9 -0.1 -3.8 -1.4C-3.7 -2.1 -3.2 -2.6 -2.7 -2.9Z" fill="'+pal.hair+'"/>'
+   +'<circle cx="-0.95" cy="0.55" r="0.65" fill="'+pal.skinEdge+'" opacity=".65"/>'
+   +'<circle cx="1.75" cy="-0.45" r="0.45" fill="'+pal.eye+'"/>'
+ }
+ out+='</g>'
+
+ // Pulse ring (for ballistic/impact moves)
+ if(pose.pulse)out+='<circle data-p="pulse" cx="'+R(pose.pulse[0])+'" cy="'+R(pose.pulse[1])+'" r="'+R(pose.pulse[2])+'" stroke="'+pal.accent+'" stroke-width="1.6" opacity="'+R(pose.pulse[3])+'"/>'
+
+ // Front (near-side) sculpted human limbs + sneakers
+ out+='<path data-p="frShorts" d="'+hu.frShorts+'" fill="'+pal.shorts+'"/>'
+ out+='<path data-p="frSkin" d="'+hu.frSkin+'" fill="'+pal.skin+'" stroke="'+pal.skinEdge+'" stroke-width="0.42"/>'
+ out+='<path data-p="frSleeve" d="'+hu.frSleeve+'" fill="'+pal.shirt+'"/>'
+ out+='<path data-p="frShoe" d="'+hu.frShoe+'" fill="'+pal.shoe+'" stroke="'+pal.shorts+'" stroke-width="0.5"/>'
+ out+='<path data-p="frSole" d="'+hu.frSole+'" stroke="'+pal.sole+'" stroke-width="1.35"/>'
+
+ // Pulsing Anatomical Target Muscle Highlight
+ out+='<path data-p="muscleGlow" d="'+hu.muscleGlow+'" fill="'+pal.glow+'" opacity="'+(dark?hu.muscleOp:R(hu.muscleOp*0.58))+'"/>'
+
+ // Weights / Plates / Dumbbells (metallic hub + bumper ring)
+ ;(pose.weights||[]).forEach((w,i)=>{
+  out+='<g data-p="wg:'+i+'" transform="translate('+R(w[0])+' '+R(w[1])+')">'
+   +'<circle cx="0" cy="0" r="'+w[2]+'" fill="'+pal.equipDark+'" stroke="'+pal.equip+'" stroke-width="1.3"/>'
+   +'<circle cx="0" cy="0" r="'+R(Math.max(0.8,w[2]*0.34))+'" fill="'+pal.equip+'"/>'
+   +'</g>'
+ })
+
  return out+'</svg>'
 }
 
-/* Single lightweight 24fps viewport-culled animator */
+/* Single lightweight 30fps viewport-culled animator */
 const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches
 let animNodes=[],lastTick=0,rafId=0
 function refreshAnimNodes(){
  animNodes=Array.from(document.querySelectorAll('svg.ex-svg[data-live="1"]'),svg=>{
-  const spec=EXERCISES[svg.dataset.ex]||EXERCISES.generic
+  const type=svg.dataset.ex
+  const spec=EXERCISES[type]||EXERCISES.generic
   const speed=parseFloat(svg.dataset.speed)||1
+  const dark=svg.dataset.dark==='1'
   const parts={}
   svg.querySelectorAll('[data-p]').forEach(el=>{parts[el.dataset.p]=el})
-  return {svg,spec,durMs:(spec.dur/speed)*1000,parts}
+  const stage=svg.closest('.modal-stage')
+  const phaseEl=stage?stage.querySelector('.stage-phase'):null
+  const barEl=stage?stage.querySelector('.stage-bar-fill'):null
+  return {svg,type,spec,dark,durMs:(spec.dur/speed)*1000,parts,phaseEl,barEl}
  })
  if(!reduceMotion&&animNodes.length&&!rafId)rafId=requestAnimationFrame(stepAnim)
 }
-function applyPose(node,pose){
- const {parts}=node
- if(pose.stack&&parts.stack){parts.stack.setAttribute('x',R(pose.stack[0]));parts.stack.setAttribute('y',R(pose.stack[1]))}
+function applyPose(node,pose,phase){
+ const {parts,spec,type,dark,phaseEl,barEl}=node
+ const hu=synthesizeHuman(pose,spec,type,phase)
+ if(parts.shadow){parts.shadow.setAttribute('cx',R(hu.shadow[0]));parts.shadow.setAttribute('rx',R(hu.shadow[2]))}
+ if(pose.stack&&parts.stackGrp)parts.stackGrp.setAttribute('transform','translate('+R(pose.stack[0])+' '+R(pose.stack[1])+')')
  if(pose.cables)for(let i=0;i<pose.cables.length;i++){const el=parts['cab:'+i];if(el)el.setAttribute('d',pose.cables[i])}
  if(pose.ball&&parts.ball){parts.ball.setAttribute('cx',R(pose.ball[0]));parts.ball.setAttribute('cy',R(pose.ball[1]))}
  if(pose.dynMachine)for(let i=0;i<pose.dynMachine.length;i++){const el=parts['dm:'+i];if(el)el.setAttribute('d',pose.dynMachine[i])}
- if(pose.back)for(let i=0;i<pose.back.length;i++){const el=parts['back:'+i];if(el)el.setAttribute('d',pose.back[i])}
- if(pose.body)for(let i=0;i<pose.body.length;i++){const el=parts['body:'+i];if(el)el.setAttribute('d',pose.body[i])}
- if(pose.front)for(let i=0;i<pose.front.length;i++){const el=parts['front:'+i];if(el)el.setAttribute('d',pose.front[i])}
+ if(parts.bkShorts)parts.bkShorts.setAttribute('d',hu.bkShorts)
+ if(parts.bkSkin)parts.bkSkin.setAttribute('d',hu.bkSkin)
+ if(parts.bkSleeve)parts.bkSleeve.setAttribute('d',hu.bkSleeve)
+ if(parts.bkShoe)parts.bkShoe.setAttribute('d',hu.bkShoe)
+ if(parts.bkSole)parts.bkSole.setAttribute('d',hu.bkSole)
+ if(parts.neck)parts.neck.setAttribute('d',hu.neck)
+ if(parts.torsoShorts)parts.torsoShorts.setAttribute('d',hu.torsoShorts)
+ if(parts.torsoShirt)parts.torsoShirt.setAttribute('d',hu.torsoShirt)
+ if(parts.torsoTrim)parts.torsoTrim.setAttribute('d',hu.torsoTrim)
+ if(parts.headGrp)parts.headGrp.setAttribute('transform',hu.headTx)
+ if(parts.frShorts)parts.frShorts.setAttribute('d',hu.frShorts)
+ if(parts.frSkin)parts.frSkin.setAttribute('d',hu.frSkin)
+ if(parts.frSleeve)parts.frSleeve.setAttribute('d',hu.frSleeve)
+ if(parts.frShoe)parts.frShoe.setAttribute('d',hu.frShoe)
+ if(parts.frSole)parts.frSole.setAttribute('d',hu.frSole)
+ if(parts.muscleGlow){
+  parts.muscleGlow.setAttribute('d',hu.muscleGlow)
+  parts.muscleGlow.setAttribute('opacity',dark?hu.muscleOp:R(hu.muscleOp*0.58))
+ }
  if(pose.pulse&&parts.pulse){parts.pulse.setAttribute('cx',R(pose.pulse[0]));parts.pulse.setAttribute('cy',R(pose.pulse[1]));parts.pulse.setAttribute('r',R(pose.pulse[2]));parts.pulse.setAttribute('opacity',R(pose.pulse[3]))}
- if(pose.weights)for(let i=0;i<pose.weights.length;i++){const el=parts['w:'+i];if(!el)continue;el.setAttribute('cx',R(pose.weights[i][0]));el.setAttribute('cy',R(pose.weights[i][1]))}
- if(parts.head){parts.head.setAttribute('cx',R(pose.head[0]));parts.head.setAttribute('cy',R(pose.head[1]))}
+ if(pose.weights)for(let i=0;i<pose.weights.length;i++){const el=parts['wg:'+i];if(el)el.setAttribute('transform','translate('+R(pose.weights[i][0])+' '+R(pose.weights[i][1])+')')}
+ if(phaseEl)phaseEl.textContent=phase<0.5?'Engage · Contract':'Control · Return'
+ if(barEl)barEl.style.width=Math.round(pingPong(phase)*100)+'%'
 }
 function stepAnim(now){
  rafId=0
  if(document.hidden||reduceMotion||!animNodes.length)return
- if(now-lastTick>=40){
+ if(now-lastTick>=33){
   lastTick=now
   const vh=window.innerHeight||800
   for(let i=0;i<animNodes.length;i++){
@@ -1449,7 +1939,8 @@ function stepAnim(now){
    if(!n.svg.isConnected)continue
    const rect=n.svg.getBoundingClientRect()
    if(rect.bottom<0||rect.top>vh)continue
-   applyPose(n,n.spec.pose((now%n.durMs)/n.durMs))
+   const phase=(now%n.durMs)/n.durMs
+   applyPose(n,n.spec.pose(phase),phase)
   }
  }
  rafId=requestAnimationFrame(stepAnim)

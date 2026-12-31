@@ -174,9 +174,15 @@ label{margin:10px 0;flex:1;min-width:0}
 .modal.picker-modal>.picker-scroll{flex:1 1 0;min-height:0;overflow-y:auto;margin:4px -14px;padding:0 14px;-webkit-overflow-scrolling:touch}
 .picker-footer{padding-top:8px;border-top:1px solid #eceee9;display:flex;gap:8px;flex-shrink:0}
 .picker-footer .primary{min-height:44px}
-.modal-stage{background:linear-gradient(155deg,#17261f,#243f30);border-radius:20px;padding:12px;margin:12px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
-.modal-stage svg{width:204px;height:204px}
-.stage-badge{position:absolute;left:12px;top:12px;background:rgba(193,250,118,.16);border:1px solid rgba(193,250,118,.35);color:#c1fa76;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+.modal-stage{background:radial-gradient(circle at 50% 42%,#264536 0%,#14231c 78%);border-radius:20px;padding:34px 12px 12px;margin:10px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.modal-stage svg{width:244px;height:244px}
+.stage-badge{position:absolute;left:10px;top:10px;background:rgba(193,250,118,.16);border:1px solid rgba(193,250,118,.35);color:#c1fa76;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-phase{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.11);border:1px solid rgba(255,255,255,.2);color:#eef4ec;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px}
+.stage-foot{width:100%;margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.stage-legend{display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px;font-weight:650;color:#d6e3d8}
+.stage-dot{width:9px;height:9px;border-radius:50%;background:#ff6442;display:inline-block;flex-shrink:0}
+.stage-bar{width:100%;height:4px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.stage-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#c1fa76,#ff6442);border-radius:999px}
 .speed-row{display:flex;gap:8px;margin-top:12px}
 .speed-row button{flex:1;background:#eff2eb;min-height:44px;border-radius:12px}
 .speed-row button.active{background:#192b23;color:#c1fa76}
@@ -347,7 +353,12 @@ function openGuideModal(opts){
  box.innerHTML='<div class="row"><div class="name"><h2>'+escapeText(guide.title)+'</h2><small>'+escapeText(subtitle)+'</small></div>'
   +'<button type="button" class="fav-btn'+(fav?' is-fav':'')+'" aria-label="'+(fav?'Remove from favourites':'Add to favourites')+'">'+(fav?ICONS.heartFilled:ICONS.heartOutline)+'</button>'
   +'<button type="button" class="soft-btn">Close</button></div>'
-  +'<div class="modal-stage"><span class="stage-badge">'+escapeText(guide.equipment)+'</span>'+renderExerciseSVG(guide.rig,{dark:true,speed,paused})+'</div>'
+  +'<div class="modal-stage">'
+   +'<span class="stage-badge">'+escapeText(guide.equipment)+'</span>'
+   +'<span class="stage-phase">'+(paused?'Paused':'Engage · Contract')+'</span>'
+   +renderExerciseSVG(guide.rig,{dark:true,speed,paused})
+   +'<div class="stage-foot"><div class="stage-legend"><span class="stage-dot"></span><span>Active muscle: '+escapeText(guide.muscle)+'</span></div><div class="stage-bar"><div class="stage-bar-fill"></div></div></div>'
+  +'</div>'
   +'<div class="cue-box"><strong>How to perform</strong><ol class="steps-list">'+guide.steps.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ol></div>'
   +'<div class="speed-row">'
    +'<button type="button" class="'+(speed===0.5&&!paused?'active':'')+'">0.5× Slow</button>'
@@ -686,7 +697,7 @@ function buildBackupPayload(){
  return JSON.stringify({
   app:'Yet Another Workout Trainer',
   schemaVersion:1,
-  appVersion:'0.4.1-rc1',
+  appVersion:'0.5.0-rc1',
   exportedAt:new Date().toISOString(),
   data:{
    templates,
