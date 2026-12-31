@@ -42,9 +42,9 @@ The previous thumbnail cache used only the first pose name. That let the dedicat
 
 | Across 695 entries | Before (aa185df) | Revised |
 | --- | ---: | ---: |
-| Distinct start drawings | 85 | 308 |
-| Distinct movement drawings | 139 | 366 |
-| Distinct pairs | 191 | 393 |
+| Distinct start drawings | 85 | 309 |
+| Distinct movement drawings | 139 | 367 |
+| Distinct pairs | 191 | 394 |
 
 These counts measure unique SVG markup. Related exercises can share poses. The browser test checks all 695 thumbnails against their guides, renders each distinct pair on a canvas, and checks for blank images, edge clipping and identical start and movement pixels. It also tests the enlarged view. These tests cannot assess exercise technique.
 

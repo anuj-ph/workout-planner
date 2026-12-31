@@ -190,7 +190,7 @@ with sync_playwright() as playwright:
     audit = page.evaluate(Path("tests/illustrations.js").read_text())
     assert not audit["issues"], audit["issues"]
     # Catch a return to generic standing thumbnails or collapsed movement families.
-    assert audit["pairs"] >= 393 and audit["previews"] >= 355, audit
+    assert audit["pairs"] >= 394 and audit["previews"] >= 356, audit
     print("Offline illustration audit", audit)
     assert not errors, errors
     browser.close()

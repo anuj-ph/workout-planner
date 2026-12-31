@@ -1267,7 +1267,7 @@ function diagram(pair,end,name){
  }
  const path=(fill,d)=>`<path fill="${fill}" d="${d}"/>`
  const weight=(p,r)=>dot(p,r,ink)+dot(p,r*.74,navy)+dot(p,r*.48,rubber)+dot(p,r*.27,orange)+dot(p,r*.12,'#ecf6ed')
- const bell=p=>line(ink,3,add(p,-6,9),add(p,-5,-1),add(p,5,-1),add(p,6,9))+dot(add(p,0,10),8,navy)+dot(add(p,-2,8),4,teal)
+ const bell=p=>'<g class="kettlebell">'+line(ink,3,add(p,-6,9),add(p,-5,-1),add(p,5,-1),add(p,6,9))+dot(add(p,0,10),8,navy)+dot(add(p,-2,8),4,teal)+'</g>'
  const dumb=p=>line(ink,4,add(p,-8,0),add(p,8,0))+[-8,8].map(x=>line(ink,6,add(p,x,-5),add(p,x,5))+line(orange,1.8,add(p,x,-3),add(p,x,3))).join('')
  const pad=(a,b)=>line(ink,9,a,b)+line(metal,2,add(a,0,-3),add(b,0,-3))
  const ball=(p,r)=>dot(p,r,teal)+ellipse(add(p,-r*.18,-r*.2),r*.7,r*.66,mint)+ellipse(add(p,-r*.36,-r*.52),r*.21,r*.1,'#b0efcd')
@@ -1275,7 +1275,7 @@ function diagram(pair,end,name){
  let faceOn=false
  const db=has(/dumbbell|hammer curl|concentration curl|renegade|man makers|farmers walk|seesaw|flexor incline|weighted punches/i)
  const kb=has(/kettlebell/i)
- const single=has(/one arm|single arm|alternat|seesaw/i)
+ const single=has(/one arm|single arm|alternat|seesaw|turkish get up/i)
  const cable=has(/cable|pulley|pushdown|pulldown|lat machine|ski erg/i)
  const band=has(/band/i)
  const bar=has(/barbell|ez bar|smith|skull crusher|military press|snatch|clean|jerk|deadlift|rack pull|bench press|good morning|push press|pin presses|floor press|jm press|reverse band|t bar row|upright row/i)&&!kb&&!db&&!cable&&!has(/stretch|home|swiss ball push|rollout|bodyweight/i)
@@ -1512,7 +1512,11 @@ function diagram(pair,end,name){
  body+=part(shoulder,hip,path(teal,faceOn?'M-4 -16Q14 -14 25 -9L31 -10L31 10L25 9Q12 15 -4 16Z':'M-4 -10Q11 -14 25 -7L31 -9L31 9Q10 13 -4 9Z')+
   path(mint,'M-3 -9 Q10 -11 23 -6 L20 -4 Q7 -7 -3 -5Z')+line(ink,4,[29,-8],[29,8]))
  if(key==='cat')body+=line(teal,17,shoulder,[80,65],hip)
- body+=`<g transform="translate(${head}) rotate(${angle})">`+
+ if(faceOn){
+  body+=`<g transform="translate(${head}) rotate(${angle})">`+
+   ellipse([0,0],9,11,skin)+path(ink,'M-9 2Q-15 -13 0 -12Q14 -13 9 2L6 -5Q-2 -3 -6 -5Z')+
+   dot([-4,0],1,ink)+dot([4,0],1,ink)+'</g>'
+ }else body+=`<g transform="translate(${head}) rotate(${angle})">`+
   path(skin,'M-8 -5 Q-2 -13 7 -6 L8 0 L10 3 L8 4 L7 10 Q0 13 -6 7Z')+
   path(ink,'M-8 4Q-15 -9 -4 -11Q3 -12 9 -9L8 -5L1 -4L-3 2L-5 5Z')+
   dot([-4,2],2.2,light)+dot([5,0],1.1,ink)+'</g>'
@@ -1520,7 +1524,9 @@ function diagram(pair,end,name){
  if(has(/side bend/i)&&db&&end)front+=dumb(h2)
  else if(bar&&faceOn&&!single&&h2){
   const y=hand[1]
-  front+=line(navy,4,[7,y],[153,y])
+  const shaft=line(navy,4,[7,y],[153,y])
+  if(rackBar)back+=shaft
+  else front+=shaft
   for(const x of [16,144])front+=line(ink,9,[x,y-11],[x,y+11])+line(orange,2,[x,y-7],[x,y+7])
  }else if(bar&&!has(/hip thrust|rollout|neck resistance/i)){
   front+=weight(rackBar?shoulder:hand,has(/deadlift|rack pull/i)?16:10)

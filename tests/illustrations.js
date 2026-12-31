@@ -25,6 +25,9 @@ async () => {
     }
     for (const [i, [name,,type]] of library.entries()) {
         const frames = [false,true].map(end => pose(type,end,i))
+        if (name.includes('Turkish Get Up') && frames.some(svg => (svg.match(/class="kettlebell"/g) || []).length !== 1)) {
+            issues.push(name + ' must have one kettlebell in each phase')
+        }
         const preview = previewSource(i)
         const phase = Number(previewPhase(type))
         if (decodeURIComponent(preview.split(',')[1]) !== frames[phase]) issues.push(name + ' wrong preview')
