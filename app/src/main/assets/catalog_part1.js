@@ -472,6 +472,7 @@ const CATALOG_LETTERS=[...new Set(CATALOG.map(c=>c.letter))].sort()
 
 const CATALOG_MAP={}
 CATALOG.forEach(item=>{CATALOG_MAP[item.name.toLowerCase()]=item})
+const REGISTRY_HEALTH=typeof indexEquipmentRegistry==='function'?indexEquipmentRegistry(CATALOG):{totalEquip:0,missing:[]}
 
 /* Generate exercise-specific tailored step-by-step instructions */
 function getExerciseGuide(name,rigOverride){
@@ -481,6 +482,7 @@ function getExerciseGuide(name,rigOverride){
  const title=entry?entry.name:(name||base.label)
  const muscle=entry?entry.muscle:base.muscle
  const equipment=entry?entry.equipment:base.equipment
+ const equipmentIds=entry&&Array.isArray(entry.equipmentIds)?entry.equipmentIds:(typeof resolveExerciseEquipment==='function'?resolveExerciseEquipment(title,equipment,rig):[])
  const cat=entry?entry.cat:(base.cat||'General')
  const lower=title.toLowerCase()
 
@@ -512,8 +514,8 @@ function getExerciseGuide(name,rigOverride){
  if(/dead\s*bug/.test(lower))tips.push('Press your lower back flat against the floor while extending opposite arm and leg slowly.')
  if(/dead\s*hang/.test(lower))tips.push('Relax shoulders slightly into a gentle stretch while gripping the bar steadily and breathing deeply.')
  if(/child/.test(lower))tips.push('Sit hips back onto your heels and reach arms far forward along the mat while breathing into your ribs.')
- if(/rest/.test(lower))return {title,muscle,equipment,cat,rig,cue:'Active recovery interval—catch your breath, hydrate, and prepare mentally for the next set.',steps:['Walk slowly or sit upright with relaxed shoulders to bring your heart rate down.','Take slow nasal inhales and long exhales for the full rest period.','Sip water and check your form setup before beginning the next exercise.']}
+ if(/rest/.test(lower))return {title,muscle,equipment,equipmentIds:[],cat,rig,cue:'Active recovery interval—catch your breath, hydrate, and prepare mentally for the next set.',steps:['Walk slowly or sit upright with relaxed shoulders to bring your heart rate down.','Take slow nasal inhales and long exhales for the full rest period.','Sip water and check your form setup before beginning the next exercise.']}
 
  if(tips.length)steps.push(tips[0])
- return {title,muscle,equipment,cat,rig,cue:base.cue,steps}
+ return {title,muscle,equipment,equipmentIds,cat,rig,cue:base.cue,steps}
 }

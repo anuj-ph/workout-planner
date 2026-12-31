@@ -176,14 +176,23 @@ label{margin:10px 0;flex:1;min-width:0}
 .picker-footer .primary{min-height:44px}
 .modal-stage{background:#f2f4f7;border:1px solid #dfe4ea;border-radius:20px;padding:38px 10px 10px;margin:10px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
 .modal-stage svg{width:244px;height:244px}
-.studio-canvas{width:100%;max-width:308px;aspect-ratio:1/1;display:block;border-radius:14px;box-shadow:0 4px 16px rgba(15,23,42,.08)}
+.studio-canvas{width:100%;max-width:308px;aspect-ratio:1/1;display:block;border-radius:14px;box-shadow:0 4px 16px rgba(15,23,42,.08);touch-action:none;cursor:grab}
+.studio-canvas:active{cursor:grabbing}
 .stage-badge{position:absolute;left:10px;top:9px;background:#1e293b;color:#f8fafc;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;max-width:52%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.stage-phase{position:absolute;right:10px;top:9px;background:#ffffff;border:1px solid #d8dfe7;color:#1e293b;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+.stage-phase{position:absolute;right:10px;top:9px;background:#ffffff;border:1px solid #d8dfe7;color:#14532d;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px}
+.stage-cam-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.cam-chip{background:#ffffff;border:1px solid #d5dde5;color:#334155;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;min-height:30px}
+.cam-chip.active{background:#16A34A;border-color:#16A34A;color:#ffffff}
+.stage-hint{font-size:10.5px;color:#64748b;font-weight:600;margin-left:4px}
+.equip-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin-top:6px}
+.equip-pill{font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:999px;background:#e8f7ee;color:#166534;border:1px solid #bbf7d0}
+.equip-pill.bw{background:#eef2f6;color:#475569;border-color:#d8e0e8}
+.equip-pill.missing{background:#fef2f2;color:#991b1b;border-color:#fecaca}
 .stage-foot{width:100%;margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .stage-legend{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:650;color:#2c3a47}
-.stage-dot{width:9px;height:9px;border-radius:50%;background:#2f82ff;box-shadow:0 0 6px rgba(47,130,255,.55);display:inline-block;flex-shrink:0}
+.stage-dot{width:9px;height:9px;border-radius:50%;background:#22C55E;box-shadow:0 0 6px rgba(34,197,94,.6);display:inline-block;flex-shrink:0}
 .stage-bar{width:100%;height:5px;border-radius:999px;background:#dde3ea;overflow:hidden}
-.stage-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#38bdf8,#2563eb);border-radius:999px}
+.stage-bar-fill{height:100%;width:0%;background:linear-gradient(90deg,#16A34A,#4ADE80);border-radius:999px}
 .speed-row{display:flex;gap:8px;margin-top:12px}
 .speed-row button{flex:1;background:#eff2eb;min-height:44px;border-radius:12px}
 .speed-row button.active{background:#192b23;color:#c1fa76}
@@ -204,8 +213,38 @@ label{margin:10px 0;flex:1;min-width:0}
 .import-preview h3{font-size:15px;font-weight:750;color:#18251f;margin-bottom:6px}
 .import-preview p{font-size:13px;color:#526158;line-height:1.45}
 .import-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+/* Three.js Production 3D Asset Pipeline Status & Rig Switcher (Ab Crunch Machine demo) */
+.three-stage-wrap{position:relative;width:100%;max-width:308px}
+.three-asset-canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:14px;background:#f2f4f7;box-shadow:0 4px 16px rgba(15,23,42,.08);touch-action:none;cursor:grab}
+.three-asset-canvas:active{cursor:grabbing}
+.gender-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+.gender-chip{background:#ffffff;border:1px solid #d5dde5;color:#334155;font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;min-height:30px}
+.gender-chip.active{background:#192b23;border-color:#192b23;color:#c1fa76}
+.asset-status-panel{width:100%;margin-top:10px;background:#ffffff;border:1px solid #d8e2dc;border-radius:14px;padding:10px 11px;text-align:left}
+.asset-status-panel.is-overlay{border-color:#f4c7c3;background:#fffaf9}
+.asset-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:800;color:#18251f;margin-bottom:7px}
+.asset-engine-pill{background:#e8f7ee;color:#166534;border:1px solid #bbf7d0;font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;flex-shrink:0}
+.asset-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid #edf1ee}
+.asset-meta{min-width:0;flex:1}
+.asset-meta strong{display:block;font-size:11.5px;color:#1c2822;line-height:1.25}
+.asset-meta code{display:block;font-size:10px;color:#475569;word-break:break-all;margin-top:1px}
+.asset-meta small{display:block;font-size:10px;color:#64748b;margin-top:1px}
+.asset-badge{font-size:9.5px;font-weight:800;padding:3px 7px;border-radius:999px;flex-shrink:0;letter-spacing:.3px}
+.asset-badge.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+.asset-badge.miss{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+.asset-badge.warn{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+.asset-note{margin-top:8px;padding:7px 9px;border-radius:10px;background:#fef2f2;border:1px solid #fecaca;font-size:11px;line-height:1.4;color:#7f1d1d}
+.asset-note code{font-size:10px;font-weight:700}
+.home-footer{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;padding:4px 4px 12px;color:#5a6b61;font-size:12px}
+.credits-link{background:#eef3ee;border:1px solid #d7e2d9;color:#1b3226;font-size:12px;font-weight:700;padding:8px 12px;border-radius:12px;min-height:40px}
+.credit-card{background:#f7f9f7;border:1px solid #dfe7e1;border-radius:14px;padding:11px 12px;margin-top:10px}
+.credit-card h3{font-size:13.5px;font-weight:800;color:#16251e;margin-bottom:3px}
+.credit-card p{font-size:12px;color:#475569;line-height:1.45;margin-top:4px}
+.credit-card code{display:block;font-size:10.5px;color:#166534;background:#ecfdf5;border:1px solid #bbf7d0;border-radius:8px;padding:5px 7px;margin-top:6px;word-break:break-all}
+.credit-list{margin:8px 0 0 16px;padding:0;font-size:11.5px;color:#334155;line-height:1.5}
 </style>
 <main></main>
+<script src="https://appassets.androidplatform.net/assets/vendor/three_bundle.js"></script>
 <script>
 const main=document.querySelector('main')
 const logo='<svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#17261f"/><g transform="rotate(-35 32 32)" fill="#c1fa76"><rect x="12" y="25" width="5" height="14" rx="2.5"/><rect x="19" y="19" width="7" height="26" rx="3"/><rect x="26" y="29" width="12" height="6" rx="2"/><rect x="38" y="19" width="7" height="26" rx="3"/><rect x="47" y="25" width="5" height="14" rx="2.5"/></g></svg>'
@@ -338,8 +377,10 @@ function closeAllModals(){while(modalStack.length)modalStack.pop().remove();refr
 function openGuideModal(opts){
  const guide=getExerciseGuide(opts.name,opts.type)
  const speed=opts.speed||1,paused=!!opts.paused
+ const gender=opts.gender||'male'
  const fKey=favKey(guide.title,guide.rig)
  const fav=isFav(fKey)
+ const isAssetDemo=typeof isThreeAssetDemoExercise==='function'&&isThreeAssetDemoExercise(guide)
 
  const bg=document.createElement('div')
  bg.className='modal-bg'
@@ -351,13 +392,100 @@ function openGuideModal(opts){
  box.setAttribute('aria-label',guide.title+' animated guide')
 
  const subtitle=opts.subtitle||(guide.muscle+' · '+guide.equipment)
+
+ if(isAssetDemo){
+  const demoSpec=getThreeAssetDemoSpec(guide)
+  let curSpeed=speed, curPaused=paused
+  box.innerHTML='<div class="row"><div class="name"><h2>'+escapeText(guide.title)+'</h2><small>'+escapeText(subtitle)+'</small></div>'
+   +'<button type="button" class="fav-btn'+(fav?' is-fav':'')+'" aria-label="'+(fav?'Remove from favourites':'Add to favourites')+'">'+(fav?ICONS.heartFilled:ICONS.heartOutline)+'</button>'
+   +'<button type="button" class="soft-btn">Close</button></div>'
+   +'<div class="modal-stage">'
+    +'<span class="stage-badge">Three.js 3D · '+escapeText(guide.equipment)+'</span>'
+    +'<span class="stage-phase">Loading 3D Assets…</span>'
+    +'<div class="three-stage-wrap"><canvas class="three-asset-canvas" aria-label="Three.js 3D asset viewer"></canvas></div>'
+    +'<div class="gender-row">'
+     +'<button type="button" class="gender-chip'+(gender==='male'?' active':'')+'" data-gender="male">Male Rig</button>'
+     +'<button type="button" class="gender-chip'+(gender==='female'?' active':'')+'" data-gender="female">Female Rig</button>'
+    +'</div>'
+    +'<div class="stage-cam-row">'
+     +'<button type="button" class="cam-chip active" data-yaw="0.68" data-elev="0.20">3/4 View</button>'
+     +'<button type="button" class="cam-chip" data-yaw="0" data-elev="0.14">Front</button>'
+     +'<button type="button" class="cam-chip" data-yaw="1.54" data-elev="0.14">Side</button>'
+     +'<span class="stage-hint">Drag 3D</span>'
+    +'</div>'
+    +'<div class="asset-status-panel"></div>'
+    +'<div class="stage-foot"><div class="stage-legend"><span class="stage-dot"></span><span>Active muscles: '+escapeText(guide.muscle)+'</span></div><div class="stage-bar"><div class="stage-bar-fill"></div></div></div>'
+   +'</div>'
+   +'<div class="cue-box"><strong>How to perform</strong><ol class="steps-list">'+guide.steps.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ol></div>'
+   +'<div class="speed-row">'
+    +'<button type="button" class="'+(curSpeed===0.5&&!curPaused?'active':'')+'">0.5× Slow</button>'
+    +'<button type="button" class="'+(curSpeed===1&&!curPaused?'active':'')+'">1× Normal</button>'
+    +'<button type="button" class="'+(curPaused?'active':'')+'">'+(curPaused?'Play':'Pause')+'</button>'
+   +'</div>'
+
+  const reopen=(sp,pa,gn)=>{popModal();openGuideModal({...opts,name:guide.title,type:guide.rig,speed:sp,paused:pa,gender:gn||gender})}
+  const [favBtn,closeBtn]=box.querySelectorAll('.row button')
+  favBtn.onclick=()=>{
+   toggleFav(fKey,false)
+   const nowFav=isFav(fKey)
+   favBtn.classList.toggle('is-fav',nowFav)
+   favBtn.innerHTML=nowFav?ICONS.heartFilled:ICONS.heartOutline
+   if(screen==='favourites'||screen==='log')renderCurrentBg()
+  }
+  closeBtn.onclick=popModal
+  box.querySelectorAll('.gender-chip').forEach(btn=>{
+   btn.onclick=()=>{if(btn.dataset.gender!==gender)reopen(curSpeed,curPaused,btn.dataset.gender)}
+  })
+  bg.append(box)
+  pushModal(bg)
+
+  const stage=new ThreeAssetStage(box.querySelector('.modal-stage'),demoSpec,{gender,speed:curSpeed,paused:curPaused})
+  bg._onClose=()=>stage.dispose()
+  const camBtns=box.querySelectorAll('.cam-chip')
+  camBtns.forEach(btn=>{
+   btn.onclick=()=>{
+    camBtns.forEach(b=>b.classList.remove('active'))
+    btn.classList.add('active')
+    stage.setCameraPreset(parseFloat(btn.dataset.yaw),parseFloat(btn.dataset.elev))
+   }
+  })
+  const [slowBtn,normBtn,pauseBtn]=box.querySelectorAll('.speed-row button')
+  const syncSpeedUI=()=>{
+   slowBtn.classList.toggle('active',curSpeed===0.5&&!curPaused)
+   normBtn.classList.toggle('active',curSpeed===1&&!curPaused)
+   pauseBtn.classList.toggle('active',curPaused)
+   pauseBtn.textContent=curPaused?'Play':'Pause'
+   stage.setPlayback(curSpeed,curPaused)
+  }
+  slowBtn.onclick=()=>{curSpeed=0.5;curPaused=false;syncSpeedUI()}
+  normBtn.onclick=()=>{curSpeed=1;curPaused=false;syncSpeedUI()}
+  pauseBtn.onclick=()=>{curPaused=!curPaused;syncSpeedUI()}
+  return
+ }
+
+ const eqIds=guide.equipmentIds||[]
+ const eqPillsHtml=eqIds.length
+  ?eqIds.map(id=>{
+   const eq=EQUIPMENT_REGISTRY[id]
+   if(!eq||eq.status==='missing')return '<span class="equip-pill missing">Missing 3D: '+escapeText(id)+'</span>'
+   return '<span class="equip-pill">3D · '+escapeText(eq.name)+'</span>'
+  }).join('')
+  :'<span class="equip-pill bw">Bodyweight · No Equipment</span>'
+
  box.innerHTML='<div class="row"><div class="name"><h2>'+escapeText(guide.title)+'</h2><small>'+escapeText(subtitle)+'</small></div>'
   +'<button type="button" class="fav-btn'+(fav?' is-fav':'')+'" aria-label="'+(fav?'Remove from favourites':'Add to favourites')+'">'+(fav?ICONS.heartFilled:ICONS.heartOutline)+'</button>'
   +'<button type="button" class="soft-btn">Close</button></div>'
   +'<div class="modal-stage">'
    +'<span class="stage-badge">'+escapeText(guide.equipment)+'</span>'
    +'<span class="stage-phase">'+(paused?'Paused':'Engage · Contract')+'</span>'
-   +renderStudioCanvasHTML(guide.rig,{speed,paused})
+   +renderStudio3DHTML(guide.rig,{name:guide.title,equipment:guide.equipment,muscle:guide.muscle,equipmentIds:eqIds,speed,paused})
+   +'<div class="stage-cam-row">'
+    +'<button type="button" class="cam-chip active" data-yaw="0.34" data-elev="0.14">3/4 View</button>'
+    +'<button type="button" class="cam-chip" data-yaw="0" data-elev="0.08">Side</button>'
+    +'<button type="button" class="cam-chip" data-yaw="1.38" data-elev="0.14">Front</button>'
+    +'<span class="stage-hint">Drag 3D to rotate</span>'
+   +'</div>'
+   +'<div class="equip-pills">'+eqPillsHtml+'</div>'
    +'<div class="stage-foot"><div class="stage-legend"><span class="stage-dot"></span><span>Active muscle: '+escapeText(guide.muscle)+'</span></div><div class="stage-bar"><div class="stage-bar-fill"></div></div></div>'
   +'</div>'
   +'<div class="cue-box"><strong>How to perform</strong><ol class="steps-list">'+guide.steps.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ol></div>'
@@ -377,6 +505,19 @@ function openGuideModal(opts){
   if(screen==='favourites'||screen==='log')renderCurrentBg()
  }
  closeBtn.onclick=popModal
+ const camBtns=box.querySelectorAll('.cam-chip')
+ camBtns.forEach(btn=>{
+  btn.onclick=()=>{
+   camBtns.forEach(b=>b.classList.remove('active'))
+   btn.classList.add('active')
+   const cv=box.querySelector('canvas.studio-3d')
+   if(cv&&cv._glNode){
+    cv._glNode.camYaw=parseFloat(btn.dataset.yaw)
+    cv._glNode.camElev=parseFloat(btn.dataset.elev)
+    if(!cv._glNode.live&&cv._glNode.renderer)drawWebGLStudioFrame(cv._glNode.renderer,cv._glNode.W,cv._glNode.H,cv._glNode,cv._glNode.lastPhase)
+   }
+  }
+ })
  const [slowBtn,normBtn,pauseBtn]=box.querySelectorAll('.speed-row button')
  slowBtn.onclick=()=>reopen(0.5,false)
  normBtn.onclick=()=>reopen(1,false)
@@ -698,7 +839,7 @@ function buildBackupPayload(){
  return JSON.stringify({
   app:'Yet Another Workout Trainer',
   schemaVersion:1,
-  appVersion:'0.5.1',
+  appVersion:'0.7.1',
   exportedAt:new Date().toISOString(),
   data:{
    templates,
@@ -1046,6 +1187,47 @@ function renderHome(){
    +'</button>'
   +'</div>'
   +(todayPlan?'<div class="home-summary"><div><small>Today’s Plan</small><strong>'+escapeText(todayPlan.title)+'</strong><p>'+todayPlan.items.length+' exercises · '+count(todayPlan)+' / '+total(todayPlan)+' sets</p></div><button type="button" onclick="day=new Date();go(\'log\')">Continue</button></div>':'')
+  +'<div class="home-footer"><span>Workout Trainer · v0.7.1</span><button type="button" class="credits-link" onclick="openCreditsModal()">3D Asset Credits &amp; Licences</button></div>'
+}
+
+function openCreditsModal(){
+ const bg=document.createElement('div')
+ bg.className='modal-bg'
+ bg.onclick=e=>{if(e.target===bg)popModal()}
+ const wrap=document.createElement('div')
+ wrap.className='modal'
+ wrap.setAttribute('role','dialog')
+ wrap.setAttribute('aria-modal','true')
+ wrap.setAttribute('aria-label','3D Asset Credits and Licences')
+ const eqCount=(typeof INSPECTED_3D_EQUIPMENT_LIBRARY!=='undefined')?INSPECTED_3D_EQUIPMENT_LIBRARY.length:34
+ wrap.innerHTML='<div class="row" style="margin-bottom:4px"><div class="name"><h2>Asset Credits &amp; Licences</h2><small>3D models, rigged athletes, HDRI &amp; attributions</small></div><button type="button" class="soft-btn" id="crClose">Close</button></div>'
+  +'<div class="credit-card">'
+   +'<h3>3D Gym Equipment Models — Vinish.Dev</h3>'
+   +'<p><strong>Creator:</strong> vinish.dev · <strong>Licence:</strong> Creative Commons Attribution 4.0 International (CC BY 4.0)</p>'
+   +'<p><strong>Bundled Pilot Asset:</strong> &ldquo;Chest Press&rdquo; (<code>chest-press.glb</code>, 5 mechanical animation clips). '+eqCount+' total models catalogued in repository source library (10 Premium animated with 61 clips, 14 Standard, 10 Pilates &amp; Home).</p>'
+   +'<p><strong>Modification Notice:</strong> Original binary GLB geometry and animations are preserved intact. Runtime Three.js PBR material colours are styled to the app&rsquo;s green palette (frame #374151, upholstery #252A34, moving arms #16A34A, adjustment pins #4ADE80, metal #9CA3AF) and synchronized with a 69-bone skeletal rig.</p>'
+   +'<code>Source: https://vinish.dev/free-3d-models/ · Licence: https://creativecommons.org/licenses/by/4.0/</code>'
+  +'</div>'
+  +'<div class="credit-card">'
+   +'<h3>Rigged Human Athletes (Male &amp; Female)</h3>'
+   +'<p><strong>Assets:</strong> <code>athlete_male.gltf</code> (lossless split buffers) &amp; <code>athlete_female.glb</code> — 69-bone MakeHuman-derived Ara 3D Gen exports.</p>'
+   +'<p><strong>Licence:</strong> CC0 1.0 Universal (Public Domain Dedication — Data Collection AB, Joel Palmius, Jonas Hauquier). Runtime bind-pose anatomical muscle activation shader (#22C55E) applied to torso/arm materials.</p>'
+   +'<p><strong>CMU Mocap Acknowledgement:</strong> Original Ara 3D Gen base repository acknowledges motion capture data from mocap.cs.cmu.edu (NSF EIA-0196217).</p>'
+   +'<code>Source: https://github.com/Jijjy/humanoid-maker · Licence: https://creativecommons.org/publicdomain/zero/1.0/</code>'
+  +'</div>'
+  +'<div class="credit-card">'
+   +'<h3>Studio HDRI Lighting</h3>'
+   +'<p><strong>Asset:</strong> Pav Studio 03 (<code>studio_neutral_1k.hdr</code>) by Poly Haven.</p>'
+   +'<p><strong>Licence:</strong> CC0 1.0 Universal (Unmodified 1K equirectangular HDRI).</p>'
+   +'<code>Source: https://polyhaven.com/a/pav_studio_03</code>'
+  +'</div>'
+  +'<div class="credit-card">'
+   +'<h3>Bundled Rendering Engine</h3>'
+   +'<p><strong>Three.js (MIT Licence):</strong> Locally bundled GLTFLoader, RGBELoader, OrbitControls, AnimationMixer, and SkeletonUtils — 100% offline with zero network permissions.</p>'
+  +'</div>'
+ wrap.querySelector('#crClose').onclick=()=>popModal()
+ bg.append(wrap)
+ pushModal(bg)
 }
 
 function renderTemplates(){

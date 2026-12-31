@@ -244,16 +244,16 @@ function drawSteelTube(ctx,pts,width=2.1,isChrome=false){
  ctx.translate(0.35,0.45)
  trace();ctx.strokeStyle='rgba(25,30,36,0.16)';ctx.lineWidth=width+0.4;ctx.stroke()
  ctx.restore()
- // Main tubular steel body
+ // Main tubular steel body (#374151 charcoal frame, #16A34A emerald moving components)
  trace()
- ctx.strokeStyle=isChrome?'#7d8691':'#252a30'
+ ctx.strokeStyle=isChrome?'#16A34A':'#374151'
  ctx.lineWidth=width
  ctx.stroke()
  // Specular metallic ridge on lit edge
  ctx.save()
  ctx.translate(-0.22,-0.22)
  trace()
- ctx.strokeStyle=isChrome?'#dbe2ea':'#5b6470'
+ ctx.strokeStyle=isChrome?'#4ADE80':'#9CA3AF'
  ctx.lineWidth=width*0.34
  ctx.stroke()
  ctx.restore()
@@ -297,9 +297,9 @@ function drawRealisticMachine(ctx,pose,type){
    ctx.fillStyle='rgba(255,255,255,0.16)'
    ctx.fillRect(sx+0.3,py+0.25,sw-0.6,0.25)
   }
-  // Red selector pin
-  ctx.fillStyle='#ef4444'
-  ctx.beginPath();ctx.arc(sx+sw*0.5,sy+sh*0.6,0.65,0,Math.PI*2);ctx.fill()
+  // Bright green adjustment selector pin (#4ADE80)
+  ctx.fillStyle='#4ADE80'
+  ctx.beginPath();ctx.arc(sx+sw*0.5,sy+sh*0.6,0.72,0,Math.PI*2);ctx.fill()
  }
 
  // Grooved aluminum pulley wheels
@@ -327,21 +327,21 @@ function drawRealisticMachine(ctx,pose,type){
  // Upholstered cushions & rollers for this machine
  ;(MACHINE_PADS[type]||[]).forEach(pad=>drawUpholsteredPad(ctx,pad))
 
- // 3D glossy blue Swiss ball / exercise ball (like the user's reference photo!)
+ // 3D glossy emerald-green Swiss ball / exercise ball
  if(pose.ball){
   const [bx,by,br]=pose.ball
   drawSoftShadow(ctx,bx,Math.min(floorY+0.4,by+br+0.5),br*0.82,1.3,0.28)
   const bg=ctx.createRadialGradient(bx-br*0.34,by-br*0.36,br*0.1,bx,by,br)
-  bg.addColorStop(0,'#7cc8ff')
-  bg.addColorStop(0.28,'#2e8ee6')
-  bg.addColorStop(0.75,'#1460b5')
-  bg.addColorStop(1,'#0a366e')
+  bg.addColorStop(0,'#86efac')
+  bg.addColorStop(0.28,'#22C55E')
+  bg.addColorStop(0.75,'#16A34A')
+  bg.addColorStop(1,'#14532d')
   ctx.fillStyle=bg
   ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.fill()
   // Anti-burst molded horizontal grip rings
   ctx.save()
   ctx.beginPath();ctx.arc(bx,by,br,0,Math.PI*2);ctx.clip()
-  ctx.strokeStyle='rgba(255,255,255,0.14)';ctx.lineWidth=0.35
+  ctx.strokeStyle='rgba(255,255,255,0.18)';ctx.lineWidth=0.35
   for(const off of [-br*0.32,0,br*0.32]){
    ctx.beginPath();ctx.ellipse(bx,by+off,br*0.98,br*0.22,0,0,Math.PI*2);ctx.stroke()
   }
@@ -684,9 +684,9 @@ function drawFeatheredGlowSpot(ctx,a,b,radius,op){
  for(let i=0;i<=steps;i++){
   const p=lerpPt(a,b,i/steps)
   const g=ctx.createRadialGradient(p[0],p[1],0,p[0],p[1],radius)
-  g.addColorStop(0,'rgba(48,132,255,'+R(op*0.58)+')')
-  g.addColorStop(0.5,'rgba(56,148,255,'+R(op*0.26)+')')
-  g.addColorStop(1,'rgba(56,148,255,0)')
+  g.addColorStop(0,'rgba(34,197,94,'+R(op*0.62)+')')
+  g.addColorStop(0.5,'rgba(74,222,128,'+R(op*0.28)+')')
+  g.addColorStop(1,'rgba(34,197,94,0)')
   ctx.fillStyle=g
   ctx.beginPath();ctx.arc(p[0],p[1],radius,0,Math.PI*2);ctx.fill()
  }
@@ -777,15 +777,15 @@ function drawMotionArrow(ctx,spec,type,phase,curModel){
 
  ctx.save()
  ctx.lineCap='round';ctx.lineJoin='round'
- // Soft glow backing
- ctx.strokeStyle='rgba(14,165,233,0.32)';ctx.lineWidth=2.4
+ // Soft luminous green glow backing (#4ADE80)
+ ctx.strokeStyle='rgba(74,222,128,0.36)';ctx.lineWidth=2.5
  ctx.beginPath();ctx.moveTo(origin[0],origin[1]);ctx.lineTo(tip[0],tip[1]);ctx.stroke()
- // Crisp sky-blue arrow shaft + head
+ // Crisp emerald-green directional arrow shaft + head
  const ag=ctx.createLinearGradient(origin[0],origin[1],tip[0],tip[1])
- ag.addColorStop(0,'#7dd3fc');ag.addColorStop(1,'#0284c7')
- ctx.strokeStyle=ag;ctx.lineWidth=1.15
+ ag.addColorStop(0,'#4ADE80');ag.addColorStop(1,'#16A34A')
+ ctx.strokeStyle=ag;ctx.lineWidth=1.2
  ctx.beginPath();ctx.moveTo(origin[0],origin[1]);ctx.lineTo(tip[0],tip[1]);ctx.stroke()
- ctx.fillStyle='#38bdf8'
+ ctx.fillStyle='#4ADE80'
  ctx.beginPath();ctx.moveTo(tip[0],tip[1]);ctx.lineTo(headL[0],headL[1]);ctx.lineTo(headR[0],headR[1]);ctx.closePath();ctx.fill()
  ctx.restore()
 }
@@ -852,7 +852,7 @@ const _baseRefreshAnimNodes=refreshAnimNodes
 refreshAnimNodes=function(){
  _baseRefreshAnimNodes()
  const dpr=Math.min(window.devicePixelRatio||2,3)
- studioNodes=Array.from(document.querySelectorAll('canvas.studio-canvas'),cv=>{
+ studioNodes=Array.from(document.querySelectorAll('canvas.studio-canvas:not(.studio-3d):not(.three-asset-canvas)'),cv=>{
   const type=cv.dataset.ex
   const spec=EXERCISES[type]||EXERCISES.generic
   const speed=parseFloat(cv.dataset.speed)||1

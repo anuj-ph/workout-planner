@@ -14,16 +14,21 @@ import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
+import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
@@ -229,12 +234,44 @@ public class MainActivity extends Activity {
         webView.getSettings().setDomStorageEnabled(true);
         webView.getSettings().setAllowFileAccess(false);
         webView.getSettings().setAllowContentAccess(false);
-        webView.getSettings().setBlockNetworkLoads(true);
+        // Local APK assets are served offline via shouldInterceptRequest on appassets.androidplatform.net;
+        // all external hosts are blocked below AND AndroidManifest declares no INTERNET permission.
+        webView.getSettings().setBlockNetworkLoads(false);
         webView.addJavascriptInterface(new BackupBridge(), "AndroidBackup");
+        webView.addJavascriptInterface(new AssetBridge(), "AndroidAssets");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true;
+            }
+
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                Uri uri = request != null ? request.getUrl() : null;
+                if (uri == null) return blockedResponse();
+                String host = uri.getHost();
+                String path = uri.getPath();
+                if (!"appassets.androidplatform.net".equals(host)) {
+                    return blockedResponse();
+                }
+                if (path == null || !path.startsWith("/assets/")) {
+                    return notFoundResponse("Not an asset path");
+                }
+                String relPath = sanitizeAssetPath(path.substring("/assets/".length()));
+                if (relPath == null) {
+                    return blockedResponse();
+                }
+                Map<String, String> headers = new HashMap<>();
+                headers.put("Access-Control-Allow-Origin", "https://appassets.androidplatform.net");
+                headers.put("Cache-Control", "no-cache");
+                try {
+                    InputStream stream = getAssets().open(relPath);
+                    String mime = guessMimeType(relPath);
+                    String encoding = isBinaryMime(mime) ? null : "UTF-8";
+                    return new WebResourceResponse(mime, encoding, 200, "OK", headers, stream);
+                } catch (IOException missing) {
+                    return notFoundResponse("Missing bundled asset: " + relPath);
+                }
             }
 
             @Override
@@ -256,6 +293,88 @@ public class MainActivity extends Activity {
                 null);
     }
 
+    private final class AssetBridge {
+        @JavascriptInterface
+        public String inspect(String relPath) {
+            JSONObject out = new JSONObject();
+            String safe = sanitizeAssetPath(relPath);
+            try {
+                if (safe == null) {
+                    out.put("exists", false);
+                    out.put("bytes", 0);
+                    out.put("error", "Invalid path");
+                    return out.toString();
+                }
+                try (InputStream in = getAssets().open(safe)) {
+                    long total = 0;
+                    byte[] buf = new byte[4096];
+                    int n;
+                    while ((n = in.read(buf)) != -1) total += n;
+                    out.put("exists", true);
+                    out.put("bytes", total);
+                } catch (IOException e) {
+                    out.put("exists", false);
+                    out.put("bytes", 0);
+                }
+            } catch (Exception ignored) {
+                return "{\"exists\":false,\"bytes\":0}";
+            }
+            return out.toString();
+        }
+    }
+
+    private static String sanitizeAssetPath(String raw) {
+        if (raw == null || raw.isEmpty()) return null;
+        String clean = raw.startsWith("/") ? raw.substring(1) : raw;
+        if (clean.contains("..") || clean.contains("\\") || clean.startsWith("/")) return null;
+        return clean;
+    }
+
+    private static String guessMimeType(String path) {
+        String low = path.toLowerCase(Locale.US);
+        if (low.endsWith(".glb")) return "model/gltf-binary";
+        if (low.endsWith(".gltf")) return "model/gltf+json";
+        if (low.endsWith(".bin") || low.endsWith(".hdr") || low.endsWith(".exr")) return "application/octet-stream";
+        if (low.endsWith(".png")) return "image/png";
+        if (low.endsWith(".jpg") || low.endsWith(".jpeg")) return "image/jpeg";
+        if (low.endsWith(".webp")) return "image/webp";
+        if (low.endsWith(".js")) return "application/javascript";
+        if (low.endsWith(".json")) return "application/json";
+        if (low.endsWith(".css")) return "text/css";
+        if (low.endsWith(".svg")) return "image/svg+xml";
+        return "application/octet-stream";
+    }
+
+    private static boolean isBinaryMime(String mime) {
+        return mime.startsWith("model/gltf-binary")
+                || mime.startsWith("application/octet-stream")
+                || mime.startsWith("image/png")
+                || mime.startsWith("image/jpeg")
+                || mime.startsWith("image/webp");
+    }
+
+    private static WebResourceResponse notFoundResponse(String msg) {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Access-Control-Allow-Origin", "https://appassets.androidplatform.net");
+        return new WebResourceResponse(
+                "text/plain",
+                "UTF-8",
+                404,
+                "Not Found",
+                headers,
+                new ByteArrayInputStream(msg.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static WebResourceResponse blockedResponse() {
+        return new WebResourceResponse(
+                "text/plain",
+                "UTF-8",
+                403,
+                "Forbidden",
+                new HashMap<>(),
+                new ByteArrayInputStream(new byte[0]));
+    }
+
     private String readAssetText(String name) {
         try (InputStream input = getAssets().open(name);
              ByteArrayOutputStream data = new ByteArrayOutputStream()) {
@@ -270,7 +389,12 @@ public class MainActivity extends Activity {
 
     private String readAssetHtml() {
         String html = readAssetText("index.html");
-        String engine = readAssetText("anim_engine.js") + "\n" + readAssetText("studio_renderer.js");
+        String engine = readAssetText("anim_engine.js")
+                + "\n" + readAssetText("equipment_registry.js")
+                + "\n" + readAssetText("studio_renderer.js")
+                + "\n" + readAssetText("webgl_studio.js")
+                + "\n" + readAssetText("equipment_3d.js")
+                + "\n" + readAssetText("three_asset_pipeline.js");
         String catalog = readAssetText("catalog_part2.js") + "\n" + readAssetText("catalog_part1.js");
         return html
                 .replace("/*__ANIM_ENGINE_JS__*/", engine)
@@ -280,6 +404,7 @@ public class MainActivity extends Activity {
     private void destroyWebView() {
         if (page != null) {
             page.removeJavascriptInterface("AndroidBackup");
+            page.removeJavascriptInterface("AndroidAssets");
             ViewGroup parent = (ViewGroup) page.getParent();
             if (parent != null) parent.removeView(page);
             page.stopLoading();

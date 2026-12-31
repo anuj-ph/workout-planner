@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "pipeline": "threejs-gltf-asset-v1",
+  "baseUrl": "https://appassets.androidplatform.net/assets/",
+  "studioHdri": {
+    "id": "studio_neutral_1k",
+    "label": "Studio Neutral HDRI Lighting",
+    "path": "3d/hdri/studio_neutral_1k.hdr",
+    "format": "hdr",
+    "required": false
+  },
+  "characters": {
+    "male": {
+      "id": "athlete_male",
+      "label": "Male Athlete (MakeHuman / MPFB Rigged GLB)",
+      "path": "3d/characters/athlete_male.glb",
+      "rigStandard": "MPFB2 / GameEngine / Mixamo",
+      "boneAliases": {
+        "hips": ["pelvis", "Hips", "mixamorigHips", "root"],
+        "spine": ["spine_01", "Spine", "mixamorigSpine"],
+        "chest": ["spine_03", "Spine2", "mixamorigSpine2"],
+        "leftHand": ["hand_l", "LeftHand", "mixamorigLeftHand"],
+        "rightHand": ["hand_r", "RightHand", "mixamorigRightHand"],
+        "leftFoot": ["foot_l", "LeftFoot", "mixamorigLeftFoot"],
+        "rightFoot": ["foot_r", "RightFoot", "mixamorigRightFoot"]
+      }
+    },
+    "female": {
+      "id": "athlete_female",
+      "label": "Female Athlete (MakeHuman / MPFB Rigged GLB)",
+      "path": "3d/characters/athlete_female.glb",
+      "rigStandard": "MPFB2 / GameEngine / Mixamo",
+      "boneAliases": {
+        "hips": ["pelvis", "Hips", "mixamorigHips", "root"],
+        "spine": ["spine_01", "Spine", "mixamorigSpine"],
+        "chest": ["spine_03", "Spine2", "mixamorigSpine2"],
+        "leftHand": ["hand_l", "LeftHand", "mixamorigLeftHand"],
+        "rightHand": ["hand_r", "RightHand", "mixamorigRightHand"],
+        "leftFoot": ["foot_l", "LeftFoot", "mixamorigLeftFoot"],
+        "rightFoot": ["foot_r", "RightFoot", "mixamorigRightFoot"]
+      }
+    }
+  },
+  "muscleMasks": {
+    "abs_core": {
+      "id": "muscle_mask_abs_core",
+      "label": "Anatomical Muscle Mask (Rectus Abdominis & Obliques)",
+      "path": "3d/masks/muscle_mask_abs_core.png",
+      "activationColor": "#22C55E",
+      "emissiveIntensity": 0.85
+    }
+  },
+  "exercises": {
+    "ab_crunch_machine": {
+      "exerciseName": "Ab Crunch Machine",
+      "demoEnabled": true,
+      "equipmentIds": ["ab_crunch_machine"],
+      "animation": {
+        "id": "anim_ab_crunch_machine",
+        "label": "Ab Crunch Skeletal Animation Clip (GLB)",
+        "path": "3d/animations/ab_crunch_machine.glb",
+        "clipName": "AbCrunchMachine_Loop"
+      },
+      "muscleMaskId": "abs_core",
+      "contactConstraints": [
+        { "bone": "hips", "targetSocket": "Socket_Seat", "mode": "seatAnchor" },
+        { "bone": "leftHand", "targetSocket": "Socket_HandleLeft", "mode": "handGrip" },
+        { "bone": "rightHand", "targetSocket": "Socket_HandleRight", "mode": "handGrip" },
+        { "bone": "leftFoot", "targetSocket": "Socket_FootrestLeft", "mode": "footPlant" },
+        { "bone": "rightFoot", "targetSocket": "Socket_FootrestRight", "mode": "footPlant" }
+      ],
+      "mechanicalCoupling": {
+        "pivotNode": "Pivot_CrunchArm",
+        "pivotAxis": "x",
+        "restAngleDeg": 0,
+        "peakAngleDeg": 42,
+        "weightStackNode": "Node_WeightStack",
+        "weightStackTravelMeters": 0.34,
+        "pulleyNodes": ["Node_PulleyTop", "Node_PulleyCam"],
+        "pulleyRadiusMeters": 0.075,
+        "cableAnchors": ["Socket_CableArm", "Socket_CablePulley", "Socket_CableStack"]
+      }
+    }
+  },
+  "equipmentModels": {
+    "ab_crunch_machine": {
+      "id": "ab_crunch_machine",
+      "name": "Ab Crunch Machine",
+      "path": "3d/machines/ab_crunch_machine.glb",
+      "reusable": true,
+      "sockets": [
+        "Socket_Seat",
+        "Socket_Backrest",
+        "Socket_HandleLeft",
+        "Socket_HandleRight",
+        "Socket_FootrestLeft",
+        "Socket_FootrestRight",
+        "Socket_CableArm",
+        "Socket_CablePulley",
+        "Socket_CableStack"
+      ],
+      "pivots": [
+        "Pivot_CrunchArm",
+        "Node_WeightStack",
+        "Node_PulleyTop",
+        "Node_PulleyCam"
+      ],
+      "materialOverrides": {
+        "frame": "#374151",
+        "upholstery": "#252A34",
+        "moving": "#16A34A",
+        "adjustment": "#4ADE80",
+        "metal": "#9CA3AF"
+      }
+    }
+  }
+}

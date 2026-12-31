@@ -1,0 +1,40 @@
+Unmodified assets. Equipment licensed CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Include credits, licence link and change notices in app and repository.
+
+asset-library/3d/characters/athlete_female.glb — MakeHuman-derived Ara 3D Gen export; see CHARACTER-LICENSE.txt — https://github.com/Jijjy/humanoid-maker
+asset-library/3d/characters/athlete_male.glb — MakeHuman-derived Ara 3D Gen export; see CHARACTER-LICENSE.txt — https://github.com/Jijjy/humanoid-maker
+asset-library/3d/equipment/vinish/home/aerobic-step.glb — "Aerobic Step" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/home/exercise-mat.glb — "Exercise Mat" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/home/foam-roller.glb — "Foam Roller" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/home/hex-dumbbell-set.glb — "Hex Dumbbell Set" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/home/pilates-chair.glb — "Pilates Chair" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/home/pilates-reformer.glb — "Pilates Reformer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/home/pilates-ring-and-ball.glb — "Pilates Ring and Ball" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/home/resistance-bands.glb — "Resistance Bands" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/home/stability-ball.glb — "Stability Ball" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/home/vinyl-kettlebells.glb — "Vinyl Kettlebells" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/pilates-and-home-fitness
+asset-library/3d/equipment/vinish/premium/cable-machine.glb — "Cable Machine" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/premium/chest-press.glb — "Chest Press" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/premium/cross-trainer.glb — "Cross Trainer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/premium/exercise-bike.glb — "Exercise Bike" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/premium/lat-pulldown.glb — "Lat Pulldown" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/premium/leg-press.glb — "Leg Press" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/premium/punching-bag-stand.glb — "Punching Bag Stand" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/premium/rowing-machine.glb — "Rowing Machine" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/premium/stair-climber.glb — "Stair Climber" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/premium/treadmill.glb — "Treadmill" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/premium-gym-machines
+asset-library/3d/equipment/vinish/standard/adjustable-bench.glb — "Adjustable Bench" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/bench-press.glb — "Bench Press" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/cable-crossover.glb — "Cable Crossover" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/dumbbell-rack.glb — "Dumbbell Rack" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/elliptical-trainer.glb — "Elliptical Trainer" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/heavy-bag-stand.glb — "Heavy Bag Stand" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/kettlebell-rack.glb — "Kettlebell Rack" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/lat-pulldown.glb — "Lat Pulldown" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/leg-press.glb — "Leg Press" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/power-rack.glb — "Power Rack" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/rowing-machine.glb — "Rowing Machine" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/spin-bike.glb — "Spin Bike" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/training-set.glb — "Training Set" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/equipment/vinish/standard/treadmill.glb — "Treadmill" by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0 — https://vinish.dev/free-3d-models/gym-equipment
+asset-library/3d/hdri/studio_neutral_1k.hdr — Poly Haven, Pav Studio 03, CC0 — https://polyhaven.com/a/pav_studio_03

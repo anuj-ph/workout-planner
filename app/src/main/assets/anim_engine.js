@@ -1773,25 +1773,25 @@ function renderExerciseSVG(type,opts={}){
  const pal=dark
   ?{
     floor:'#ffffff26',shadow:'#07100c',
-    machineOuter:'#343c44',machineInner:'#7b8794',
-    cable:'#94a3b8',equip:'#94a3b8',equipDark:'#1f242a',ballFill:'#2e8ee670',accent:'#38bdf8',
+    machineOuter:'#374151',machineInner:'#9CA3AF',
+    cable:'#9CA3AF',equip:'#16A34A',equipDark:'#252A34',ballFill:'#16A34A99',accent:'#4ADE80',
     skin:'#f2c7a8',skinEdge:'#b98160',bkSkin:'#c79273',
-    hair:'#2d2018',hairHi:'#4f3a2e',eye:'#1f1713',
-    shirt:'#2e4263',shirtHi:'#4f6b96',bkShirt:'#1e2d45',
-    shorts:'#383e46',bkShorts:'#23282e',
-    shoe:'#25292f',bkShoe:'#191c20',sole:'#f8fafc',
-    glow:'#3b8dff'
+    hair:'#35261d',hairHi:'#574235',eye:'#1f1713',
+    shirt:'#25364f',shirtHi:'#46618a',bkShirt:'#1a273b',
+    shorts:'#373d46',bkShorts:'#23282e',
+    shoe:'#1f2329',bkShoe:'#16191e',sole:'#f8fafc',
+    glow:'#22C55E'
    }
   :{
     floor:'#c8c4bc',shadow:'#1c2026',
-    machineOuter:'#262b31',machineInner:'#646e7a',
-    cable:'#4b5563',equip:'#2e8ee6',equipDark:'#23272e',ballFill:'#2e8ee6c8',accent:'#0ea5e9',
+    machineOuter:'#374151',machineInner:'#9CA3AF',
+    cable:'#6b7280',equip:'#16A34A',equipDark:'#252A34',ballFill:'#16A34Ad0',accent:'#4ADE80',
     skin:'#eab896',skinEdge:'#b87e5e',bkSkin:'#c49072',
     hair:'#35261d',hairHi:'#574235',eye:'#231c18',
-    shirt:'#26354e',shirtHi:'#435b82',bkShirt:'#192438',
-    shorts:'#383e46',bkShorts:'#25292f',
-    shoe:'#23272c',bkShoe:'#171a1e',sole:'#f8fafc',
-    glow:'#2f82ff'
+    shirt:'#25364f',shirtHi:'#435b82',bkShirt:'#192438',
+    shorts:'#373d46',bkShorts:'#25292f',
+    shoe:'#1f2329',bkShoe:'#16191e',sole:'#f8fafc',
+    glow:'#22C55E'
    }
 
  let out='<svg class="ex-svg" data-ex="'+type+'" data-speed="'+speed+'" data-live="'+(live?1:0)+'" data-dark="'+(dark?1:0)+'" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
