@@ -1772,26 +1772,26 @@ function renderExerciseSVG(type,opts={}){
 
  const pal=dark
   ?{
-    floor:'#ffffff22',shadow:'#07100c',
-    machineOuter:'#3d5649',machineInner:'#789987',
-    cable:'#c1fa76b8',equip:'#9ae652',equipDark:'#355c25',ballFill:'#87d65336',accent:'#c1fa76',
-    skin:'#f0c1a2',skinEdge:'#b98160',bkSkin:'#c79273',
-    hair:'#1b2220',hairHi:'#394842',eye:'#1b2220',
-    shirt:'#2c6d51',shirtHi:'#4da37c',bkShirt:'#1f4d39',
-    shorts:'#22302b',bkShorts:'#18221f',
-    shoe:'#eef3ea',bkShoe:'#9fb0a4',sole:'#c1fa76',
-    glow:'#ff6442'
+    floor:'#ffffff26',shadow:'#07100c',
+    machineOuter:'#343c44',machineInner:'#7b8794',
+    cable:'#94a3b8',equip:'#94a3b8',equipDark:'#1f242a',ballFill:'#2e8ee670',accent:'#38bdf8',
+    skin:'#f2c7a8',skinEdge:'#b98160',bkSkin:'#c79273',
+    hair:'#2d2018',hairHi:'#4f3a2e',eye:'#1f1713',
+    shirt:'#2e4263',shirtHi:'#4f6b96',bkShirt:'#1e2d45',
+    shorts:'#383e46',bkShorts:'#23282e',
+    shoe:'#25292f',bkShoe:'#191c20',sole:'#f8fafc',
+    glow:'#3b8dff'
    }
   :{
-    floor:'#c9d4c0',shadow:'#192b23',
-    machineOuter:'#6a7f73',machineInner:'#a2b4a8',
-    cable:'#4a892a',equip:'#589d2f',equipDark:'#27471b',ballFill:'#67ad3828',accent:'#5a9e31',
-    skin:'#e8b695',skinEdge:'#ba8160',bkSkin:'#c69274',
-    hair:'#232b27',hairHi:'#45534c',eye:'#1e2723',
-    shirt:'#1f3f33',shirtHi:'#3b6e59',bkShirt:'#162e25',
-    shorts:'#2c373b',bkShorts:'#1e2629',
-    shoe:'#ffffff',bkShoe:'#b9c4bc',sole:'#6eb83b',
-    glow:'#ff5533'
+    floor:'#c8c4bc',shadow:'#1c2026',
+    machineOuter:'#262b31',machineInner:'#646e7a',
+    cable:'#4b5563',equip:'#2e8ee6',equipDark:'#23272e',ballFill:'#2e8ee6c8',accent:'#0ea5e9',
+    skin:'#eab896',skinEdge:'#b87e5e',bkSkin:'#c49072',
+    hair:'#35261d',hairHi:'#574235',eye:'#231c18',
+    shirt:'#26354e',shirtHi:'#435b82',bkShirt:'#192438',
+    shorts:'#383e46',bkShorts:'#25292f',
+    shoe:'#23272c',bkShoe:'#171a1e',sole:'#f8fafc',
+    glow:'#2f82ff'
    }
 
  let out='<svg class="ex-svg" data-ex="'+type+'" data-speed="'+speed+'" data-live="'+(live?1:0)+'" data-dark="'+(dark?1:0)+'" viewBox="0 0 64 64" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'

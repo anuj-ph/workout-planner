@@ -270,7 +270,7 @@ public class MainActivity extends Activity {
 
     private String readAssetHtml() {
         String html = readAssetText("index.html");
-        String engine = readAssetText("anim_engine.js");
+        String engine = readAssetText("anim_engine.js") + "\n" + readAssetText("studio_renderer.js");
         String catalog = readAssetText("catalog_part2.js") + "\n" + readAssetText("catalog_part1.js");
         return html
                 .replace("/*__ANIM_ENGINE_JS__*/", engine)
