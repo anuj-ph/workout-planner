@@ -217,8 +217,8 @@ label{margin:10px 0;flex:1;min-width:0}
 .three-stage-wrap{position:relative;width:100%;max-width:308px}
 .three-asset-canvas{width:100%;aspect-ratio:1/1;display:block;border-radius:14px;background:#f2f4f7;box-shadow:0 4px 16px rgba(15,23,42,.08);touch-action:none;cursor:grab}
 .three-asset-canvas:active{cursor:grabbing}
-.gender-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px}
-.gender-chip{background:#ffffff;border:1px solid #d5dde5;color:#334155;font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;min-height:30px}
+.gender-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin-top:8px}
+.gender-chip{background:#ffffff;border:1px solid #d5dde5;color:#334155;font-size:11px;font-weight:700;padding:5px 11px;border-radius:999px;min-height:34px}
 .gender-chip.active{background:#192b23;border-color:#192b23;color:#c1fa76}
 .asset-status-panel{width:100%;margin-top:10px;background:#ffffff;border:1px solid #d8e2dc;border-radius:14px;padding:10px 11px;text-align:left}
 .asset-status-panel.is-overlay{border-color:#f4c7c3;background:#fffaf9}
@@ -245,6 +245,8 @@ label{margin:10px 0;flex:1;min-width:0}
 </style>
 <main></main>
 <script src="https://appassets.androidplatform.net/assets/vendor/three_bundle.js"></script>
+<script src="https://appassets.androidplatform.net/assets/vendor/gym3d_bundle.js"></script>
+<script src="https://appassets.androidplatform.net/assets/vendor/muscle_rig_engine.js"></script>
 <script>
 const main=document.querySelector('main')
 const logo='<svg width="32" height="32" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#17261f"/><g transform="rotate(-35 32 32)" fill="#c1fa76"><rect x="12" y="25" width="5" height="14" rx="2.5"/><rect x="19" y="19" width="7" height="26" rx="3"/><rect x="26" y="29" width="12" height="6" rx="2"/><rect x="38" y="19" width="7" height="26" rx="3"/><rect x="47" y="25" width="5" height="14" rx="2.5"/></g></svg>'
@@ -378,9 +380,9 @@ function openGuideModal(opts){
  const guide=getExerciseGuide(opts.name,opts.type)
  const speed=opts.speed||1,paused=!!opts.paused
  const gender=opts.gender||'male'
+ const rigMode=opts.rigMode||'muscle'
  const fKey=favKey(guide.title,guide.rig)
  const fav=isFav(fKey)
- const isAssetDemo=typeof isThreeAssetDemoExercise==='function'&&isThreeAssetDemoExercise(guide)
 
  const bg=document.createElement('div')
  bg.className='modal-bg'
@@ -392,110 +394,40 @@ function openGuideModal(opts){
  box.setAttribute('aria-label',guide.title+' animated guide')
 
  const subtitle=opts.subtitle||(guide.muscle+' · '+guide.equipment)
-
- if(isAssetDemo){
-  const demoSpec=getThreeAssetDemoSpec(guide)
-  let curSpeed=speed, curPaused=paused
-  box.innerHTML='<div class="row"><div class="name"><h2>'+escapeText(guide.title)+'</h2><small>'+escapeText(subtitle)+'</small></div>'
-   +'<button type="button" class="fav-btn'+(fav?' is-fav':'')+'" aria-label="'+(fav?'Remove from favourites':'Add to favourites')+'">'+(fav?ICONS.heartFilled:ICONS.heartOutline)+'</button>'
-   +'<button type="button" class="soft-btn">Close</button></div>'
-   +'<div class="modal-stage">'
-    +'<span class="stage-badge">'+escapeText(guide.equipment)+'</span>'
-    +'<span class="stage-phase">Loading 3D…</span>'
-    +'<div class="three-stage-wrap"><canvas class="three-asset-canvas" aria-label="Three.js 3D asset viewer"></canvas></div>'
-    +'<div class="gender-row">'
-     +'<button type="button" class="gender-chip'+(gender==='male'?' active':'')+'" data-gender="male">Male</button>'
-     +'<button type="button" class="gender-chip'+(gender==='female'?' active':'')+'" data-gender="female">Female</button>'
-    +'</div>'
-    +'<div class="stage-cam-row">'
-     +'<button type="button" class="cam-chip active" data-yaw="0.68" data-elev="0.20">3/4 View</button>'
-     +'<button type="button" class="cam-chip" data-yaw="0" data-elev="0.14">Front</button>'
-     +'<button type="button" class="cam-chip" data-yaw="1.54" data-elev="0.14">Side</button>'
-     +'<span class="stage-hint">Drag 3D</span>'
-    +'</div>'
-    +'<div class="asset-status-panel" hidden></div>'
-    +'<div class="stage-foot"><div class="stage-legend"><span class="stage-dot"></span><span>Active muscles: '+escapeText(guide.muscle)+'</span></div><div class="stage-bar"><div class="stage-bar-fill"></div></div></div>'
-   +'</div>'
-   +'<div class="cue-box"><strong>How to perform</strong><ol class="steps-list">'+guide.steps.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ol></div>'
-   +'<div class="speed-row">'
-    +'<button type="button" class="'+(curSpeed===0.5&&!curPaused?'active':'')+'">0.5× Slow</button>'
-    +'<button type="button" class="'+(curSpeed===1&&!curPaused?'active':'')+'">1× Normal</button>'
-    +'<button type="button" class="'+(curPaused?'active':'')+'">'+(curPaused?'Play':'Pause')+'</button>'
-   +'</div>'
-
-  const reopen=(sp,pa,gn)=>{popModal();openGuideModal({...opts,name:guide.title,type:guide.rig,speed:sp,paused:pa,gender:gn||gender})}
-  const [favBtn,closeBtn]=box.querySelectorAll('.row button')
-  favBtn.onclick=()=>{
-   toggleFav(fKey,false)
-   const nowFav=isFav(fKey)
-   favBtn.classList.toggle('is-fav',nowFav)
-   favBtn.innerHTML=nowFav?ICONS.heartFilled:ICONS.heartOutline
-   if(screen==='favourites'||screen==='log')renderCurrentBg()
-  }
-  closeBtn.onclick=popModal
-  box.querySelectorAll('.gender-chip').forEach(btn=>{
-   btn.onclick=()=>{if(btn.dataset.gender!==gender)reopen(curSpeed,curPaused,btn.dataset.gender)}
-  })
-  bg.append(box)
-  pushModal(bg)
-
-  const stage=new ThreeAssetStage(box.querySelector('.modal-stage'),demoSpec,{gender,speed:curSpeed,paused:curPaused})
-  bg._onClose=()=>stage.dispose()
-  const camBtns=box.querySelectorAll('.cam-chip')
-  camBtns.forEach(btn=>{
-   btn.onclick=()=>{
-    camBtns.forEach(b=>b.classList.remove('active'))
-    btn.classList.add('active')
-    stage.setCameraPreset(parseFloat(btn.dataset.yaw),parseFloat(btn.dataset.elev))
-   }
-  })
-  const [slowBtn,normBtn,pauseBtn]=box.querySelectorAll('.speed-row button')
-  const syncSpeedUI=()=>{
-   slowBtn.classList.toggle('active',curSpeed===0.5&&!curPaused)
-   normBtn.classList.toggle('active',curSpeed===1&&!curPaused)
-   pauseBtn.classList.toggle('active',curPaused)
-   pauseBtn.textContent=curPaused?'Play':'Pause'
-   stage.setPlayback(curSpeed,curPaused)
-  }
-  slowBtn.onclick=()=>{curSpeed=0.5;curPaused=false;syncSpeedUI()}
-  normBtn.onclick=()=>{curSpeed=1;curPaused=false;syncSpeedUI()}
-  pauseBtn.onclick=()=>{curPaused=!curPaused;syncSpeedUI()}
-  return
- }
-
- const eqIds=guide.equipmentIds||[]
- const eqPillsHtml=eqIds.length
-  ?eqIds.map(id=>{
-   const eq=EQUIPMENT_REGISTRY[id]
-   if(!eq||eq.status==='missing')return '<span class="equip-pill missing">Missing 3D: '+escapeText(id)+'</span>'
-   return '<span class="equip-pill">3D · '+escapeText(eq.name)+'</span>'
-  }).join('')
-  :'<span class="equip-pill bw">Bodyweight · No Equipment</span>'
+ const demoSpec=getThreeAssetDemoSpec(guide)
+ let curSpeed=speed, curPaused=paused
+ const cam=demoSpec&&demoSpec.anim&&demoSpec.anim.cam?demoSpec.anim.cam:[0.72,0.18,3.0,0.92]
 
  box.innerHTML='<div class="row"><div class="name"><h2>'+escapeText(guide.title)+'</h2><small>'+escapeText(subtitle)+'</small></div>'
   +'<button type="button" class="fav-btn'+(fav?' is-fav':'')+'" aria-label="'+(fav?'Remove from favourites':'Add to favourites')+'">'+(fav?ICONS.heartFilled:ICONS.heartOutline)+'</button>'
   +'<button type="button" class="soft-btn">Close</button></div>'
   +'<div class="modal-stage">'
    +'<span class="stage-badge">'+escapeText(guide.equipment)+'</span>'
-   +'<span class="stage-phase">'+(paused?'Paused':'Engage · Contract')+'</span>'
-   +renderStudio3DHTML(guide.rig,{name:guide.title,equipment:guide.equipment,muscle:guide.muscle,equipmentIds:eqIds,speed,paused})
-   +'<div class="stage-cam-row">'
-    +'<button type="button" class="cam-chip active" data-yaw="0.34" data-elev="0.14">3/4 View</button>'
-    +'<button type="button" class="cam-chip" data-yaw="0" data-elev="0.08">Side</button>'
-    +'<button type="button" class="cam-chip" data-yaw="1.38" data-elev="0.14">Front</button>'
-    +'<span class="stage-hint">Drag 3D to rotate</span>'
+   +'<span class="stage-phase">Loading 3D…</span>'
+   +'<div class="three-stage-wrap"><canvas class="three-asset-canvas" aria-label="Three.js 3D exercise viewer"></canvas></div>'
+   +'<div class="gender-row">'
+    +'<button type="button" class="gender-chip'+(gender==='male'?' active':'')+'" data-gender="male">Male</button>'
+    +'<button type="button" class="gender-chip'+(gender==='female'?' active':'')+'" data-gender="female">Female</button>'
+    +'<button type="button" class="gender-chip'+(rigMode==='muscle'?' active':'')+'" data-rig="muscle">Muscle Mask</button>'
+    +'<button type="button" class="gender-chip'+(rigMode==='athlete'?' active':'')+'" data-rig="athlete">Clothed</button>'
    +'</div>'
-   +'<div class="equip-pills">'+eqPillsHtml+'</div>'
-   +'<div class="stage-foot"><div class="stage-legend"><span class="stage-dot"></span><span>Active muscle: '+escapeText(guide.muscle)+'</span></div><div class="stage-bar"><div class="stage-bar-fill"></div></div></div>'
+   +'<div class="stage-cam-row">'
+    +'<button type="button" class="cam-chip active" data-yaw="'+cam[0]+'" data-elev="'+cam[1]+'">3/4 View</button>'
+    +'<button type="button" class="cam-chip" data-yaw="0" data-elev="0.14">Front</button>'
+    +'<button type="button" class="cam-chip" data-yaw="1.54" data-elev="0.14">Side</button>'
+    +'<span class="stage-hint">Drag 3D</span>'
+   +'</div>'
+   +'<div class="asset-status-panel" hidden></div>'
+   +'<div class="stage-foot"><div class="stage-legend"><span class="stage-dot"></span><span>Active muscles: '+escapeText(guide.muscle)+'</span></div><div class="stage-bar"><div class="stage-bar-fill"></div></div></div>'
   +'</div>'
   +'<div class="cue-box"><strong>How to perform</strong><ol class="steps-list">'+guide.steps.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ol></div>'
   +'<div class="speed-row">'
-   +'<button type="button" class="'+(speed===0.5&&!paused?'active':'')+'">0.5× Slow</button>'
-   +'<button type="button" class="'+(speed===1&&!paused?'active':'')+'">1× Normal</button>'
-   +'<button type="button" class="'+(paused?'active':'')+'">'+(paused?'Play':'Pause')+'</button>'
+   +'<button type="button" class="'+(curSpeed===0.5&&!curPaused?'active':'')+'">0.5× Slow</button>'
+   +'<button type="button" class="'+(curSpeed===1&&!curPaused?'active':'')+'">1× Normal</button>'
+   +'<button type="button" class="'+(curPaused?'active':'')+'">'+(curPaused?'Play':'Pause')+'</button>'
   +'</div>'
 
- const reopen=(sp,pa)=>{popModal();openGuideModal({...opts,name:guide.title,type:guide.rig,speed:sp,paused:pa})}
+ const reopen=(sp,pa,gn,rm)=>{popModal();openGuideModal({...opts,name:guide.title,type:guide.rig,speed:sp,paused:pa,gender:gn||gender,rigMode:rm||rigMode})}
  const [favBtn,closeBtn]=box.querySelectorAll('.row button')
  favBtn.onclick=()=>{
   toggleFav(fKey,false)
@@ -505,25 +437,36 @@ function openGuideModal(opts){
   if(screen==='favourites'||screen==='log')renderCurrentBg()
  }
  closeBtn.onclick=popModal
+ box.querySelectorAll('.gender-chip[data-gender]').forEach(btn=>{
+  btn.onclick=()=>{if(btn.dataset.gender!==gender)reopen(curSpeed,curPaused,btn.dataset.gender,rigMode)}
+ })
+ box.querySelectorAll('.gender-chip[data-rig]').forEach(btn=>{
+  btn.onclick=()=>{if(btn.dataset.rig!==rigMode)reopen(curSpeed,curPaused,gender,btn.dataset.rig)}
+ })
+ bg.append(box)
+ pushModal(bg)
+
+ const stage=new ThreeAssetStage(box.querySelector('.modal-stage'),demoSpec,{gender,rigMode,speed:curSpeed,paused:curPaused})
+ bg._onClose=()=>stage.dispose()
  const camBtns=box.querySelectorAll('.cam-chip')
  camBtns.forEach(btn=>{
   btn.onclick=()=>{
    camBtns.forEach(b=>b.classList.remove('active'))
    btn.classList.add('active')
-   const cv=box.querySelector('canvas.studio-3d')
-   if(cv&&cv._glNode){
-    cv._glNode.camYaw=parseFloat(btn.dataset.yaw)
-    cv._glNode.camElev=parseFloat(btn.dataset.elev)
-    if(!cv._glNode.live&&cv._glNode.renderer)drawWebGLStudioFrame(cv._glNode.renderer,cv._glNode.W,cv._glNode.H,cv._glNode,cv._glNode.lastPhase)
-   }
+   stage.setCameraPreset(parseFloat(btn.dataset.yaw),parseFloat(btn.dataset.elev))
   }
  })
  const [slowBtn,normBtn,pauseBtn]=box.querySelectorAll('.speed-row button')
- slowBtn.onclick=()=>reopen(0.5,false)
- normBtn.onclick=()=>reopen(1,false)
- pauseBtn.onclick=()=>reopen(speed,!paused)
- bg.append(box)
- pushModal(bg)
+ const syncSpeedUI=()=>{
+  slowBtn.classList.toggle('active',curSpeed===0.5&&!curPaused)
+  normBtn.classList.toggle('active',curSpeed===1&&!curPaused)
+  pauseBtn.classList.toggle('active',curPaused)
+  pauseBtn.textContent=curPaused?'Play':'Pause'
+  stage.setPlayback(curSpeed,curPaused)
+ }
+ slowBtn.onclick=()=>{curSpeed=0.5;curPaused=false;syncSpeedUI()}
+ normBtn.onclick=()=>{curSpeed=1;curPaused=false;syncSpeedUI()}
+ pauseBtn.onclick=()=>{curPaused=!curPaused;syncSpeedUI()}
 }
 
 function renderCurrentBg(){

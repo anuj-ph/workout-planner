@@ -398,6 +398,7 @@ public class MainActivity extends Activity {
                 + "\n" + readAssetText("studio_renderer.js")
                 + "\n" + readAssetText("webgl_studio.js")
                 + "\n" + readAssetText("equipment_3d.js")
+                + "\n" + readAssetText("muscle_exercise_library.js")
                 + "\n" + readAssetText("three_asset_pipeline.js");
         String catalog = readAssetText("catalog_part2.js") + "\n" + readAssetText("catalog_part1.js");
         return html
