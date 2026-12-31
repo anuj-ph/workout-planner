@@ -1,4 +1,6 @@
 """Exercise the bundled app offline at phone sizes."""
+from pathlib import Path
+
 from playwright.sync_api import sync_playwright
 
 
@@ -114,6 +116,13 @@ with sync_playwright() as playwright:
         assert option.locator("li").count() == 2
         assert option.locator("figure svg").first.inner_html() != option.locator("figure svg").last.inner_html()
         option.locator("summary").click()
+    first = picker.locator(".option").first
+    first.locator("summary").click()
+    first.get_by_text("Enlarge diagrams").click()
+    assert first.locator(".poses.large svg").first.bounding_box()["width"] > 200
+    assert picker.evaluate("(node) => node.scrollWidth <= node.clientWidth")
+    first.get_by_text("Side by side").click()
+    first.locator("summary").click()
     picks.first.click()
     picker.get_by_text("Cancel").click()
     assert page.locator("article section").count() == 1
@@ -178,6 +187,11 @@ with sync_playwright() as playwright:
     assert picks.count() == 695
     assert picker.locator("#count").inner_text() == "695 exercises"
     assert picker.evaluate("(node) => node.scrollWidth <= node.clientWidth")
+    audit = page.evaluate(Path("tests/illustrations.js").read_text())
+    assert not audit["issues"], audit["issues"]
+    # Catch a return to generic standing thumbnails or collapsed movement families.
+    assert audit["pairs"] >= 393 and audit["previews"] >= 355, audit
+    print("Offline illustration audit", audit)
     assert not errors, errors
     browser.close()
     print("Phone layout, set tracking, history, edits and date isolation passed.")

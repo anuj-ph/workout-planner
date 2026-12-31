@@ -34,6 +34,18 @@ The first batch brought the picker to 484 distinct labels. The 21 screenshots co
 | 8–14 | 19, 24, 24, 24, 24, 25, 25 |
 | 15–21 | 25, 25, 25, 25, 24, 19, 14 |
 
-Search covers every row. Scroll continuously through the full list or use **All letters** to filter by initial. Thumbnails load near the screen and guides open on demand. Selections survive filter changes. Most new diagrams show the shared movement pattern and omit equipment. They are simplified cues, especially for complex lifts. Seek qualified coaching for unfamiliar movements.
+Search covers every row. Scroll continuously through the full list or use **All letters** to filter by initial. Thumbnails load near the screen and guides open on demand. Selections survive filter changes. Choose **Enlarge diagrams** for full-width start and movement views. Related exercises can share illustrations and some equipment and grip details are omitted. They are simplified cues, especially for complex lifts. Seek qualified coaching for unfamiliar movements.
+
+### Illustration audit
+
+The previous thumbnail cache used only the first pose name. That let the dedicated squat and hinge drawings collide with other guides. The picker now caches by exercise and chooses a representative phase. The diagrams remain offline SVGs.
+
+| Across 695 entries | Before (aa185df) | Revised |
+| --- | ---: | ---: |
+| Distinct start drawings | 85 | 308 |
+| Distinct movement drawings | 139 | 366 |
+| Distinct pairs | 191 | 393 |
+
+These counts measure unique SVG markup. Related exercises can share poses. The browser test checks all 695 thumbnails against their guides, renders each distinct pair on a canvas, and checks for blank images, edge clipping and identical start and movement pixels. It also tests the enlarged view. These tests cannot assess exercise technique.
 
 The source cuts off the end of “Seated Bent Over One Arm Dumbbell Triceps Extension P…”. Its basic extension guide does not infer the missing word. Two apparent label typos were corrected to “Horizontal Leg Press Wide Stance” and “Seated Biceps Stretch With Partner”. Where the screenshot omitted a muscle group, a suggested group was added.
