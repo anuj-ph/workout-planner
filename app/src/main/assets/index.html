@@ -17,8 +17,10 @@ h2{font-size:18px;letter-spacing:-.4px;font-weight:750}
 small,label{display:block;color:#66736a;font-size:13px;font-weight:550}
 
 /* Top bar */
-.topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
 .topbar-brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:800;letter-spacing:-.6px}
+.backup-pill{background:white;color:#192b23;border:1px solid #dfe5da;box-shadow:0 1px 3px rgba(20,37,29,.06);display:inline-flex;align-items:center;gap:6px;padding:0 13px;border-radius:14px;font-size:13px;font-weight:700;min-height:48px;flex-shrink:0}
+.backup-pill svg{width:18px;height:18px}
 .topbar.centered{background:white;margin:-14px -18px 0;padding:10px 8px;border-bottom:1px solid #eceee9}
 .topbar.centered .topbar-title{text-align:center}
 .topbar.centered .topbar-title h1{font-size:18px;font-weight:750;letter-spacing:-.2px}
@@ -181,6 +183,18 @@ label{margin:10px 0;flex:1;min-width:0}
 .steps-list{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.48;color:#26382e}
 .steps-list li{margin:5px 0}
 .count-line{font-size:12.5px;color:#627167;margin:0 0 8px 4px;font-weight:600}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.stat-box{background:#f3f6ef;border:1px solid #e1e8da;border-radius:14px;padding:11px 8px;text-align:center}
+.stat-box strong{display:block;font-size:20px;font-weight:800;color:#192b23}
+.stat-box span{display:block;font-size:11.5px;color:#5a695f;font-weight:600;margin-top:2px}
+.backup-status{border-radius:14px;padding:11px 13px;font-size:13.5px;font-weight:600;line-height:1.4;margin-top:12px}
+.backup-status.ok{background:#e7f6d5;color:#1d4e16;border:1px solid #c9e6a8}
+.backup-status.err{background:#fdeceb;color:#932418;border:1px solid #f4c7c3}
+.backup-status.info{background:#eef3f7;color:#21425a;border:1px solid #d1dfe9}
+.import-preview{margin-top:14px;background:#f7f9f4;border:1px solid #dbe4d3;border-radius:16px;padding:14px}
+.import-preview h3{font-size:15px;font-weight:750;color:#18251f;margin-bottom:6px}
+.import-preview p{font-size:13px;color:#526158;line-height:1.45}
+.import-actions{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 </style>
 <main></main>
 <script>
@@ -195,7 +209,8 @@ const ICONS={
  back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
  plus:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
  heartOutline:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.4-7-9.6A4.2 4.2 0 0 1 12 8.2a4.2 4.2 0 0 1 7 2.7c0 5.2-7 9.6-7 9.6z"/></svg>',
- heartFilled:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.4-7-9.6A4.2 4.2 0 0 1 12 8.2a4.2 4.2 0 0 1 7 2.7c0 5.2-7 9.6-7 9.6z"/></svg>'
+ heartFilled:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5s-7-4.4-7-9.6A4.2 4.2 0 0 1 12 8.2a4.2 4.2 0 0 1 7 2.7c0 5.2-7 9.6-7 9.6z"/></svg>',
+ transfer:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>'
 }
 
 const heroWorkoutArt='<svg class="hero-art" viewBox="0 0 160 160" fill="none" aria-hidden="true"><circle cx="116" cy="48" r="66" fill="#c1fa76" fill-opacity=".07"/><circle cx="116" cy="48" r="44" stroke="#c1fa76" stroke-opacity=".14" stroke-width="1.5" stroke-dasharray="5 5"/><g transform="translate(86 58) rotate(-35)" fill="#c1fa76" fill-opacity=".22"><rect x="-36" y="-12" width="10" height="24" rx="5"/><rect x="-23" y="-23" width="13" height="46" rx="5.5"/><rect x="-10" y="-6" width="24" height="12" rx="4"/><rect x="14" y="-23" width="13" height="46" rx="5.5"/><rect x="30" y="-12" width="10" height="24" rx="5"/></g></svg>'
@@ -308,7 +323,7 @@ function applyTemplateToSelectedDay(id){
    ============================================================================ */
 const modalStack=[]
 function pushModal(el){modalStack.push(el);document.body.append(el);refreshAnimNodes()}
-function popModal(){const el=modalStack.pop();if(el)el.remove();refreshAnimNodes()}
+function popModal(){const el=modalStack.pop();if(el){el.remove();if(el._onClose)el._onClose()}refreshAnimNodes()}
 function closeAllModals(){while(modalStack.length)modalStack.pop().remove();refreshAnimNodes()}
 
 function openGuideModal(opts){
@@ -656,16 +671,343 @@ function updateEditIcon(box){
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&modalStack.length)popModal()})
 
 /* ============================================================================
+   IMPORT & EXPORT (FULL JSON BACKUP + CSV LOG EXPORT)
+   ============================================================================ */
+let backupCallbacks=null
+
+function stampDate(){
+ const d=new Date()
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')
+}
+
+function buildBackupPayload(){
+ return JSON.stringify({
+  app:'Yet Another Workout Trainer',
+  schemaVersion:1,
+  appVersion:'0.4.0-rc1',
+  exportedAt:new Date().toISOString(),
+  data:{
+   templates,
+   plans,
+   favourites
+  }
+ },null,2)
+}
+
+function csvCell(v){
+ const s=String(v==null?'':v)
+ return /[",\n\r]/.test(s)?'"'+s.replaceAll('"','""')+'"':s
+}
+
+function buildLogsCSV(){
+ const rows=[['Date','Workout','Exercise','Planned Sets','Reps','Completed Sets','Completion %']]
+ const dates=Object.keys(plans).sort((a,b)=>parseDate(a)-parseDate(b))
+ dates.forEach(dKey=>{
+  const p=plans[dKey]
+  if(!p||!Array.isArray(p.items))return
+  p.items.forEach(item=>{
+   const sets=Math.max(1,Number(item.sets)||1)
+   const done=Array.isArray(item.checked)?item.checked.length:0
+   const pct=Math.round((done/sets)*100)+'%'
+   rows.push([dKey,p.title||'Workout',item.name||'',sets,item.reps||'',done,pct])
+  })
+ })
+ return rows.map(r=>r.map(csvCell).join(',')).join('\n')
+}
+
+function sanitizeExerciseItem(raw){
+ if(!raw||typeof raw!=='object')return null
+ const name=String(raw.name||'').trim().slice(0,90)
+ if(!name)return null
+ const sets=Math.min(30,Math.max(1,Math.round(Number(raw.sets)||3)))
+ const reps=Math.min(999,Math.max(1,Math.round(Number(raw.reps)||10)))
+ const icon=typeof raw.icon==='string'?raw.icon.slice(0,60):''
+ const checked=Array.isArray(raw.checked)
+  ?[...new Set(raw.checked.map(n=>Number(n)).filter(n=>Number.isInteger(n)&&n>=0&&n<sets))].sort((a,b)=>a-b)
+  :[]
+ return {name,sets,reps,icon,checked}
+}
+
+function parseAndValidateBackup(rawText){
+ let parsed
+ try{parsed=JSON.parse(rawText)}catch(_){throw new Error('Selected file is not valid JSON.')}
+ if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)){
+  throw new Error('Backup file must be a JSON object.')
+ }
+ const src=(parsed.data&&typeof parsed.data==='object'&&!Array.isArray(parsed.data))?parsed.data:parsed
+ const hasAny=('templates' in src)||('plans' in src)||('favourites' in src)
+ if(!hasAny){
+  throw new Error('This file does not contain workout templates, logs, or favourites.')
+ }
+
+ const cleanTemplates=[]
+ if(Array.isArray(src.templates)){
+  src.templates.forEach((t,i)=>{
+   if(!t||typeof t!=='object')return
+   const title=String(t.title||'').trim().slice(0,50)
+   const items=Array.isArray(t.items)?t.items.map(sanitizeExerciseItem).filter(Boolean):[]
+   if(!title||!items.length)return
+   const id=typeof t.id==='string'&&t.id.trim()?t.id.trim().slice(0,64):('tpl-imp-'+Date.now()+'-'+i)
+   cleanTemplates.push({id,title,items})
+  })
+ }
+
+ const cleanPlans={}
+ let loggedDays=0,loggedSets=0
+ if(src.plans&&typeof src.plans==='object'&&!Array.isArray(src.plans)){
+  Object.keys(src.plans).forEach(k=>{
+   if(!/^\d{4}-\d{1,2}-\d{1,2}$/.test(k))return
+   const p=src.plans[k]
+   if(!p||typeof p!=='object')return
+   const title=String(p.title||'Workout').trim().slice(0,50)||'Workout'
+   const items=Array.isArray(p.items)?p.items.map(sanitizeExerciseItem).filter(Boolean):[]
+   if(!items.length)return
+   cleanPlans[k]={title,items}
+   const done=items.reduce((a,x)=>a+x.checked.length,0)
+   if(done>0){loggedDays++;loggedSets+=done}
+  })
+ }
+
+ const cleanFavs=[]
+ const seenFav=new Set()
+ if(Array.isArray(src.favourites)){
+  src.favourites.forEach(f=>{
+   if(typeof f!=='string')return
+   const v=f.trim().slice(0,120)
+   if(v&&!seenFav.has(v)){seenFav.add(v);cleanFavs.push(v)}
+  })
+ }
+
+ return {
+  exportedAt:typeof parsed.exportedAt==='string'?parsed.exportedAt:null,
+  templates:cleanTemplates,
+  plans:cleanPlans,
+  favourites:cleanFavs,
+  stats:{
+   templateCount:cleanTemplates.length,
+   planCount:Object.keys(cleanPlans).length,
+   loggedDays,
+   loggedSets,
+   favCount:cleanFavs.length
+  }
+ }
+}
+
+function applyImportedBackup(imported,mode){
+ if(mode==='replace'){
+  templates.splice(0,templates.length,...imported.templates)
+  Object.keys(plans).forEach(k=>delete plans[k])
+  Object.assign(plans,imported.plans)
+  favourites.splice(0,favourites.length,...imported.favourites)
+ }else{
+  const existingIds=new Set(templates.map(t=>t.id))
+  const existingTitles=new Set(templates.map(t=>t.title.toLowerCase()))
+  imported.templates.forEach((t,i)=>{
+   if(existingTitles.has(t.title.toLowerCase()))return
+   let id=t.id
+   if(existingIds.has(id))id='tpl-imp-'+Date.now()+'-'+i
+   existingIds.add(id)
+   existingTitles.add(t.title.toLowerCase())
+   templates.push({id,title:t.title,items:t.items})
+  })
+  Object.keys(imported.plans).forEach(k=>{
+   const inc=imported.plans[k]
+   if(!plans[k]||count(inc)>count(plans[k])){
+    plans[k]=inc
+   }
+  })
+  imported.favourites.forEach(f=>{
+   if(!favourites.includes(f))favourites.push(f)
+  })
+ }
+ persistAll()
+}
+
+function triggerExport(filename,mimeType,content){
+ if(window.AndroidBackup&&typeof window.AndroidBackup.exportFile==='function'){
+  window.AndroidBackup.exportFile(filename,mimeType,content)
+  return
+ }
+ try{
+  const blob=new Blob([content],{type:mimeType})
+  const url=URL.createObjectURL(blob)
+  const a=document.createElement('a')
+  a.href=url;a.download=filename
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(url),1000)
+  window.onNativeExportResult(true,'Saved '+filename)
+ }catch(e){
+  window.onNativeExportResult(false,e.message||'Export failed.')
+ }
+}
+
+function triggerImport(){
+ if(window.AndroidBackup&&typeof window.AndroidBackup.importFile==='function'){
+  window.AndroidBackup.importFile()
+  return
+ }
+ const input=document.createElement('input')
+ input.type='file'
+ input.accept='.json,application/json,text/plain'
+ input.onchange=()=>{
+  const file=input.files&&input.files[0]
+  if(!file){window.onNativeImportResult(false,'cancelled');return}
+  const reader=new FileReader()
+  reader.onload=()=>window.onNativeImportResult(true,String(reader.result||''))
+  reader.onerror=()=>window.onNativeImportResult(false,'Could not read selected file.')
+  reader.readAsText(file)
+ }
+ input.click()
+}
+
+window.onNativeExportResult=(ok,msg)=>{
+ if(!backupCallbacks)return
+ if(!ok&&msg==='cancelled'){backupCallbacks.setStatus('info','Export cancelled.');return}
+ backupCallbacks.setStatus(ok?'ok':'err',msg||(ok?'Exported successfully.':'Export failed.'))
+}
+
+window.onNativeImportResult=(ok,payload)=>{
+ if(!backupCallbacks)return
+ if(!ok){
+  if(payload==='cancelled'){backupCallbacks.setStatus('info','Import cancelled.');return}
+  backupCallbacks.setStatus('err',payload||'Could not read backup file.')
+  return
+ }
+ try{
+  const parsed=parseAndValidateBackup(payload)
+  backupCallbacks.showPreview(parsed)
+ }catch(e){
+  backupCallbacks.setStatus('err',e.message||'Invalid backup file.')
+ }
+}
+
+function openBackupModal(){
+ const bg=document.createElement('div')
+ bg.className='modal-bg'
+ const closeModal=()=>{backupCallbacks=null;popModal()}
+ bg.onclick=e=>{if(e.target===bg)closeModal()}
+
+ const wrap=document.createElement('div')
+ wrap.className='modal'
+ wrap.setAttribute('role','dialog')
+ wrap.setAttribute('aria-modal','true')
+ wrap.setAttribute('aria-label','Backup and Restore')
+
+ function getStats(){
+  const planKeys=Object.keys(plans)
+  const loggedDays=planKeys.filter(k=>count(plans[k])>0).length
+  const totalLoggedSets=planKeys.reduce((a,k)=>a+count(plans[k]),0)
+  return {templates:templates.length,planDays:planKeys.length,loggedDays,totalLoggedSets,favs:favourites.length}
+ }
+
+ const st=getStats()
+ wrap.innerHTML='<div class="row" style="margin-bottom:4px"><div class="name"><h2>Backup &amp; Restore</h2><small>Export or import all workouts, logs &amp; favourites</small></div><button type="button" class="soft-btn" id="bkClose">Close</button></div>'
+  +'<div class="stat-grid" id="bkStats">'
+   +'<div class="stat-box"><strong>'+st.templates+'</strong><span>Workouts</span></div>'
+   +'<div class="stat-box"><strong>'+st.loggedDays+'</strong><span>Logged Days</span></div>'
+   +'<div class="stat-box"><strong>'+st.favs+'</strong><span>Favourites</span></div>'
+  +'</div>'
+  +'<button type="button" class="primary" style="margin-top:4px" id="bkExportJson">Export All Workouts &amp; Logs (.json)</button>'
+  +'<button type="button" class="dark-btn" id="bkImportJson">Import Backup File (.json)</button>'
+  +'<button type="button" class="soft-btn" style="width:100%;margin-top:10px" id="bkExportCsv">Export Workout Logs as CSV (.csv)</button>'
+  +'<div id="bkStatus" hidden></div>'
+  +'<div id="bkPreview" hidden></div>'
+
+ const statusEl=wrap.querySelector('#bkStatus')
+ const previewEl=wrap.querySelector('#bkPreview')
+ const statsEl=wrap.querySelector('#bkStats')
+
+ let didImport=false
+ bg._onClose=()=>{
+  backupCallbacks=null
+  if(didImport){didImport=false;render()}
+ }
+
+ function refreshStatsBox(){
+  const s=getStats()
+  statsEl.innerHTML='<div class="stat-box"><strong>'+s.templates+'</strong><span>Workouts</span></div>'
+   +'<div class="stat-box"><strong>'+s.loggedDays+'</strong><span>Logged Days</span></div>'
+   +'<div class="stat-box"><strong>'+s.favs+'</strong><span>Favourites</span></div>'
+ }
+
+ function setStatus(kind,msg){
+  statusEl.hidden=false
+  statusEl.className='backup-status '+kind
+  statusEl.textContent=msg
+ }
+
+ function showPreview(parsed){
+  statusEl.hidden=true
+  const s=parsed.stats
+  const dateLine=parsed.exportedAt?('<br>Backup date: '+escapeText(new Date(parsed.exportedAt).toLocaleString())):''
+  previewEl.hidden=false
+  previewEl.className='import-preview'
+  previewEl.innerHTML='<h3>Backup File Ready</h3>'
+   +'<p>Found <strong>'+s.templateCount+'</strong> custom workout'+(s.templateCount===1?'':'s')
+   +', <strong>'+s.planCount+'</strong> workout day'+(s.planCount===1?'':'s')
+   +' ('+s.loggedSets+' logged set'+(s.loggedSets===1?'':'s')+')'
+   +', and <strong>'+s.favCount+'</strong> favourite'+(s.favCount===1?'':'s')+'.'+dateLine+'</p>'
+   +'<div class="import-actions">'
+    +'<button type="button" class="primary" style="margin:0" id="impMerge">Merge with Existing Data</button>'
+    +'<button type="button" class="dark-btn" style="margin:0" id="impReplace">Replace All Existing Data</button>'
+    +'<button type="button" class="soft-btn" id="impCancel">Cancel</button>'
+   +'</div>'
+
+  previewEl.querySelector('#impMerge').onclick=()=>{
+   applyImportedBackup(parsed,'merge')
+   didImport=true
+   previewEl.hidden=true
+   refreshStatsBox()
+   setStatus('ok','Merged '+s.templateCount+' workouts, '+s.planCount+' workout days, and '+s.favCount+' favourites.')
+  }
+  previewEl.querySelector('#impReplace').onclick=()=>{
+   applyImportedBackup(parsed,'replace')
+   didImport=true
+   previewEl.hidden=true
+   refreshStatsBox()
+   setStatus('ok','Restored '+s.templateCount+' workouts, '+s.planCount+' workout days, and '+s.favCount+' favourites.')
+  }
+  previewEl.querySelector('#impCancel').onclick=()=>{
+   previewEl.hidden=true
+   setStatus('info','Import cancelled.')
+  }
+ }
+
+ backupCallbacks={setStatus,showPreview}
+
+ wrap.querySelector('#bkClose').onclick=()=>popModal()
+ wrap.querySelector('#bkExportJson').onclick=()=>{
+  previewEl.hidden=true
+  triggerExport('workout-trainer-backup-'+stampDate()+'.json','application/json',buildBackupPayload())
+ }
+ wrap.querySelector('#bkImportJson').onclick=()=>{
+  previewEl.hidden=true
+  triggerImport()
+ }
+ wrap.querySelector('#bkExportCsv').onclick=()=>{
+  previewEl.hidden=true
+  if(!Object.keys(plans).length){
+   setStatus('info','No workout logs to export yet.')
+   return
+  }
+  triggerExport('workout-trainer-logs-'+stampDate()+'.csv','text/csv',buildLogsCSV())
+ }
+
+ bg.append(wrap)
+ pushModal(bg)
+}
+
+/* ============================================================================
    SCREENS
    ============================================================================ */
-function topBar(title,subtitle,backTarget='home'){
- return '<div class="topbar"><button type="button" class="back-btn" aria-label="Back" onclick="go(\''+backTarget+'\')">'+ICONS.back+'</button><div class="topbar-title"><h1>'+escapeText(title)+'</h1>'+(subtitle?'<small>'+escapeText(subtitle)+'</small>':'')+'</div></div>'
+function topBar(title,subtitle,backTarget='home',rightHtml=''){
+ return '<div class="topbar"><button type="button" class="back-btn" aria-label="Back" onclick="go(\''+backTarget+'\')">'+ICONS.back+'</button><div class="topbar-title"><h1>'+escapeText(title)+'</h1>'+(subtitle?'<small>'+escapeText(subtitle)+'</small>':'')+'</div>'+rightHtml+'</div>'
 }
 
 function renderHome(){
  const todayPlan=plans[key(new Date())]
  const loggedSessions=Object.keys(plans).filter(k=>count(plans[k])).length
- main.innerHTML='<div class="topbar"><div class="topbar-brand">'+logo+'<span>Workout Trainer</span></div></div>'
+ main.innerHTML='<div class="topbar"><div class="topbar-brand">'+logo+'<span>Workout Trainer</span></div><button type="button" class="backup-pill" aria-label="Import and export workouts" onclick="openBackupModal()">'+ICONS.transfer+'<span>Backup</span></button></div>'
   +'<div class="home-welcome"><h1>Ready to train?</h1><p>Choose an option below to plan, log, or view animated exercise guides.</p></div>'
   +'<div class="home-panel" role="navigation" aria-label="Main menu">'
    +'<button type="button" class="menu-item" onclick="go(\'templates\')">'
@@ -826,7 +1168,7 @@ function renderFavourites(){
 }
 
 function renderHistory(){
- main.innerHTML=topBar('Workout History','All logged training sessions')
+ main.innerHTML=topBar('Workout History','All logged training sessions','home','<button type="button" class="backup-pill" aria-label="Import and export workouts" onclick="openBackupModal()">'+ICONS.transfer+'<span>Backup</span></button>')
  const dates=Object.keys(plans).filter(k=>count(plans[k])).sort((a,b)=>parseDate(b)-parseDate(a))
  if(!dates.length){
   main.innerHTML+='<div class="empty">'+emptyHistoryArt+'<p>Check off your first set in Log Workout to see your history here.</p><button type="button" class="primary" onclick="day=new Date();go(\'log\')">Go to Log Workout</button></div>'
