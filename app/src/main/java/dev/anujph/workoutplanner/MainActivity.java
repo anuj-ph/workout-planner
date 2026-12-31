@@ -3,6 +3,7 @@ package dev.anujph.workoutplanner;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
@@ -32,11 +33,13 @@ import java.util.Map;
 import org.json.JSONObject;
 
 public class MainActivity extends Activity {
-    private static final int SURFACE_BG = 0xFFF5F6F1;
+    private static final int SURFACE_BG_LIGHT = 0xFFF5F6F1;
+    private static final int SURFACE_BG_DARK = 0xFF0F1612;
     private static final int REQUEST_EXPORT = 1001;
     private static final int REQUEST_IMPORT = 1002;
     private static final int MAX_IMPORT_BYTES = 10 * 1024 * 1024;
 
+    private FrameLayout rootContainer;
     private WebView page;
     private String cachedHtml;
     private OnBackInvokedCallback backCallback;
@@ -176,36 +179,56 @@ public class MainActivity extends Activity {
         page.evaluateJavascript(js, null);
     }
 
+    private boolean isNightMode(Configuration config) {
+        if (config == null) return false;
+        return (config.uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private void applySystemSurfaceTheme(Configuration config) {
+        boolean dark = isNightMode(config);
+        int bg = dark ? SURFACE_BG_DARK : SURFACE_BG_LIGHT;
+        if (rootContainer != null) rootContainer.setBackgroundColor(bg);
+        if (page != null) page.setBackgroundColor(bg);
+        View decor = getWindow().getDecorView();
+        decor.setBackgroundColor(bg);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowInsetsController controller = getWindow().getInsetsController();
+            if (controller != null) {
+                int mask = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                        | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+                controller.setSystemBarsAppearance(dark ? 0 : mask, mask);
+            }
+        } else {
+            @SuppressWarnings("deprecation")
+            int flags = dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            decor.setSystemUiVisibility(flags);
+        }
+        if (page != null) {
+            page.evaluateJavascript(
+                    "if(typeof window.onAndroidThemeChange==='function'){window.onAndroidThemeChange(" + (dark ? "true" : "false") + ");}",
+                    null);
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        applySystemSurfaceTheme(newConfig);
+    }
+
     private void attachWebView() {
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(SURFACE_BG);
+        rootContainer = root;
         root.setClipToPadding(true);
 
         WebView webView = new WebView(this);
-        webView.setBackgroundColor(SURFACE_BG);
         root.addView(webView, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         page = webView;
         setContentView(root);
-
-        View decor = getWindow().getDecorView();
-        decor.setBackgroundColor(SURFACE_BG);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            WindowInsetsController controller = getWindow().getInsetsController();
-            if (controller != null) {
-                controller.setSystemBarsAppearance(
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-                        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
-                                | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
-            }
-        } else {
-            @SuppressWarnings("deprecation")
-            int flags = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            decor.setSystemUiVisibility(flags);
-        }
+        applySystemSurfaceTheme(getResources().getConfiguration());
 
         root.setOnApplyWindowInsetsListener((view, insets) -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -395,10 +418,9 @@ public class MainActivity extends Activity {
         String html = readAssetText("index.html");
         String engine = readAssetText("anim_engine.js")
                 + "\n" + readAssetText("equipment_registry.js")
-                + "\n" + readAssetText("studio_renderer.js")
-                + "\n" + readAssetText("webgl_studio.js")
-                + "\n" + readAssetText("equipment_3d.js")
                 + "\n" + readAssetText("muscle_exercise_library.js")
+                + "\n" + readAssetText("exercise_model_map.js")
+                + "\n" + readAssetText("exercise_rig_controller.js")
                 + "\n" + readAssetText("three_asset_pipeline.js");
         String catalog = readAssetText("catalog_part2.js") + "\n" + readAssetText("catalog_part1.js");
         return html

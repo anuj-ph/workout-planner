@@ -1,12 +1,9 @@
 /* ============================================================================
-   THREE.JS PRODUCTION 3D EXERCISE PIPELINE (v0.8.0)
+   THREE.JS PRODUCTION 3D EXERCISE PIPELINE (v1.0-rc1)
    Powers ALL 596 exercises offline via Three.js r170:
-   - Anatomical Muscle Rig (robin38n/human-muscle-rig, CC BY 4.0): 118-joint
-     male & female anatomical rigs, genuine per-muscle green (#22C55E) palette
-     mask, 8 native 119-channel skeletal exercise clips + Rig.solve() animations.
    - Clothed Athlete Rig (MakeHuman / Ara 3D Gen, CC0): 69-bone male & female
-     (female wears full-coverage athletic shirt & leggings) + anatomical green
-     muscle shader + exact 0.0 mm Chest Press IK sync.
+     (both wearing full-coverage athletic clothing) + subtle green muscle
+     activation highlight + exact 0.0 mm Chest Press IK sync.
    - 3D Gym Equipment (devteamdrew/gym3d, MIT — all 69 models + Vinish.Dev
      chest-press.glb, CC BY 4.0) styled in sleek all-black commercial finish.
    - 1K Studio HDRI lighting (Poly Haven Pav Studio 03, CC0).
@@ -40,30 +37,54 @@ const SHARED_CHARACTERS={
  }
 }
 
-const MUSCLE_RIG_ASSETS={
- male:{
-  id:'muscle_rig_male',
-  label:'Male Anatomical Muscle Rig (118-joint)',
-  glbPath:'3d/muscle_rig/male_muscle_rig.glb',
-  metaPath:'3d/muscle_rig/male_meta.json'
- },
- female:{
-  id:'muscle_rig_female',
-  label:'Female Anatomical Muscle Rig (118-joint)',
-  glbPath:'3d/muscle_rig/female_muscle_rig.glb',
-  metaPath:'3d/muscle_rig/female_meta.json'
- }
-}
-
 const SHARED_HDRI={
  id:'studio_neutral_1k',
  label:'Studio HDRI Lighting (Pav Studio 03)',
  path:'3d/hdri/studio_neutral_1k.hdr'
 }
 
-/* Every exercise in the 596-exercise catalog routes to our live Three.js 3D viewer */
+function lerpAnatomicalAngles(startA,endA,u){
+ const out={}
+ const keys=new Set([...Object.keys(startA||{}),...Object.keys(endA||{})])
+ for(const k of keys){
+  const s=(startA&&startA[k])||{}, e=(endA&&endA[k])||{}
+  const dofs=new Set([...Object.keys(s),...Object.keys(e)])
+  out[k]={}
+  for(const d of dofs){
+   const sv=s[d]||0, ev=e[d]||0
+   out[k][d]=sv+(ev-sv)*u
+  }
+ }
+ return out
+}
+
+/* Every exercise in the 596-exercise catalog routes through the single source-of-truth map */
 function getThreeAssetDemoSpec(guide){
  if(!guide)return null
+ if(typeof resolveExerciseScene==='function'){
+  const resolved=resolveExerciseScene(guide)
+  return {
+   id:resolved.exerciseId,
+   title:resolved.exerciseName||guide.title||'Exercise',
+   rig:(resolved.romProfile&&resolved.romProfile.rigPreset)||guide.rig||'squat',
+   muscleText:guide.muscle||'',
+   equipmentText:guide.equipment||'',
+   exerciseConfig:resolved.exerciseConfig,
+   gym3dAssetId:resolved.gym3dAssetId,
+   secondaryAssetId:resolved.secondaryAssetId,
+   matchQuality:resolved.matchQuality,
+   mismatchReason:resolved.mismatchReason,
+   archetype:resolved.archetype,
+   attachmentVariant:resolved.attachmentVariant,
+   gripAndStance:resolved.gripAndStance,
+   romProfile:resolved.romProfile,
+   equipSpec:resolved.equipSpec,
+   muscles:resolved.muscles,
+   anim:resolved.anim,
+   hdri:SHARED_HDRI,
+   characters:SHARED_CHARACTERS
+  }
+ }
  const equipSpec=typeof resolve3DEquipmentSpec==='function'
   ?resolve3DEquipmentSpec(guide)
   :{kind:'none',label:'Bodyweight',handProp:null}
@@ -72,7 +93,7 @@ function getThreeAssetDemoSpec(guide){
   :{primary:['chest'],secondary:['shoulders','triceps']}
  const anim=typeof getSkeletalExerciseAnim==='function'
   ?getSkeletalExerciseAnim(guide)
-  :{nativeClip:'squat',phases:['Concentric','Peak','Eccentric'],cam:[0.72,0.18,2.95,0.88]}
+  :{phases:['Concentric','Peak','Eccentric'],cam:[0.72,0.18,2.95,0.88]}
  return {
   id:(guide.rig||'exercise')+'_'+(guide.title||'').toLowerCase().replace(/[^a-z0-9]+/g,'_'),
   title:guide.title||'Exercise',
@@ -83,8 +104,7 @@ function getThreeAssetDemoSpec(guide){
   muscles,
   anim,
   hdri:SHARED_HDRI,
-  characters:SHARED_CHARACTERS,
-  muscleRigs:MUSCLE_RIG_ASSETS
+  characters:SHARED_CHARACTERS
  }
 }
 
@@ -476,7 +496,8 @@ class ChestPressRigController{
   const toT=this._v1.subVectors(targetWorld,this._vA)
   const dist=toT.length()
   if(dist<1e-4)return 0
-  const clamped=Math.min((L1+L2)*0.996,Math.max(Math.abs(L1-L2)+0.015,dist))
+  // Natural joint limit: prevent backward hyperextension of elbows & knees (soft bend >= ~10 deg)
+  const clamped=Math.min((L1+L2)*0.985,Math.max(Math.abs(L1-L2)+0.025,dist))
   const dir=this._v2.copy(toT).divideScalar(dist)
   const cosA=Math.max(-1,Math.min(1,(L1*L1+clamped*clamped-L2*L2)/(2*L1*clamped)))
   const sinA=Math.sqrt(Math.max(0,1-cosA*cosA))
@@ -679,24 +700,24 @@ class ThreeAssetStage{
   this.container=container
   this.spec=exerciseSpec
   this.gender=opts.gender||'male'
-  this.rigMode=opts.rigMode||'muscle' // 'muscle' (human-muscle-rig) | 'athlete' (clothed MakeHuman)
   this.speed=opts.speed||1
   this.paused=!!opts.paused
+  this.onManualOrbit=typeof opts.onManualOrbit==='function'?opts.onManualOrbit:null
   this.disposed=false
   this.rafId=0
+  this._swapSeq=0
+  this._programmaticCam=false
+  this._loopStarted=false
 
   this.machineMixer=null
   this.machineAction=null
-  this.charMixer=null
-  this.charAction=null
-  this.muscleRigSolver=null
-  this.muscleMeta=null
-  this.musclePaletteTex=null
-  this.muscleBones=null
   this.rigController=null
   this.clothedShader=null
   this.characterRoot=null
   this.machineRoot=null
+  this.secondaryMachineRoot=null
+  this.attachment=null
+  this.mismatchCheck=null
   this.gym3dId=null
   this.handProps=null
   this.handleLeftSocket=null
@@ -704,24 +725,33 @@ class ThreeAssetStage{
   this.pressArmsNode=null
   this.envRT=null
   this.disposables=[]
+  this.charDisposables=[]
   this.cycleTime=0
-  this.cycleDuration=3.0
+  const tCfg=(exerciseSpec&&exerciseSpec.romProfile&&exerciseSpec.romProfile.tempo)||null
+  const defaultDur=tCfg?Math.max(1.0,(tCfg.concentricS||1.7)+(tCfg.peakPauseS||0.4)+(tCfg.eccentricS||2.3)+(tCfg.bottomPauseS||0.2)):4.6
+  this.cycleDuration=defaultDur
+  this.baseCycleDuration=defaultDur
   this.lastPalettePaint=-1
   this.clock=window.THREE?new THREE.Clock():null
-  this._vL=new THREE.Vector3()
-  this._vR=new THREE.Vector3()
-  this._vMid=new THREE.Vector3()
-  this._vDir=new THREE.Vector3()
-  this._qSpan=new THREE.Quaternion()
-  this._xAxis=new THREE.Vector3(1,0,0)
+  this._vL=window.THREE?new THREE.Vector3():null
+  this._vR=window.THREE?new THREE.Vector3():null
+  this._vMid=window.THREE?new THREE.Vector3():null
+  this._vDir=window.THREE?new THREE.Vector3():null
+  this._qSpan=window.THREE?new THREE.Quaternion():null
+  this._xAxis=window.THREE?new THREE.Vector3(1,0,0):null
 
+  this.stageWrap=container.querySelector('.three-stage-wrap')
   this.canvas=container.querySelector('canvas.three-asset-canvas')
+  this.loaderEl=container.querySelector('.three-loader')
   this.statusEl=container.querySelector('.asset-status-panel')
   this.phaseEl=container.querySelector('.stage-phase')
   this.barEl=container.querySelector('.stage-bar-fill')
+  this.scrubEl=container.querySelector('.stage-scrubber')
+  this._resizeObserver=null
+  this._onWinResize=()=>this._handleResize()
 
   if(!window.THREE){
-   this._showError('Three.js runtime bundle unavailable')
+   this._showError('3D engine failed to load.')
    return
   }
 
@@ -729,9 +759,49 @@ class ThreeAssetStage{
   this.loadAssets()
  }
 
+ _setLoader(visible,label){
+  if(!this.loaderEl)return
+  if(!visible){
+   this.loaderEl.hidden=true
+   return
+  }
+  this.loaderEl.hidden=false
+  this.loaderEl.innerHTML='<span class="three-spinner" aria-hidden="true"></span><span>'+escapeText(label||'Loading 3D model…')+'</span>'
+ }
+
+ _isDarkTheme(){
+  return !!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)
+ }
+
+ applyTheme(isDark){
+  if(!this.scene)return
+  const dark=typeof isDark==='boolean'?isDark:this._isDarkTheme()
+  this.scene.background=new THREE.Color(dark?'#18221d':'#f2f4f7')
+  if(this.floorRingMat)this.floorRingMat.color.set(dark?'#2d3f36':'#dfe5ec')
+  if(this.floorShadowMat)this.floorShadowMat.opacity=dark?0.36:0.20
+  if(this.renderer&&this.camera)this.renderer.render(this.scene,this.camera)
+ }
+
+ _handleResize(){
+  if(this.disposed||!this.renderer||!this.camera||!this.canvas)return
+  const target=this.stageWrap||this.canvas
+  const w=Math.max(120,Math.round(target.clientWidth||this.canvas.clientWidth||308))
+  const h=Math.max(120,Math.round(this.canvas.clientHeight||w))
+  if(w===this._lastW&&h===this._lastH)return
+  this._lastW=w; this._lastH=h
+  const dpr=Math.min(window.devicePixelRatio||2,2)
+  this.renderer.setPixelRatio(dpr)
+  this.renderer.setSize(w,h,false)
+  this.camera.aspect=w/Math.max(1,h)
+  this.camera.updateProjectionMatrix()
+  if(this.scene)this.renderer.render(this.scene,this.camera)
+ }
+
  _initScene(){
   const dpr=Math.min(window.devicePixelRatio||2,2)
-  const w=this.canvas.clientWidth||308, h=this.canvas.clientHeight||308
+  const w=Math.max(120,Math.round(this.canvas.clientWidth||308))
+  const h=Math.max(120,Math.round(this.canvas.clientHeight||w))
+  this._lastW=w; this._lastH=h
   this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
   this.renderer.setPixelRatio(dpr)
   this.renderer.setSize(w,h,false)
@@ -741,13 +811,15 @@ class ThreeAssetStage{
   this.renderer.shadowMap.enabled=true
   this.renderer.shadowMap.type=THREE.PCFSoftShadowMap
 
+  const dark=this._isDarkTheme()
   this.scene=new THREE.Scene()
-  this.scene.background=new THREE.Color('#f2f4f7')
+  this.scene.background=new THREE.Color(dark?'#18221d':'#f2f4f7')
 
   this.camera=new THREE.PerspectiveCamera(35,w/Math.max(1,h),0.06,40)
   this.controls=new THREE.OrbitControls(this.camera,this.canvas)
   const cam=this.spec.anim&&this.spec.anim.cam?this.spec.anim.cam:[0.72,0.18,3.0,0.92]
   this.camDist=cam[2]||3.0
+  this.defaultCam=[cam[0]||0.72,cam[1]||0.18]
   this.controls.target.set(0,cam[3]||0.92,0)
   this.controls.enableDamping=true
   this.controls.dampingFactor=0.08
@@ -755,11 +827,15 @@ class ThreeAssetStage{
   this.controls.minDistance=1.35
   this.controls.maxDistance=5.8
   this.controls.maxPolarAngle=Math.PI*0.495
-  this.setCameraPreset(cam[0]||0.72,cam[1]||0.18)
+  this.controls.addEventListener('start',()=>{
+   if(!this._programmaticCam&&this.onManualOrbit)this.onManualOrbit()
+  })
+  this.setCameraPreset(this.defaultCam[0],this.defaultCam[1])
 
   // Clean studio floor receiving soft shadows
   const floorGeo=new THREE.PlaneGeometry(12,12)
-  const floorMat=new THREE.ShadowMaterial({opacity:0.20})
+  const floorMat=new THREE.ShadowMaterial({opacity:dark?0.36:0.20})
+  this.floorShadowMat=floorMat
   const floor=new THREE.Mesh(floorGeo,floorMat)
   floor.rotation.x=-Math.PI/2
   floor.receiveShadow=true
@@ -767,7 +843,8 @@ class ThreeAssetStage{
   this.disposables.push(floorGeo,floorMat)
 
   const ringGeo=new THREE.RingGeometry(1.18,1.21,48)
-  const ringMat=new THREE.MeshBasicMaterial({color:'#dfe5ec',side:THREE.DoubleSide})
+  const ringMat=new THREE.MeshBasicMaterial({color:dark?'#2d3f36':'#dfe5ec',side:THREE.DoubleSide})
+  this.floorRingMat=ringMat
   const ring=new THREE.Mesh(ringGeo,ringMat)
   ring.rotation.x=-Math.PI/2
   ring.position.y=0.002
@@ -795,33 +872,91 @@ class ThreeAssetStage{
   this.hemiLight=new THREE.HemisphereLight('#f8fafc','#cbd5e1',0.65)
   this.scene.add(this.hemiLight)
 
+  if(typeof ResizeObserver==='function'&&this.stageWrap){
+   this._resizeObserver=new ResizeObserver(()=>this._handleResize())
+   this._resizeObserver.observe(this.stageWrap)
+  }
+  window.addEventListener('resize',this._onWinResize)
   this.renderer.render(this.scene,this.camera)
+ }
+
+ _disposeCharacter(){
+  if(this.characterRoot&&this.scene){this.scene.remove(this.characterRoot);this.characterRoot=null}
+  this.rigController=null
+  this.clothedShader=null
+  this.charDisposables.forEach(d=>{if(d&&typeof d.dispose==='function')try{d.dispose()}catch(e){}})
+  this.charDisposables=[]
+ }
+
+ async _loadAndMountCharacter(seq){
+  const spec=this.spec
+  const ch=spec.characters[this.gender]||spec.characters.male
+  const charRes=await ThreeAssetLibrary.loadGLB(ch.id,ch.label,ch.path,ch.companionFiles)
+  if(this.disposed||seq!==this._swapSeq)return false
+
+  this._disposeCharacter()
+  this.cycleDuration=this.baseCycleDuration
+
+  // Sync seat height on Chest Press machine when switching male/female
+  if(this.machineRoot){
+   const seatNode=this.machineRoot.getObjectByName('Seat')
+   if(seatNode)seatNode.position.y=(this.gender==='female')?0.47:0.46
+  }
+
+  if(!charRes||!charRes.ok){
+   this._showError('Athlete 3D model failed to load.')
+   return false
+  }
+  this.characterRoot=THREE.SkeletonUtils.clone(charRes.gltf.scene)
+  this.characterRoot.traverse(o=>{
+   if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}
+  })
+  this.clothedShader=attachClothedAthleteShader(this.characterRoot,this.gender,spec.muscles)
+  this.charDisposables.push(...this.clothedShader.clonedMats)
+  this.scene.add(this.characterRoot)
+  this.rigController=new ChestPressRigController(this.characterRoot,this.gender)
+
+  return true
+ }
+
+ async setRigOptions(opts={}){
+  if(this.disposed)return
+  const nextGender=opts.gender||this.gender
+  if(nextGender===this.gender&&this.characterRoot)return
+  this.gender=nextGender
+  const seq=++this._swapSeq
+  this._setLoader(true,'Switching 3D model…')
+  if(this.statusEl){this.statusEl.hidden=true;this.statusEl.innerHTML=''}
+  const ok=await this._loadAndMountCharacter(seq)
+  if(this.disposed||seq!==this._swapSeq)return
+  if(ok){
+   if(typeof attachAthleteToMachine==='function'){
+    this.attachment=attachAthleteToMachine(this.rigController,this.machineRoot,this.spec.exerciseConfig||this.spec)
+   }
+   this._setLoader(false)
+   this._updateFrame((this.cycleTime%this.cycleDuration)/this.cycleDuration,0)
+   if(this.renderer&&this.scene&&this.camera)this.renderer.render(this.scene,this.camera)
+  }
  }
 
  async loadAssets(){
   const spec=this.spec
   const eq=spec.equipSpec||{kind:'none'}
-  const isMuscleMode=this.rigMode==='muscle'&&!!window.MUSCLE_RIG
+  const seq=++this._swapSeq
+  this._setLoader(true,'Loading 3D scene…')
+  if(this.statusEl){this.statusEl.hidden=true;this.statusEl.innerHTML=''}
 
   const tasks=[ThreeAssetLibrary.loadHDRI(spec.hdri.id,spec.hdri.label,spec.hdri.path)]
-  if(isMuscleMode){
-   const mr=spec.muscleRigs[this.gender]||spec.muscleRigs.male
-   tasks.push(
-    ThreeAssetLibrary.loadGLB(mr.id,mr.label,mr.glbPath),
-    ThreeAssetLibrary.loadJSON(mr.id+'_meta',mr.label+' Meta',mr.metaPath)
-   )
-  }else{
-   const ch=spec.characters[this.gender]||spec.characters.male
-   tasks.push(ThreeAssetLibrary.loadGLB(ch.id,ch.label,ch.path,ch.companionFiles))
-  }
   if(eq.kind==='glb_chest_press'){
    tasks.push(ThreeAssetLibrary.loadGLB('chest_press','Seated Chest Press Machine',eq.glbPath))
   }
 
-  const results=await Promise.all(tasks)
-  if(this.disposed)return
+  // Kick off character + environment/machine loads concurrently
+  const charPromise=this._loadAndMountCharacter(seq)
+  const envResults=await Promise.all(tasks)
+  if(this.disposed||seq!==this._swapSeq)return
 
-  const hdriRes=results[0]
+  const hdriRes=envResults[0]
   if(hdriRes&&hdriRes.ok&&hdriRes.texture){
    const pmrem=new THREE.PMREMGenerator(this.renderer)
    this.envRT=pmrem.fromEquirectangular(hdriRes.texture)
@@ -831,62 +966,75 @@ class ThreeAssetStage{
   }
 
   // 1. Mount Equipment (chest-press.glb OR any of the 69 gym3d commercial black models!)
-  let machGltf=null
-  if(eq.kind==='glb_chest_press'){
-   const machRes=results[isMuscleMode?3:2]
-   if(machRes&&machRes.ok&&machRes.gltf){
-    machGltf=machRes.gltf
-    this.machineRoot=machGltf.scene.clone(true)
-    this.machineRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})
-    this.disposables.push(...applyAllBlackMachineFinish(this.machineRoot))
-    this.scene.add(this.machineRoot)
-
-    const seatNode=this.machineRoot.getObjectByName('Seat')
-    if(seatNode)seatNode.position.y=(this.gender==='female')?0.47:0.46
-    this.pressArmsNode=this.machineRoot.getObjectByName('Press_Arms')
-    if(this.pressArmsNode){
-     this.handleLeftSocket=new THREE.Object3D(); this.handleLeftSocket.position.set(0.345,-0.800,0.305); this.pressArmsNode.add(this.handleLeftSocket)
-     this.handleRightSocket=new THREE.Object3D(); this.handleRightSocket.position.set(-0.345,-0.800,0.305); this.pressArmsNode.add(this.handleRightSocket)
-    }
-    const clips=machGltf.animations||[]
-    const pressClip=clips.find(c=>c.name==='Presses')||clips[0]
-    if(pressClip){
-     this.machineMixer=new THREE.AnimationMixer(this.machineRoot)
-     this.machineAction=this.machineMixer.clipAction(pressClip)
-     this.machineAction.play()
-     this.cycleDuration=Math.max(2.2,pressClip.duration||3.2)
-    }
-   }
-  }else if(eq.kind==='gym3d'&&window.GYM3D){
-   try{
-    this.gym3dId=eq.gym3dId
-    this.machineRoot=GYM3D.build(eq.gym3dId,eq.opts||{})
-    if(this.machineRoot){
-     const off=(spec.anim&&spec.anim.machineOffset)||[0,0,0]
-     this.machineRoot.position.set(off[0],off[1],off[2])
+  if(!this.machineRoot){
+   if(eq.kind==='glb_chest_press'){
+    const machRes=envResults[1]
+    if(machRes&&machRes.ok&&machRes.gltf){
+     const machGltf=machRes.gltf
+     this.machineRoot=machGltf.scene.clone(true)
+     this.machineRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})
+     this.disposables.push(...applyAllBlackMachineFinish(this.machineRoot))
      this.scene.add(this.machineRoot)
+
+     const seatNode=this.machineRoot.getObjectByName('Seat')
+     if(seatNode)seatNode.position.y=(this.gender==='female')?0.47:0.46
+     this.pressArmsNode=this.machineRoot.getObjectByName('Press_Arms')
+     if(this.pressArmsNode){
+      this.handleLeftSocket=new THREE.Object3D(); this.handleLeftSocket.position.set(0.345,-0.800,0.305); this.pressArmsNode.add(this.handleLeftSocket)
+      this.handleRightSocket=new THREE.Object3D(); this.handleRightSocket.position.set(-0.345,-0.800,0.305); this.pressArmsNode.add(this.handleRightSocket)
+     }
+     const clips=machGltf.animations||[]
+     const pressClip=clips.find(c=>c.name==='Presses')||clips[0]
+     if(pressClip){
+      this.machineMixer=new THREE.AnimationMixer(this.machineRoot)
+      this.machineAction=this.machineMixer.clipAction(pressClip)
+      this.machineAction.play()
+      this.baseCycleDuration=Math.max(2.2,pressClip.duration||3.2)
+      this.cycleDuration=this.baseCycleDuration
+     }
     }
-   }catch(e){}
-  }else if(eq.kind==='gym3d_prop'&&window.GYM3D){
+   }else if(eq.kind==='gym3d'&&window.GYM3D){
+    try{
+     this.gym3dId=eq.gym3dId
+     this.machineRoot=GYM3D.build(eq.gym3dId,eq.opts||{})
+     if(this.machineRoot){
+      this.machineRoot.position.set(0,0,0)
+      this.scene.add(this.machineRoot)
+     }
+    }catch(e){}
+   }else if(eq.kind==='gym3d_prop'&&window.GYM3D){
+    try{
+     this.gym3dId=eq.gym3dId||(eq.propType==='mat'?'mats':'foam-rollers')
+     if(eq.propType==='mat'){
+      this.machineRoot=GYM3D.buildSingleMat()
+      if(this.machineRoot){
+       this.machineRoot.rotation.y=Math.PI/2
+       this.scene.add(this.machineRoot)
+      }
+     }else if(eq.propType==='foam_roller'){
+      this.machineRoot=GYM3D.buildSingleFoamRoller()
+      if(this.machineRoot){
+       this.machineRoot.position.set(0,0.075,-0.06)
+       this.scene.add(this.machineRoot)
+      }
+     }
+    }catch(e){}
+   }
+  }
+
+  // Mount secondary bench/support when paired with a machine (e.g., Smith Machine + Bench)
+  const FREE_WEIGHT_IDS=new Set(['dumbbells','olympic-barbell','ez-curl-bar','trap-bar','kettlebells','bumper-plates','iron-plates'])
+  if(!this.secondaryMachineRoot&&spec.secondaryAssetId&&!FREE_WEIGHT_IDS.has(spec.secondaryAssetId)&&window.GYM3D){
    try{
-    if(eq.propType==='mat'){
-     this.machineRoot=GYM3D.buildSingleMat()
-     if(this.machineRoot){
-      this.machineRoot.rotation.y=Math.PI/2
-      this.scene.add(this.machineRoot)
-     }
-    }else if(eq.propType==='foam_roller'){
-     this.machineRoot=GYM3D.buildSingleFoamRoller()
-     if(this.machineRoot){
-      this.machineRoot.position.set(0,0.075,-0.06)
-      this.scene.add(this.machineRoot)
-     }
+    this.secondaryMachineRoot=GYM3D.build(spec.secondaryAssetId,{})
+    if(this.secondaryMachineRoot){
+     this.scene.add(this.secondaryMachineRoot)
     }
    }catch(e){}
   }
 
-  // 2. Mount Handheld Free Weights from gym3d (dumbbells / barbell / EZ bar / trap bar / kettlebell / plate)
-  if(eq.handProp){
+  // 2. Mount Handheld Free Weights from gym3d
+  if(!this.handProps&&eq.handProp){
    this.handProps=buildHandheldProps(eq.handProp)
    if(this.handProps){
     if(this.handProps.kind==='dual'){
@@ -897,80 +1045,31 @@ class ThreeAssetStage{
    }
   }
 
-  // 3. Mount Character: Anatomical Muscle Rig (default) OR Clothed Athlete (female wears full clothes!)
-  if(isMuscleMode){
-   const rigRes=results[1], metaRes=results[2]
-   if(!rigRes||!rigRes.ok||!metaRes||!metaRes.ok){
-    this._showError('Anatomical muscle rig failed to load')
-    return
-   }
-   this.muscleMeta=metaRes.data
-   this.muscleRigSolver=new MUSCLE_RIG.Rig(this.muscleMeta)
-   this.musclePaletteTex=MUSCLE_RIG.createPaletteTexture(this.muscleMeta.palette)
-   this.disposables.push(this.musclePaletteTex)
-   MUSCLE_RIG.paintGreenMuscleMask(this.musclePaletteTex,this.muscleMeta,spec.muscles.primary,spec.muscles.secondary,0.85)
-
-   this.characterRoot=THREE.SkeletonUtils.clone(rigRes.gltf.scene)
-   this.muscleBones=new Map()
-   this.characterRoot.traverse(o=>{
-    if(o.isBone&&o.name)this.muscleBones.set(o.name,o)
-    if(o.isSkinnedMesh||o.isMesh){
-     o.castShadow=true; o.receiveShadow=true; o.frustumCulled=false
-     if(o.material){
-      const mat=o.material.clone()
-      mat.map=this.musclePaletteTex
-      mat.roughness=0.72
-      mat.metalness=0.04
-      mat.envMapIntensity=0.78
-      mat.needsUpdate=true
-      o.material=mat
-      this.disposables.push(mat)
-     }
-    }
-   })
-   this.scene.add(this.characterRoot)
-
-   // Bind native baked 119-channel skeletal exercise clip if this exercise uses one!
-   if(spec.anim&&spec.anim.nativeClip){
-    const clips=rigRes.gltf.animations||[]
-    const clip=clips.find(c=>c.name===spec.anim.nativeClip)
-    if(clip){
-     this.charMixer=new THREE.AnimationMixer(this.characterRoot)
-     this.charAction=this.charMixer.clipAction(clip)
-     this.charAction.play()
-     this.cycleDuration=Math.max(1.4,clip.duration||3.2)
-     if(spec.anim.athleteOffset){
-      this.characterRoot.position.set(...spec.anim.athleteOffset)
-     }
-    }
-   }
-  }else{
-   const charRes=results[1]
-   if(!charRes||!charRes.ok){
-    this._showError('Athlete 3D model failed to load')
-    return
-   }
-   this.characterRoot=THREE.SkeletonUtils.clone(charRes.gltf.scene)
-   this.characterRoot.traverse(o=>{
-    if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}
-   })
-   this.clothedShader=attachClothedAthleteShader(this.characterRoot,this.gender,spec.muscles)
-   this.disposables.push(...this.clothedShader.clonedMats)
-   this.scene.add(this.characterRoot)
-   this.rigController=new ChestPressRigController(this.characterRoot,this.gender)
+  // 3. Runtime assertion: verify displayed exercise name matches loaded gym3d asset ID
+  const loadedAssetId=eq.kind==='glb_chest_press'?'chest-press-glb':(this.gym3dId||(eq.kind==='hand_only'?eq.gym3dId:null))
+  if(typeof assertExerciseEquipmentMatch==='function'){
+   this.mismatchCheck=assertExerciseEquipmentMatch(spec.title,loadedAssetId,spec.exerciseConfig)
   }
 
-  // Hide status panel completely when loaded cleanly
+  const charOk=await charPromise
+  if(this.disposed||seq!==this._swapSeq||!charOk)return
+
+  // 4. Compute Box3 contact anchors & attach athlete cleanly to the loaded machine
+  if(typeof attachAthleteToMachine==='function'){
+   this.attachment=attachAthleteToMachine(this.rigController,this.machineRoot,spec.exerciseConfig||spec)
+  }
+
+  this._setLoader(false)
   if(this.statusEl){this.statusEl.hidden=true;this.statusEl.innerHTML=''}
-  this._updateFrame(0)
+  this._handleResize()
+  this._updateFrame(0,0)
   this._startLoop()
  }
 
  _updateHandProps(){
-  if(!this.handProps||!this.characterRoot)return
-  const isMuscle=this.rigMode==='muscle'
-  const bL=isMuscle?(this.muscleBones&&this.muscleBones.get('hand_l')):(this.rigController&&this.rigController.bones.LeftHand)
-  const bR=isMuscle?(this.muscleBones&&this.muscleBones.get('hand_r')):(this.rigController&&this.rigController.bones.RightHand)
+  if(!this.handProps||!this.characterRoot||!this.rigController)return
+  const bL=this.rigController.bones.LeftHand
+  const bR=this.rigController.bones.RightHand
   if(!bL||!bR)return
   bL.getWorldPosition(this._vL)
   bR.getWorldPosition(this._vR)
@@ -992,84 +1091,60 @@ class ThreeAssetStage{
   }
  }
 
- _updateFrame(phase01){
+ _updateFrame(phase01,delta){
   const spec=this.spec
   const anim=spec.anim||{}
-  const eq=spec.equipSpec||{kind:'none'}
-  const u=0.5-0.5*Math.cos(phase01*Math.PI*2)
+  let u=0.5-0.5*Math.cos(phase01*Math.PI*2)
+  let phaseIdx=phase01<0.44?0:(phase01<0.58?1:2)
+  let activation=0.22+0.74*u
 
-  // 1. Animate 3D Equipment
-  if(eq.kind==='glb_chest_press'&&this.machineMixer){
-   const tStart=0.32, tPeak=(this.gender==='female')?0.77:0.86
-   this.machineMixer.setTime(tStart+u*(tPeak-tStart))
-   if(this.machineRoot)this.machineRoot.updateMatrixWorld(true)
-  }else if(this.machineRoot&&this.gym3dId&&window.GYM3D){
-   GYM3D.setMotion(this.machineRoot,this.gym3dId,u)
-  }
-
-  // 2. Animate Skeletal Character
-  if(this.rigMode==='muscle'&&this.muscleRigSolver&&this.muscleBones){
-   if(this.charMixer&&this.charAction){
-    // Play native 119-channel baked GLB skeletal exercise clip!
-    this.charMixer.setTime(phase01*this.cycleDuration)
-    this.characterRoot.updateMatrixWorld(true)
-   }else{
-    // Solve live 118-joint anatomical biomechanics (with shoulder rhythm, clavicle follow, ease joints & muscle riders!)
-    const startA=MUSCLE_RIG.expandAngles(this.muscleRigSolver,this.muscleMeta,anim.start||{})
-    const endA=MUSCLE_RIG.expandAngles(this.muscleRigSolver,this.muscleMeta,anim.end||{})
-    const curA=MUSCLE_RIG.lerpAngles(startA,endA,u)
-    const qs=this.muscleRigSolver.solve(curA)
-    for(const j of this.muscleRigSolver.joints){
-     const bone=this.muscleBones.get(j.name)
-     if(bone)bone.quaternion.copy(qs[j.index])
-    }
-    const rp=anim.rootPos||[0,0,0]
-    const dropY=(anim.rootDropY?-anim.rootDropY*u:0)+(anim.rootLiftY?anim.rootLiftY*u:0)
-    const femY=(this.gender==='female'&&rp[1]<-0.12)?0.05:0
-    this.characterRoot.position.set(rp[0],rp[1]+dropY+femY,rp[2])
-    if(anim.rootRot)this.characterRoot.rotation.set(anim.rootRot[0]||0,anim.rootRot[1]||0,anim.rootRot[2]||0)
-    else this.characterRoot.rotation.set(0,0,0)
-    this.characterRoot.updateMatrixWorld(true)
-   }
-
-   // Pulse real anatomical green muscle mask (#16A34A -> #22C55E) with contraction
-   if(this.musclePaletteTex&&Math.abs(u-this.lastPalettePaint)>0.06){
-    this.lastPalettePaint=u
-    MUSCLE_RIG.paintGreenMuscleMask(this.musclePaletteTex,this.muscleMeta,spec.muscles.primary,spec.muscles.secondary,0.28+0.72*u)
-   }
-  }else if(this.rigController){
-   if(eq.kind==='glb_chest_press'&&this.handleLeftSocket&&this.handleRightSocket){
-    const lPos=new THREE.Vector3(), rPos=new THREE.Vector3()
-    this.handleLeftSocket.getWorldPosition(lPos)
-    this.handleRightSocket.getWorldPosition(rPos)
-    this.rigController.updateChestPressPose(u,lPos,rPos,this.pressArmsNode?this.pressArmsNode.rotation.x:0)
-   }else{
-    // Retarget exercise keyframes onto 69-bone clothed athlete (or clean fallback for nativeClip presets)
-    const startA=anim.start||{thigh:{flexion:10},shin:{flexion:10},upper_arm:{flexion:25},forearm:{flexion:20}}
-    const endA=anim.end||{pelvis:{flexion:24},thigh:{flexion:88},shin:{flexion:90},upper_arm:{flexion:75},forearm:{flexion:30}}
-    const curA=window.MUSCLE_RIG?MUSCLE_RIG.lerpAngles(startA,endA,u):startA
-    this.rigController.applyAnatomicalAngles(curA,anim,u)
-   }
-   if(this.clothedShader&&this.clothedShader.uniforms){
-    this.clothedShader.uniforms.uMuscleActivation.value=0.22+0.74*u
+  // 1. Unified biomechanical frame update (machine motion + Box3 contact + IK + tempo + secondary motion)
+  if(this.rigController&&typeof updateExerciseFrame==='function'){
+   const tempoState=updateExerciseFrame(this.rigController,this.machineRoot,phase01,delta||0.016,{
+    sceneSpec:spec,
+    attachment:this.attachment,
+    machineMixer:this.machineMixer,
+    handleLeftSocket:this.handleLeftSocket,
+    handleRightSocket:this.handleRightSocket,
+    pressArmsNode:this.pressArmsNode
+   })
+   if(tempoState){
+    u=tempoState.u
+    phaseIdx=tempoState.phaseIndex
+    activation=tempoState.activation
    }
   }
 
-  // 3. Keep handheld free weights locked to the athlete's hands!
+  // 2. Brighten target muscle green highlight at peak contraction, soften on eccentric return
+  if(this.clothedShader&&this.clothedShader.uniforms){
+   this.clothedShader.uniforms.uMuscleActivation.value=activation
+  }
+
+  // 3. Keep handheld free weights locked to the athlete's hands
   this._updateHandProps()
 
-  // 4. Phase label & progress bar
+  // 4. Phase label & progress bar / scrubber
   const ph=anim.phases||['Concentric · Drive','Peak Contraction','Eccentric · Control']
   if(this.phaseEl&&!this.paused){
-   if(phase01<0.44)this.phaseEl.textContent=ph[0]
-   else if(phase01<0.58)this.phaseEl.textContent=ph[1]
-   else this.phaseEl.textContent=ph[2]
+   this.phaseEl.textContent=ph[phaseIdx]||ph[0]
   }
+  const pct=Math.round(phase01*100)
   if(this.barEl)this.barEl.style.width=Math.round(u*100)+'%'
+  if(this.scrubEl&&document.activeElement!==this.scrubEl)this.scrubEl.value=String(pct)
+ }
+
+ setPhase(phase01){
+  const p=Math.max(0,Math.min(1,Number(phase01)||0))
+  this.cycleTime=p*this.cycleDuration
+  if(this.characterRoot){
+   this._updateFrame(p,0)
+   if(this.renderer&&this.scene&&this.camera)this.renderer.render(this.scene,this.camera)
+  }
  }
 
  setCameraPreset(yaw,elev){
   if(!this.camera||!this.controls)return
+  this._programmaticCam=true
   const r=this.camDist||3.0, t=this.controls.target
   this.camera.position.set(
    t.x+r*Math.cos(elev)*Math.sin(yaw),
@@ -1077,7 +1152,13 @@ class ThreeAssetStage{
    t.z+r*Math.cos(elev)*Math.cos(yaw)
   )
   this.controls.update()
+  this._programmaticCam=false
   if(this.renderer&&this.scene)this.renderer.render(this.scene,this.camera)
+ }
+
+ resetCamera(){
+  const d=this.defaultCam||[0.72,0.18]
+  this.setCameraPreset(d[0],d[1])
  }
 
  setPlayback(speed,paused){
@@ -1089,13 +1170,14 @@ class ThreeAssetStage{
  }
 
  _startLoop(){
-  if(this.disposed)return
+  if(this.disposed||this._loopStarted)return
+  this._loopStarted=true
   const tick=()=>{
    if(this.disposed||!this.canvas.isConnected){this.dispose();return}
    const dt=this.clock?Math.min(0.05,this.clock.getDelta()):0.016
    if(!this.paused&&this.characterRoot){
     this.cycleTime=(this.cycleTime+dt*this.speed)%this.cycleDuration
-    this._updateFrame(this.cycleTime/this.cycleDuration)
+    this._updateFrame(this.cycleTime/this.cycleDuration,dt)
    }
    if(this.controls)this.controls.update()
    if(this.renderer&&this.scene&&this.camera)this.renderer.render(this.scene,this.camera)
@@ -1105,16 +1187,28 @@ class ThreeAssetStage{
  }
 
  _showError(msg){
+  this._setLoader(false)
+  if(this.phaseEl)this.phaseEl.textContent='Unavailable'
   if(!this.statusEl)return
   this.statusEl.hidden=false
-  this.statusEl.innerHTML='<div class="asset-note">'+escapeText(msg)+'</div>'
+  this.statusEl.innerHTML='<div class="asset-note"><span>'+escapeText(msg)+'</span><button type="button" class="soft-btn asset-retry-btn">Retry</button></div>'
+  const btn=this.statusEl.querySelector('.asset-retry-btn')
+  if(btn)btn.onclick=()=>{
+   this.statusEl.hidden=true
+   if(window.THREE){
+    if(!this.renderer)this._initScene()
+    this.loadAssets()
+   }
+  }
  }
 
  dispose(){
   this.disposed=true
   if(this.rafId)cancelAnimationFrame(this.rafId)
+  if(this._resizeObserver){this._resizeObserver.disconnect();this._resizeObserver=null}
+  window.removeEventListener('resize',this._onWinResize)
+  this._disposeCharacter()
   if(this.machineMixer)this.machineMixer.stopAllAction()
-  if(this.charMixer)this.charMixer.stopAllAction()
   if(this.envRT){this.envRT.dispose();this.envRT=null}
   this.disposables.forEach(d=>{if(d&&typeof d.dispose==='function')try{d.dispose()}catch(e){}})
   this.disposables=[]

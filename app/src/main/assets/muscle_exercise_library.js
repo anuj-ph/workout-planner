@@ -249,19 +249,54 @@ function resolve3DEquipmentSpec(guide){
 }
 
 /* ==================== 3. SKELETAL EXERCISE ANIMATION DEFINITIONS ====================
-   Each definition either uses a NATIVE 119-channel baked GLB clip from
-   human-muscle-rig (nativeClip) OR defines anatomical startPose -> endPose
-   joint angles solved live through MUSCLE_RIG.Rig.solve() (all 118 joints!).
+   Each definition provides anatomical start -> end joint angles mapped directly
+   onto the clothed 69-bone Male & Female MakeHuman athlete rigs.
    Coordinate frame: +Y up, +Z forward, +X athlete's left.
    ============================================================================ */
 const SKELETAL_ANIM_PRESETS={
- // ---- NATIVE BAKED 119-CHANNEL CLIPS IN human-muscle-rig GLB ----
- squat:{nativeClip:'squat',phases:['Descend · Eccentric','Depth · Pause','Drive Up · Concentric'],cam:[0.72,0.18,2.95,0.88]},
- pushup:{nativeClip:'push_up',phases:['Lower · Eccentric','Chest Near Floor','Press Up · Concentric'],cam:[0.95,0.22,2.75,0.38]},
- crunch:{nativeClip:'crunch',phases:['Curl Up · Concentric','Peak Abs Squeeze','Lower · Eccentric'],cam:[1.05,0.28,2.55,0.32]},
- pullup:{nativeClip:'chin_up',phases:['Pull Up · Concentric','Chin Over Bar','Control Down · Eccentric'],cam:[0.62,0.12,3.15,1.25],athleteOffset:[0,0.08,0]},
- jump:{nativeClip:'jumping_jack',phases:['Explode · Up','Peak Extension','Land Softly'],cam:[0.58,0.14,3.10,0.95]},
- wood_chop:{nativeClip:'side_bend',phases:['Rotate & Engage','Peak Oblique Tension','Return Control'],cam:[0.52,0.14,2.95,0.92]},
+ // ---- CORE COMPOUND & BODYWEIGHT ANIMATIONS ----
+ squat:{
+  start:{pelvis:{flexion:4},thigh:{flexion:8},shin:{flexion:10},upper_arm:{flexion:28,abduction:12},forearm:{flexion:20}},
+  end:{pelvis:{flexion:26},thigh:{flexion:94},shin:{flexion:98},foot:{dorsiflexion:18},upper_arm:{flexion:78,abduction:16},forearm:{flexion:25}},
+  rootPos:[0,0,0],rootDropY:0.40,
+  phases:['Descend · Eccentric','Depth · Pause','Drive Up · Concentric'],
+  cam:[0.72,0.18,2.95,0.88]
+ },
+ pushup:{
+  start:{pelvis:{flexion:0},spine:{flexion:2},upper_arm:{flexion:86,abduction:32},forearm:{flexion:10}},
+  end:{pelvis:{flexion:0},spine:{flexion:2},upper_arm:{flexion:26,abduction:62},forearm:{flexion:94}},
+  rootPos:[0,0.44,0],rootRot:[1.36,0,0],rootDropY:0.24,
+  phases:['Lower · Eccentric','Chest Near Floor','Press Up · Concentric'],
+  cam:[0.95,0.22,2.75,0.38]
+ },
+ crunch:{
+  start:{pelvis:{flexion:10},spine:{flexion:4},thigh:{flexion:68},shin:{flexion:88},upper_arm:{flexion:115,abduction:38},forearm:{flexion:108}},
+  end:{pelvis:{flexion:16},spine:{flexion:46},neck:{flexion:18},thigh:{flexion:68},shin:{flexion:88},upper_arm:{flexion:120,abduction:34},forearm:{flexion:110}},
+  rootPos:[0,0.12,0.12],rootRot:[-1.54,0,0],
+  phases:['Curl Up · Concentric','Peak Abs Squeeze','Lower · Eccentric'],
+  cam:[1.05,0.28,2.55,0.32]
+ },
+ pullup:{
+  start:{thigh:{flexion:8},shin:{flexion:28},upper_arm:{flexion:152,abduction:38},forearm:{flexion:12}},
+  end:{thigh:{flexion:14},shin:{flexion:42},upper_arm:{flexion:46,abduction:56},forearm:{flexion:118}},
+  rootPos:[0,0.22,0],rootLiftY:0.38,
+  phases:['Pull Up · Concentric','Chin Over Bar','Control Down · Eccentric'],
+  cam:[0.62,0.12,3.15,1.25]
+ },
+ jump:{
+  start:{pelvis:{flexion:10},thigh:{flexion:22},shin:{flexion:26},upper_arm:{flexion:14,abduction:12},forearm:{flexion:18}},
+  end:{pelvis:{flexion:0},thigh:{flexion:6,abduction:18},shin:{flexion:8},upper_arm:{flexion:20,abduction:150},forearm:{flexion:14}},
+  rootPos:[0,0,0],rootLiftY:0.24,
+  phases:['Explode · Up','Peak Extension','Land Softly'],
+  cam:[0.58,0.14,3.10,0.95]
+ },
+ wood_chop:{
+  start:{pelvis:{rotation:-20},spine:{rotation:-24,side_bend:-10},thigh:{flexion:16},shin:{flexion:18},upper_arm:{flexion:128,abduction:22,horizontal:-22},forearm:{flexion:18}},
+  end:{pelvis:{rotation:22},spine:{rotation:28,side_bend:12,flexion:14},thigh:{flexion:28},shin:{flexion:30},upper_arm:{flexion:38,abduction:18,horizontal:26},forearm:{flexion:22}},
+  rootPos:[0,0,0],rootDropY:0.08,
+  phases:['Rotate & Engage','Peak Oblique Tension','Return Control'],
+  cam:[0.52,0.14,2.95,0.92]
+ },
 
  // ---- SEATED UPPER-BODY MACHINES & PRESSES ----
  chest_press_machine:{
@@ -796,12 +831,23 @@ const SKELETAL_ANIM_PRESETS={
 function getSkeletalExerciseAnim(guide){
  const rig=(guide&&guide.rig)||'squat'
  const titleLow=((guide&&guide.title)||'').toLowerCase()
- // Specific title-matched native clips from human-muscle-rig!
  if(rig==='press'&&/handstand/.test(titleLow)){
-  return {nativeClip:'handstand_push_up',phases:['Lower · Eccentric','Head Near Floor','Press Up · Concentric'],cam:[0.68,0.14,3.15,0.92]}
+  return {
+   start:{upper_arm:{flexion:166,abduction:22},forearm:{flexion:10},thigh:{flexion:4},shin:{flexion:4}},
+   end:{upper_arm:{flexion:118,abduction:58},forearm:{flexion:96},thigh:{flexion:8},shin:{flexion:8}},
+   rootPos:[0,1.72,0],rootRot:[Math.PI,0,0],rootDropY:0.26,
+   phases:['Lower · Eccentric','Head Near Floor','Press Up · Concentric'],
+   cam:[0.68,0.14,3.15,0.92]
+  }
  }
  if(rig==='pushup'&&/pike/.test(titleLow)){
-  return {nativeClip:'pike_push_up',phases:['Lower Head · Eccentric','Bottom Pike','Press Up · Concentric'],cam:[0.86,0.20,2.85,0.58]}
+  return {
+   start:{pelvis:{flexion:68},thigh:{flexion:66},shin:{flexion:10},upper_arm:{flexion:148,abduction:28},forearm:{flexion:12}},
+   end:{pelvis:{flexion:76},thigh:{flexion:72},shin:{flexion:16},upper_arm:{flexion:98,abduction:60},forearm:{flexion:96}},
+   rootPos:[0,0.68,0],rootRot:[0.95,0,0],rootDropY:0.22,
+   phases:['Lower Head · Eccentric','Bottom Pike','Press Up · Concentric'],
+   cam:[0.86,0.20,2.85,0.58]
+  }
  }
  if(SKELETAL_ANIM_PRESETS[rig])return SKELETAL_ANIM_PRESETS[rig]
  return SKELETAL_ANIM_PRESETS.squat
