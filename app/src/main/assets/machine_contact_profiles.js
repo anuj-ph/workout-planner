@@ -370,19 +370,20 @@
   return null
  }
 
- const _upY = global.THREE ? new THREE.Vector3(0, 1, 0) : null
- const _tmpDir = global.THREE ? new THREE.Vector3() : null
- const _tmpMid = global.THREE ? new THREE.Vector3() : null
+ // The app loads Three.js lazily, after this module is evaluated.
+ let _upY, _tmpDir
 
  function _orientCylinderBetween(mesh, a, b) {
   if (!mesh || !a || !b) return
+  if (!_tmpDir) {
+   _upY = new THREE.Vector3(0, 1, 0)
+   _tmpDir = new THREE.Vector3()
+  }
   _tmpDir.subVectors(b, a)
-  const len = Math.max(0.02, _tmpDir.length())
-  _tmpMid.addVectors(a, b).multiplyScalar(0.5)
-  mesh.position.copy(_tmpMid)
-  mesh.scale.set(1, len, 1)
-  _tmpDir.divideScalar(len)
-  mesh.quaternion.setFromUnitVectors(_upY, _tmpDir)
+  const len = _tmpDir.length()
+  mesh.position.addVectors(a, b).multiplyScalar(0.5)
+  mesh.scale.set(1, Math.max(0.02, len), 1)
+  if (len > 1e-8) mesh.quaternion.setFromUnitVectors(_upY, _tmpDir.divideScalar(len))
  }
 
  function updateRopeVAccessory(accessory, apexWorld, leftHandWorld, rightHandWorld) {
