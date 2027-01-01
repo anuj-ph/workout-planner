@@ -690,6 +690,16 @@ function buildHandheldProps(handProp){
    const pivot=new THREE.Group(); pivot.add(pl)
    return {kind:'span',mesh:pivot}
   }
+  if(handProp==='medicine_ball'&&typeof GYM3D.buildSingleMedicineBall==='function'){
+   const mb=GYM3D.buildSingleMedicineBall()
+   const pivot=new THREE.Group(); pivot.add(mb)
+   return {kind:'span',mesh:pivot}
+  }
+  if(handProp==='slam_ball'&&typeof GYM3D.buildSingleSlamBall==='function'){
+   const sb=GYM3D.buildSingleSlamBall()
+   const pivot=new THREE.Group(); pivot.add(sb)
+   return {kind:'span',mesh:pivot}
+  }
  }catch(e){}
  return null
 }
@@ -947,9 +957,12 @@ class ThreeAssetStage{
   if(this.statusEl){this.statusEl.hidden=true;this.statusEl.innerHTML=''}
 
   const tasks=[ThreeAssetLibrary.loadHDRI(spec.hdri.id,spec.hdri.label,spec.hdri.path)]
-  if(eq.kind==='glb_chest_press'){
-   tasks.push(ThreeAssetLibrary.loadGLB('chest_press','Seated Chest Press Machine',eq.glbPath))
+  if(eq.kind==='glb_chest_press'||eq.kind==='glb_machine'){
+   tasks.push(ThreeAssetLibrary.loadGLB(eq.machineId||eq.gym3dId,eq.label,eq.glbPath))
   }
+
+  // Ensure Phase 1 procedural props are registered into GYM3D before building
+  if(typeof registerProceduralPropsIntoGym3D==='function')registerProceduralPropsIntoGym3D()
 
   // Kick off character + environment/machine loads concurrently
   const charPromise=this._loadAndMountCharacter(seq)
@@ -965,32 +978,44 @@ class ThreeAssetStage{
    pmrem.dispose()
   }
 
-  // 1. Mount Equipment (chest-press.glb OR any of the 69 gym3d commercial black models!)
+  // 1. Mount Equipment (Vinish CC BY 4.0 GLBs OR any of the 82 gym3d + procedural black models!)
   if(!this.machineRoot){
-   if(eq.kind==='glb_chest_press'){
+   if(eq.kind==='glb_chest_press'||eq.kind==='glb_machine'){
     const machRes=envResults[1]
     if(machRes&&machRes.ok&&machRes.gltf){
      const machGltf=machRes.gltf
+     this.gym3dId=eq.gym3dId
      this.machineRoot=machGltf.scene.clone(true)
-     this.machineRoot.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})
+     this.machineRoot.traverse(o=>{
+      const nm=(o.name||'')
+      if(/_LOD[12]\b|^COL_/i.test(nm)||(o.material&&((o.material.name||'')==='Collision'))){
+       o.visible=false
+       return
+      }
+      if(o.isMesh){o.castShadow=true;o.receiveShadow=true}
+     })
      this.disposables.push(...applyAllBlackMachineFinish(this.machineRoot))
      this.scene.add(this.machineRoot)
 
-     const seatNode=this.machineRoot.getObjectByName('Seat')
-     if(seatNode)seatNode.position.y=(this.gender==='female')?0.47:0.46
-     this.pressArmsNode=this.machineRoot.getObjectByName('Press_Arms')
-     if(this.pressArmsNode){
-      this.handleLeftSocket=new THREE.Object3D(); this.handleLeftSocket.position.set(0.345,-0.800,0.305); this.pressArmsNode.add(this.handleLeftSocket)
-      this.handleRightSocket=new THREE.Object3D(); this.handleRightSocket.position.set(-0.345,-0.800,0.305); this.pressArmsNode.add(this.handleRightSocket)
+     if(eq.kind==='glb_chest_press'){
+      const seatNode=this.machineRoot.getObjectByName('Seat')
+      if(seatNode)seatNode.position.y=(this.gender==='female')?0.47:0.46
+      this.pressArmsNode=this.machineRoot.getObjectByName('Press_Arms')
+      if(this.pressArmsNode){
+       this.handleLeftSocket=new THREE.Object3D(); this.handleLeftSocket.position.set(0.345,-0.800,0.305); this.pressArmsNode.add(this.handleLeftSocket)
+       this.handleRightSocket=new THREE.Object3D(); this.handleRightSocket.position.set(-0.345,-0.800,0.305); this.pressArmsNode.add(this.handleRightSocket)
+      }
      }
      const clips=machGltf.animations||[]
-     const pressClip=clips.find(c=>c.name==='Presses')||clips[0]
-     if(pressClip){
+     const targetClip=clips.find(c=>c.name===(eq.clipName||'Presses'))||clips[0]
+     if(targetClip){
       this.machineMixer=new THREE.AnimationMixer(this.machineRoot)
-      this.machineAction=this.machineMixer.clipAction(pressClip)
+      this.machineAction=this.machineMixer.clipAction(targetClip)
       this.machineAction.play()
-      this.baseCycleDuration=Math.max(2.2,pressClip.duration||3.2)
-      this.cycleDuration=this.baseCycleDuration
+      if(eq.kind==='glb_chest_press'){
+       this.baseCycleDuration=Math.max(2.2,targetClip.duration||3.2)
+       this.cycleDuration=this.baseCycleDuration
+      }
      }
     }
    }else if(eq.kind==='gym3d'&&window.GYM3D){
@@ -1023,7 +1048,7 @@ class ThreeAssetStage{
   }
 
   // Mount secondary bench/support when paired with a machine (e.g., Smith Machine + Bench)
-  const FREE_WEIGHT_IDS=new Set(['dumbbells','olympic-barbell','ez-curl-bar','trap-bar','kettlebells','bumper-plates','iron-plates'])
+  const FREE_WEIGHT_IDS=new Set(['dumbbells','olympic-barbell','ez-curl-bar','trap-bar','kettlebells','bumper-plates','iron-plates','medicine-ball','slam-ball'])
   if(!this.secondaryMachineRoot&&spec.secondaryAssetId&&!FREE_WEIGHT_IDS.has(spec.secondaryAssetId)&&window.GYM3D){
    try{
     this.secondaryMachineRoot=GYM3D.build(spec.secondaryAssetId,{})
@@ -1046,7 +1071,7 @@ class ThreeAssetStage{
   }
 
   // 3. Runtime assertion: verify displayed exercise name matches loaded gym3d asset ID
-  const loadedAssetId=eq.kind==='glb_chest_press'?'chest-press-glb':(this.gym3dId||(eq.kind==='hand_only'?eq.gym3dId:null))
+  const loadedAssetId=(eq.kind==='glb_chest_press'||eq.kind==='glb_machine')?eq.gym3dId:(this.gym3dId||(eq.kind==='hand_only'?eq.gym3dId:null))
   if(typeof assertExerciseEquipmentMatch==='function'){
    this.mismatchCheck=assertExerciseEquipmentMatch(spec.title,loadedAssetId,spec.exerciseConfig)
   }
@@ -1104,6 +1129,7 @@ class ThreeAssetStage{
     sceneSpec:spec,
     attachment:this.attachment,
     machineMixer:this.machineMixer,
+    machineAction:this.machineAction,
     handleLeftSocket:this.handleLeftSocket,
     handleRightSocket:this.handleRightSocket,
     pressArmsNode:this.pressArmsNode

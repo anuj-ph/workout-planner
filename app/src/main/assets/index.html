@@ -368,6 +368,7 @@ function ensureThreeBundlesLoaded(){
  const base='https://appassets.androidplatform.net/assets/vendor/'
  _threeBundlePromise=loadLocalScript(base+'three_bundle.js')
   .then(()=>loadLocalScript(base+'gym3d_bundle.js'))
+  .then(()=>{if(typeof window.registerProceduralPropsIntoGym3D==='function')window.registerProceduralPropsIntoGym3D()})
   .catch(err=>{_threeBundlePromise=null;throw err})
  return _threeBundlePromise
 }
@@ -1481,16 +1482,16 @@ function openCreditsModal(){
  wrap.setAttribute('aria-label','3D Asset Credits and Licences')
  wrap.innerHTML='<div class="row" style="margin-bottom:4px"><div class="name"><h2>Asset Credits &amp; Licences</h2><small>3D rigs, gym machines, HDRI &amp; open-source licences</small></div><button type="button" class="soft-btn" id="crClose">Close</button></div>'
   +'<div class="credit-card">'
-   +'<h3>3D Commercial Gym Equipment Library — gym3d</h3>'
-   +'<p><strong>Creator:</strong> devteamdrew · <strong>Licence:</strong> MIT Licence</p>'
-   +'<p><strong>Bundled Assets:</strong> Complete offline bundle of 69 interactive Three.js 3D gym machines, racks, benches, cables, cardio units, and free weights styled in an all-black commercial finish.</p>'
+   +'<h3>3D Commercial Gym Equipment Library — gym3d + Procedural Props</h3>'
+   +'<p><strong>Creator:</strong> devteamdrew (+ 14 custom meter-scale procedural props) · <strong>Licence:</strong> MIT Licence</p>'
+   +'<p><strong>Bundled Assets:</strong> Complete offline bundle of 68 interactive gym3d models plus 14 custom procedural Three.js props (Swiss Ball, BOSU Ball, Plyo Box, Medicine &amp; Slam Balls, Ab Wheel, Battle Ropes, Jump Rope, Agility Ladder, Wrist Roller, Balance Board, Parallel Bars, TRX Suspension, Weighted Sled) in an all-black commercial finish.</p>'
    +'<code>Source: https://github.com/devteamdrew/gym3d · Licence: MIT</code>'
   +'</div>'
   +'<div class="credit-card">'
-   +'<h3>3D Gym Equipment Model — Vinish.Dev</h3>'
+   +'<h3>3D Gym Equipment Models — Vinish.Dev</h3>'
    +'<p><strong>Creator:</strong> vinish.dev · <strong>Licence:</strong> Creative Commons Attribution 4.0 International (CC BY 4.0)</p>'
-   +'<p><strong>Bundled Asset:</strong> &ldquo;Chest Press&rdquo; (<code>chest-press.glb</code>, 5 mechanical animation clips). Original binary GLB geometry and clips are preserved intact with an all-black commercial PBR finish applied at runtime.</p>'
-   +'<code>Source: https://vinish.dev/free-3d-models/ · Licence: https://creativecommons.org/licenses/by/4.0/</code>'
+   +'<p><strong>Bundled Assets:</strong> &ldquo;Chest Press&rdquo; (<code>chest-press.glb</code>), &ldquo;Exercise Bike&rdquo; (<code>exercise-bike.glb</code>), &ldquo;Cross Trainer&rdquo; (<code>cross-trainer.glb</code>), and &ldquo;Punching Bag Stand&rdquo; (<code>punching-bag-stand.glb</code>). Original binary GLB geometry and clips are preserved intact with an all-black commercial PBR finish applied at runtime.</p>'
+   +'<code>Source: https://vinish.dev/free-3d-models/premium-gym-machines · Licence: https://creativecommons.org/licenses/by/4.0/</code>'
   +'</div>'
   +'<div class="credit-card">'
    +'<h3>Clothed Rigged Athletes (Male &amp; Female)</h3>'

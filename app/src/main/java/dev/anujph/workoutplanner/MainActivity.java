@@ -419,6 +419,7 @@ public class MainActivity extends Activity {
         String engine = readAssetText("anim_engine.js")
                 + "\n" + readAssetText("equipment_registry.js")
                 + "\n" + readAssetText("muscle_exercise_library.js")
+                + "\n" + readAssetText("gym3d_procedural_props.js")
                 + "\n" + readAssetText("exercise_model_map.js")
                 + "\n" + readAssetText("exercise_rig_controller.js")
                 + "\n" + readAssetText("three_asset_pipeline.js");

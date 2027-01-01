@@ -1,23 +1,30 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "totalExercises": 596,
   "summary": {
-    "exactMatches": 493,
-    "closestFallbacks": 75,
-    "bodyweightFallbacks": 28,
-    "distinctGym3dAssetsUsed": 42,
-    "gym3dAssetList": [
+    "exactMatches": 567,
+    "closestFallbacks": 26,
+    "bodyweightFallbacks": 3,
+    "totalRemainingFallbacks": 29,
+    "distinctAssetsUsed": 58,
+    "assetList": [
       "ab-bench",
       "ab-crunch",
+      "ab-wheel",
       "adjustable-bench",
+      "agility-ladder",
       "air-bike",
+      "balance-board",
       "band-board",
+      "battle-ropes",
       "biceps-curl",
       "bumper-plates",
       "cable-column",
       "cable-crossover",
       "chest-press-glb",
+      "cross-trainer-glb",
       "dumbbells",
+      "exercise-bike-glb",
       "ez-curl-bar",
       "flat-utility-bench",
       "foam-rollers",
@@ -25,6 +32,7 @@
       "iso-bench-press",
       "iso-incline-press",
       "iso-row",
+      "jump-rope",
       "kettlebells",
       "landmine",
       "lat-pulldown",
@@ -33,30 +41,39 @@
       "lifting-platform",
       "lying-leg-curl",
       "mats",
+      "medicine-ball",
       "military-bench",
       "olympic-barbell",
       "olympic-decline-bench",
       "olympic-flat-bench",
       "olympic-incline-bench",
+      "parallel-bars",
       "pendulum-squat",
+      "plyo-box",
       "power-rack",
       "preacher-curl-bench",
+      "punching-bag-stand-glb",
       "rower",
       "seated-leg-curl",
       "shoulder-press",
+      "slam-ball",
       "smith-machine",
       "stair-climber",
+      "swiss-ball",
       "trap-bar",
       "treadmill",
-      "triceps-extension"
+      "triceps-extension",
+      "trx-suspension",
+      "weighted-sled",
+      "wrist-roller"
     ],
     "archetypeCounts": {
       "ab_crunch_machine": 1,
-      "bodyweight_floor": 206,
-      "dumbbell_kb_free": 153,
-      "cardio_erg": 12,
+      "bodyweight_floor": 194,
+      "dumbbell_kb_free": 157,
+      "cardio_erg": 19,
       "rack_bar_calisthenics": 26,
-      "barbell_compound": 95,
+      "barbell_compound": 96,
       "cable_station": 59,
       "smith_machine": 7,
       "seated_arm_isolation": 11,
@@ -117,13 +134,13 @@
       "exerciseName": "Ab Roller",
       "category": "Bodyweight",
       "requestedEquipment": "Ab Wheel",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "ab-wheel",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Ab Wheel model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "ab_wheel_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -141,11 +158,11 @@
       "gripAndStance": {
         "grip": "pronated",
         "width": "shoulder",
-        "stance": "standing"
+        "stance": "lying_prone"
       },
       "romProfile": {
         "rigPreset": "ab_roller",
-        "machineControl": null,
+        "machineControl": "roll",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -162,18 +179,18 @@
       "exerciseName": "Ab Roller Swiss Ball",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -187,11 +204,11 @@
       "gripAndStance": {
         "grip": "pronated",
         "width": "shoulder",
-        "stance": "standing"
+        "stance": "lying_prone"
       },
       "romProfile": {
         "rigPreset": "swiss_ball_pullin",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -251,11 +268,11 @@
       "exerciseName": "Agility Ladder",
       "category": "Cardio",
       "requestedEquipment": "Agility Ladder",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "agility-ladder",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Agility Ladder model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "cardio_erg",
       "attachmentVariant": {
         "handle": "none",
         "benchAngleDeg": null,
@@ -276,7 +293,7 @@
         "hamstrings"
       ],
       "gripAndStance": {
-        "grip": "pronated",
+        "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
@@ -286,10 +303,10 @@
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
-          "concentricS": 1.7,
-          "peakPauseS": 0.4,
-          "eccentricS": 2.3,
-          "bottomPauseS": 0.2
+          "concentricS": 0.45,
+          "peakPauseS": 0,
+          "eccentricS": 0.45,
+          "bottomPauseS": 0
         },
         "elbowFlareDeg": 52
       }
@@ -880,7 +897,7 @@
       "gym3dAssetId": "power-rack",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Assisted Chin-Up Machine in gym3d; using power-rack overhead bar/handles.",
+      "mismatchReason": "Specialty Assisted Chin-Up Machine still needs external GLB; currently using power-rack.",
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
         "handle": "pullup_bar",
@@ -919,13 +936,13 @@
       "exerciseName": "Assisted Dip Machine",
       "category": "Machines",
       "requestedEquipment": "Assisted Dip Machine",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "parallel-bars",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Assisted Dip Machine in gym3d; using power-rack overhead bar/handles.",
+      "mismatchReason": "Specialty Assisted Dip Machine still needs external GLB; currently using parallel-bars.",
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
-        "handle": "dip_handles",
+        "handle": "parallel_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -966,7 +983,7 @@
       "gym3dAssetId": "power-rack",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Assisted Pull-Up Machine in gym3d; using power-rack overhead bar/handles.",
+      "mismatchReason": "Specialty Assisted Pull-Up Machine still needs external GLB; currently using power-rack.",
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
         "handle": "pullup_bar",
@@ -1006,13 +1023,13 @@
       "exerciseName": "Assisted TRX Lateral Lunge",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "TRX Straps",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "trx-suspension",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No TRX / Suspension Trainer in gym3d; using power-rack anchor frame.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
-        "handle": "suspension_anchor",
+        "handle": "trx_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -1028,13 +1045,13 @@
         "biceps"
       ],
       "gripAndStance": {
-        "grip": "none",
+        "grip": "neutral",
         "width": "shoulder",
         "stance": "split"
       },
       "romProfile": {
         "rigPreset": "trx",
-        "machineControl": null,
+        "machineControl": "pull",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -1051,13 +1068,13 @@
       "exerciseName": "Assisted TRX Reverse Lunge",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "TRX Straps",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "trx-suspension",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No TRX / Suspension Trainer in gym3d; using power-rack anchor frame.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
-        "handle": "suspension_anchor",
+        "handle": "trx_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -1073,13 +1090,13 @@
         "biceps"
       ],
       "gripAndStance": {
-        "grip": "none",
+        "grip": "neutral",
         "width": "shoulder",
         "stance": "split"
       },
       "romProfile": {
         "rigPreset": "trx",
-        "machineControl": null,
+        "machineControl": "pull",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -1099,7 +1116,7 @@
       "gym3dAssetId": "ab-bench",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No Roman Chair / Hyperextension Bench in gym3d; using ab-bench with ankle rollers.",
+      "mismatchReason": "Specialty Roman Chair / Hyperextension Bench still needs external GLB; currently using ab-bench.",
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
         "handle": "ankle_rollers",
@@ -1182,10 +1199,10 @@
       "exerciseName": "Balance Board",
       "category": "Mobility",
       "requestedEquipment": "Balance Board",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "balance-board",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Balance Board model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
         "handle": "none",
@@ -1204,13 +1221,13 @@
         "quads"
       ],
       "gripAndStance": {
-        "grip": "pronated",
+        "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
         "rigPreset": "stretch",
-        "machineControl": null,
+        "machineControl": "tilt",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -1227,17 +1244,19 @@
       "exerciseName": "Ball Slams",
       "category": "Cardio",
       "requestedEquipment": "Slam Ball",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "slam-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Slam Ball model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "slam_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.3
+        }
       },
       "primaryMuscles": [
         "quads",
@@ -1491,10 +1510,10 @@
       "exerciseName": "Bar Dip",
       "category": "Bodyweight",
       "requestedEquipment": "Parallel Bars",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "parallel-bars",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No standalone Parallel Bars / Dip Station in gym3d; using power-rack.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
         "handle": "parallel_handles",
@@ -2070,17 +2089,19 @@
       "exerciseName": "Barbell Step Ups",
       "category": "Free Weights",
       "requestedEquipment": "Barbell & Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": "olympic-barbell",
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Barbell & Box plyo box/blocks/sissy bench in gym3d; using flat-utility-bench + olympic-barbell.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "glutes",
@@ -2115,17 +2136,19 @@
       "exerciseName": "Barbell Swiss Ball Bench Press",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Barbell & Swiss Ball",
-      "gym3dAssetId": "olympic-barbell",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using olympic-barbell fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "olympic-barbell",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "chest",
@@ -2143,7 +2166,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -2160,13 +2183,13 @@
       "exerciseName": "Battle Ropes",
       "category": "Cardio",
       "requestedEquipment": "Battle Ropes",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "battle-ropes",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Battle Ropes model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "battle_rope_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -2189,14 +2212,14 @@
       },
       "romProfile": {
         "rigPreset": "battle_ropes",
-        "machineControl": null,
+        "machineControl": "wave",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
-          "concentricS": 1.7,
-          "peakPauseS": 0.4,
-          "eccentricS": 2.3,
-          "bottomPauseS": 0.2
+          "concentricS": 0.4,
+          "peakPauseS": 0,
+          "eccentricS": 0.4,
+          "bottomPauseS": 0
         },
         "elbowFlareDeg": 52
       }
@@ -3270,13 +3293,13 @@
       "exerciseName": "Bike",
       "category": "Cardio",
       "requestedEquipment": "Stationary Bike",
-      "gym3dAssetId": "air-bike",
+      "gym3dAssetId": "exercise-bike-glb",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Stationary Bike in gym3d; using air-bike as closest cycling ergometer.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "bike_handles",
+        "handle": "bike_handlebar",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -3302,7 +3325,7 @@
       },
       "romProfile": {
         "rigPreset": "air_bike",
-        "machineControl": "crank",
+        "machineControl": "Pedals",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -3319,17 +3342,19 @@
       "exerciseName": "Bodyweight Row With Feet On Swiss Ball",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Bar & Swiss Ball",
-      "gym3dAssetId": "olympic-barbell",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using olympic-barbell fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "olympic-barbell",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "lats",
@@ -3348,7 +3373,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball_pullin",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -3455,17 +3480,19 @@
       "exerciseName": "Box Jumps",
       "category": "Cardio",
       "requestedEquipment": "Plyo Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Plyo Box plyo box/blocks/sissy bench in gym3d; using flat-utility-bench.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "plyo_box",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "quads",
@@ -3499,17 +3526,19 @@
       "exerciseName": "Box Squat",
       "category": "Free Weights",
       "requestedEquipment": "Barbell & Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": "olympic-barbell",
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Barbell & Box plyo box/blocks/sissy bench in gym3d; using flat-utility-bench + olympic-barbell.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "abs",
@@ -3545,17 +3574,19 @@
       "exerciseName": "Box Squat With Bands",
       "category": "Free Weights",
       "requestedEquipment": "Barbell, Box & Bands",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": "olympic-barbell",
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Barbell, Box & Bands plyo box/blocks/sissy bench in gym3d; using flat-utility-bench + olympic-barbell.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "abs",
@@ -3591,13 +3622,13 @@
       "exerciseName": "Boxing",
       "category": "Cardio",
       "requestedEquipment": "Boxing / Heavy Bag",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "punching-bag-stand-glb",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Boxing / Heavy Bag model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "boxing_guard",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -3622,14 +3653,14 @@
       },
       "romProfile": {
         "rigPreset": "heavy_bag",
-        "machineControl": null,
+        "machineControl": "Quick Jabs",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
-          "concentricS": 1.7,
-          "peakPauseS": 0.4,
-          "eccentricS": 2.3,
-          "bottomPauseS": 0.2
+          "concentricS": 0.45,
+          "peakPauseS": 0.05,
+          "eccentricS": 0.45,
+          "bottomPauseS": 0.05
         },
         "elbowFlareDeg": 52
       }
@@ -4681,7 +4712,7 @@
       "gym3dAssetId": "smith-machine",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Standing Calf Machine in gym3d; using smith-machine as closest guided station.",
+      "mismatchReason": "Specialty Standing Calf Machine still needs external GLB; currently using smith-machine.",
       "archetype": "smith_machine",
       "attachmentVariant": {
         "handle": "guided_bar",
@@ -4727,7 +4758,7 @@
       "gym3dAssetId": "smith-machine",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Standing Calf Machine in gym3d; using smith-machine as closest guided station.",
+      "mismatchReason": "Specialty Standing Calf Machine still needs external GLB; currently using smith-machine.",
       "archetype": "smith_machine",
       "attachmentVariant": {
         "handle": "guided_bar",
@@ -4771,7 +4802,7 @@
       "gym3dAssetId": "smith-machine",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Standing Calf Machine in gym3d; using smith-machine as closest guided station.",
+      "mismatchReason": "Specialty Standing Calf Machine still needs external GLB; currently using smith-machine.",
       "archetype": "smith_machine",
       "attachmentVariant": {
         "handle": "guided_bar",
@@ -4861,17 +4892,19 @@
       "exerciseName": "Calf Raises",
       "category": "Bodyweight",
       "requestedEquipment": "Bodyweight / Step",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Bodyweight / Step plyo box/blocks/sissy bench in gym3d; using flat-utility-bench.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "plyo_box",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "calves",
@@ -4907,17 +4940,19 @@
       "exerciseName": "Calf Raises One Leg",
       "category": "Bodyweight",
       "requestedEquipment": "Bodyweight / Step",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Bodyweight / Step plyo box/blocks/sissy bench in gym3d; using flat-utility-bench.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "plyo_box",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": true,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "calves",
@@ -5002,7 +5037,7 @@
       "gym3dAssetId": null,
       "secondaryAssetId": null,
       "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Wall prop in gym3d; using open studio floor bodyweight positioning.",
+      "mismatchReason": "Architectural Wall stretch exercises use bodyweight studio space (no wall prop).",
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
         "handle": "none",
@@ -5044,17 +5079,19 @@
       "exerciseName": "Calf Stretch With Toe Elevated",
       "category": "Mobility",
       "requestedEquipment": "Wall / Step",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Wall / Step plyo box/blocks/sissy bench in gym3d; using flat-utility-bench.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "plyo_box",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "calves",
@@ -5539,17 +5576,19 @@
       "exerciseName": "Clean From Blocks",
       "category": "Free Weights",
       "requestedEquipment": "Barbell & Blocks",
-      "gym3dAssetId": "lifting-platform",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": "olympic-barbell",
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Barbell & Blocks plyo box/blocks/sissy bench in gym3d; using lifting-platform + olympic-barbell.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -6013,13 +6052,13 @@
       "exerciseName": "Cross Trainer Intervals",
       "category": "Cardio",
       "requestedEquipment": "Cross Trainer / Elliptical",
-      "gym3dAssetId": "stair-climber",
+      "gym3dAssetId": "cross-trainer-glb",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Elliptical/Cross Trainer in gym3d; using stair-climber as closest upright cardio stepper.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "stair_handrails",
+        "handle": "elliptical_swing_arms",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -6044,7 +6083,7 @@
       },
       "romProfile": {
         "rigPreset": "elliptical",
-        "machineControl": "stairPhase",
+        "machineControl": "Strides",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -6061,13 +6100,13 @@
       "exerciseName": "Cross Trainer/ Elliptical",
       "category": "Cardio",
       "requestedEquipment": "Cross Trainer / Elliptical",
-      "gym3dAssetId": "stair-climber",
+      "gym3dAssetId": "cross-trainer-glb",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Elliptical/Cross Trainer in gym3d; using stair-climber as closest upright cardio stepper.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "stair_handrails",
+        "handle": "elliptical_swing_arms",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -6092,7 +6131,7 @@
       },
       "romProfile": {
         "rigPreset": "elliptical",
-        "machineControl": "stairPhase",
+        "machineControl": "Strides",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -6109,17 +6148,19 @@
       "exerciseName": "Crunch Hands Over Head With Medicine Ball",
       "category": "Free Weights",
       "requestedEquipment": "Medicine Ball",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "medicine-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Medicine Ball model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "medicine_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.28
+        }
       },
       "primaryMuscles": [
         "abs",
@@ -6130,7 +6171,7 @@
         "hip_flexors"
       ],
       "gripAndStance": {
-        "grip": "none",
+        "grip": "pronated",
         "width": "shoulder",
         "stance": "lying_supine"
       },
@@ -6199,18 +6240,18 @@
       "exerciseName": "Crunch Legs On Swiss Ball",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -6228,7 +6269,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -6334,13 +6375,13 @@
       "exerciseName": "Cycle",
       "category": "Cardio",
       "requestedEquipment": "Bike / Cycle",
-      "gym3dAssetId": "air-bike",
+      "gym3dAssetId": "exercise-bike-glb",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Bike / Cycle in gym3d; using air-bike as closest cycling ergometer.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "bike_handles",
+        "handle": "bike_handlebar",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -6365,7 +6406,7 @@
       },
       "romProfile": {
         "rigPreset": "air_bike",
-        "machineControl": "crank",
+        "machineControl": "Pedals",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -6773,17 +6814,19 @@
       "exerciseName": "Decline Push Up",
       "category": "Bodyweight",
       "requestedEquipment": "Bench / Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
-        "benchAngleDeg": 0,
+        "handle": "plyo_box",
+        "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "chest",
@@ -6808,7 +6851,7 @@
           "eccentricS": 2.3,
           "bottomPauseS": 0.2
         },
-        "elbowFlareDeg": 50
+        "elbowFlareDeg": 52
       }
     },
     {
@@ -7732,17 +7775,19 @@
       "exerciseName": "Dumbbell Incline Swiss Ball Chest Press",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "chest"
@@ -7758,7 +7803,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -8825,17 +8870,19 @@
       "exerciseName": "Dumbbell Swiss Ball Bicep Curl",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "biceps",
@@ -8853,7 +8900,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -8870,17 +8917,19 @@
       "exerciseName": "Dumbbell Swiss Ball Chest Flyes",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "chest",
@@ -8898,7 +8947,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -8915,17 +8964,19 @@
       "exerciseName": "Dumbbell Swiss Ball Chest Press",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "chest"
@@ -8941,7 +8992,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -8958,17 +9009,19 @@
       "exerciseName": "Dumbbell Swiss Ball Chest Press One Arm",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": true,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "chest"
@@ -8984,7 +9037,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9001,17 +9054,19 @@
       "exerciseName": "Dumbbell Swiss Ball Front Lateral Raise",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "shoulders"
@@ -9026,7 +9081,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9043,17 +9098,19 @@
       "exerciseName": "Dumbbell Swiss Ball Kneeling Lateral Raise",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "shoulders"
@@ -9068,7 +9125,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9085,17 +9142,19 @@
       "exerciseName": "Dumbbell Swiss Ball Kneeling Shoulder Press",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "shoulders"
@@ -9110,7 +9169,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9127,17 +9186,19 @@
       "exerciseName": "Dumbbell Swiss Ball Kneeling Shoulder Press One Arm",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": true,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "shoulders"
@@ -9152,7 +9213,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9169,17 +9230,19 @@
       "exerciseName": "Dumbbell Swiss Ball Seated Lateral Raise",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "shoulders"
@@ -9194,7 +9257,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9211,17 +9274,19 @@
       "exerciseName": "Dumbbell Swiss Ball Seated Shoulder Press One Arm",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": true,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "shoulders"
@@ -9236,7 +9301,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9253,17 +9318,19 @@
       "exerciseName": "Dumbbell Swiss Ball Shoulder Press",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "shoulders"
@@ -9278,7 +9345,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9295,17 +9362,19 @@
       "exerciseName": "Dumbbell Swiss Ball Skull Crusher",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "triceps"
@@ -9321,7 +9390,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9338,17 +9407,19 @@
       "exerciseName": "Dumbbell Swiss Ball Squats",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "abs",
@@ -9367,7 +9438,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9384,17 +9455,19 @@
       "exerciseName": "Dumbbell Swiss Ball Squats Wide Stance",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -9410,7 +9483,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -9748,17 +9821,19 @@
       "exerciseName": "Elevated Reverse Lunge",
       "category": "Bodyweight",
       "requestedEquipment": "Bench / Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
-        "benchAngleDeg": 0,
+        "handle": "plyo_box",
+        "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "quads",
@@ -9785,7 +9860,7 @@
           "eccentricS": 2.3,
           "bottomPauseS": 0.2
         },
-        "elbowFlareDeg": 50
+        "elbowFlareDeg": 52
       }
     },
     {
@@ -10046,17 +10121,19 @@
       "exerciseName": "EZ Bar Swiss Ball Skull Crusher",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "EZ Bar & Swiss Ball",
-      "gym3dAssetId": "ez-curl-bar",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using ez-curl-bar fallback.",
-      "archetype": "dumbbell_kb_free",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "ez-curl-bar",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "ez-curl-bar",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "triceps"
@@ -10072,7 +10149,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -10231,7 +10308,7 @@
       "gym3dAssetId": "cable-column",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No SkiErg in gym3d; using cable-column high pulley.",
+      "mismatchReason": "Specialty SkiErg still needs external GLB; currently using cable-column high pulley.",
       "archetype": "cable_station",
       "attachmentVariant": {
         "handle": "rope",
@@ -10543,13 +10620,13 @@
       "exerciseName": "Floor to Ceiling Bag",
       "category": "Cardio",
       "requestedEquipment": "Floor-to-Ceiling Bag",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "punching-bag-stand-glb",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Floor-to-Ceiling Bag model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "boxing_guard",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -10574,14 +10651,14 @@
       },
       "romProfile": {
         "rigPreset": "heavy_bag",
-        "machineControl": null,
+        "machineControl": "Quick Jabs",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
-          "concentricS": 1.7,
-          "peakPauseS": 0.4,
-          "eccentricS": 2.3,
-          "bottomPauseS": 0.2
+          "concentricS": 0.45,
+          "peakPauseS": 0.05,
+          "eccentricS": 0.45,
+          "bottomPauseS": 0.05
         },
         "elbowFlareDeg": 52
       }
@@ -10942,13 +11019,13 @@
       "exerciseName": "Heavy Bag",
       "category": "Cardio",
       "requestedEquipment": "Heavy Bag",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "punching-bag-stand-glb",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Heavy Bag model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "boxing_guard",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -10973,14 +11050,14 @@
       },
       "romProfile": {
         "rigPreset": "heavy_bag",
-        "machineControl": null,
+        "machineControl": "Quick Jabs",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
-          "concentricS": 1.7,
-          "peakPauseS": 0.4,
-          "eccentricS": 2.3,
-          "bottomPauseS": 0.2
+          "concentricS": 0.45,
+          "peakPauseS": 0.05,
+          "eccentricS": 0.45,
+          "bottomPauseS": 0.05
         },
         "elbowFlareDeg": 52
       }
@@ -11175,7 +11252,7 @@
       "gym3dAssetId": "cable-column",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Hip Abduction Machine in gym3d; using cable-column low ankle pulley.",
+      "mismatchReason": "Specialty Hip Abduction Machine still needs external GLB; currently using cable-column low pulley.",
       "archetype": "cable_station",
       "attachmentVariant": {
         "handle": "ankle_strap",
@@ -11219,7 +11296,7 @@
       "gym3dAssetId": "cable-column",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Hip Adduction Machine in gym3d; using cable-column low ankle pulley.",
+      "mismatchReason": "Specialty Hip Adduction Machine still needs external GLB; currently using cable-column low pulley.",
       "archetype": "cable_station",
       "attachmentVariant": {
         "handle": "ankle_strap",
@@ -11347,7 +11424,7 @@
       "gym3dAssetId": "flat-utility-bench",
       "secondaryAssetId": "olympic-barbell",
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Hip Thrust machine in gym3d; using flat-utility-bench + olympic-barbell.",
+      "mismatchReason": "Specialty Hip Thrust machine still needs external GLB; currently using flat-utility-bench + olympic-barbell.",
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic_barbell",
@@ -11521,18 +11598,18 @@
       "exerciseName": "Hug A Ball",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -11550,7 +11627,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -11706,17 +11783,19 @@
       "exerciseName": "Jump Squats Onto A Bench",
       "category": "Cardio",
       "requestedEquipment": "Bench / Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
-        "benchAngleDeg": 0,
+        "handle": "plyo_box",
+        "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -11741,7 +11820,7 @@
           "eccentricS": 2.3,
           "bottomPauseS": 0.2
         },
-        "elbowFlareDeg": 50
+        "elbowFlareDeg": 52
       }
     },
     {
@@ -12367,10 +12446,10 @@
       "exerciseName": "Knee/Hip Raise On Parallel Bars",
       "category": "Bodyweight",
       "requestedEquipment": "Parallel Bars",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "parallel-bars",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No standalone Parallel Bars / Dip Station in gym3d; using power-rack.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
         "handle": "parallel_handles",
@@ -13057,7 +13136,7 @@
       "gym3dAssetId": "functional-trainer",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Lateral Raise machine in gym3d; using functional-trainer low pulleys.",
+      "mismatchReason": "Specialty Lateral Raise machine still needs external GLB; currently using functional-trainer.",
       "archetype": "cable_station",
       "attachmentVariant": {
         "handle": "dual_d_handle",
@@ -14871,13 +14950,13 @@
       "exerciseName": "Multi Trainer",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Multi Trainer / Suspension",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "trx-suspension",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No TRX / Suspension Trainer in gym3d; using power-rack anchor frame.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
-        "handle": "suspension_anchor",
+        "handle": "trx_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -14898,7 +14977,7 @@
       },
       "romProfile": {
         "rigPreset": "trx",
-        "machineControl": null,
+        "machineControl": "pull",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -16461,7 +16540,7 @@
       "gym3dAssetId": "functional-trainer",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Pec Fly Machine in gym3d; using functional-trainer dual adjustable cables at chest height.",
+      "mismatchReason": "Specialty Pec Fly Machine still needs external GLB; currently using functional-trainer.",
       "archetype": "cable_station",
       "attachmentVariant": {
         "handle": "dual_d_handle",
@@ -16688,7 +16767,7 @@
       "gym3dAssetId": "mats",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No Pilates Reformer in gym3d; using floor mat fallback.",
+      "mismatchReason": "Specialty Pilates Reformer still needs external GLB; currently using exercise mat.",
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
         "handle": "single_mat",
@@ -16819,17 +16898,19 @@
       "exerciseName": "Pistol Squat Box Touch",
       "category": "Bodyweight",
       "requestedEquipment": "Box / Bench",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
-        "benchAngleDeg": 0,
+        "handle": "plyo_box",
+        "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -16855,7 +16936,7 @@
           "eccentricS": 2.3,
           "bottomPauseS": 0.2
         },
-        "elbowFlareDeg": 50
+        "elbowFlareDeg": 52
       }
     },
     {
@@ -17045,17 +17126,19 @@
       "exerciseName": "Plate Raise On A Swiss Ball Leaning Forward",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Weight Plate & Swiss Ball",
-      "gym3dAssetId": "bumper-plates",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using bumper-plates fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "bumper-plates",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "bumper-plates",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "shoulders"
@@ -17070,7 +17153,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -17132,17 +17215,19 @@
       "exerciseName": "Plie Dumbbell Squat Off Two Boxes",
       "category": "Free Weights",
       "requestedEquipment": "Dumbbell & Boxes",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": "dumbbells",
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Dumbbell & Boxes plyo box/blocks/sissy bench in gym3d; using flat-utility-bench + dumbbells.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -17266,17 +17351,19 @@
       "exerciseName": "Power Clean From Blocks",
       "category": "Free Weights",
       "requestedEquipment": "Barbell & Blocks",
-      "gym3dAssetId": "lifting-platform",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": "olympic-barbell",
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Barbell & Blocks plyo box/blocks/sissy bench in gym3d; using lifting-platform + olympic-barbell.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -17395,17 +17482,19 @@
       "exerciseName": "Power Snatch From Blocks",
       "category": "Free Weights",
       "requestedEquipment": "Barbell & Blocks",
-      "gym3dAssetId": "lifting-platform",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": "olympic-barbell",
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Barbell & Blocks plyo box/blocks/sissy bench in gym3d; using lifting-platform + olympic-barbell.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -18062,17 +18151,19 @@
       "exerciseName": "Push Ups With Close Grip Feet Elevated",
       "category": "Bodyweight",
       "requestedEquipment": "Bench / Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
-        "benchAngleDeg": 0,
+        "handle": "plyo_box",
+        "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "triceps"
@@ -18097,7 +18188,7 @@
           "eccentricS": 2.3,
           "bottomPauseS": 0.2
         },
-        "elbowFlareDeg": 50
+        "elbowFlareDeg": 52
       }
     },
     {
@@ -18105,17 +18196,19 @@
       "exerciseName": "Push Ups With Feet Elevated",
       "category": "Bodyweight",
       "requestedEquipment": "Bench / Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
-        "benchAngleDeg": 0,
+        "handle": "plyo_box",
+        "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "chest"
@@ -18140,7 +18233,7 @@
           "eccentricS": 2.3,
           "bottomPauseS": 0.2
         },
-        "elbowFlareDeg": 50
+        "elbowFlareDeg": 52
       }
     },
     {
@@ -18148,18 +18241,18 @@
       "exerciseName": "Push Ups With Feet On An Swiss Ball",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -18176,7 +18269,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball_pullin",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -18193,17 +18286,19 @@
       "exerciseName": "Push Ups With Wide Grip Feet Elevated",
       "category": "Bodyweight",
       "requestedEquipment": "Bench / Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
-        "benchAngleDeg": 0,
+        "handle": "plyo_box",
+        "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.51
+        }
       },
       "primaryMuscles": [
         "chest"
@@ -18228,7 +18323,7 @@
           "eccentricS": 2.3,
           "bottomPauseS": 0.2
         },
-        "elbowFlareDeg": 50
+        "elbowFlareDeg": 52
       }
     },
     {
@@ -18236,18 +18331,18 @@
       "exerciseName": "Pyramid Swiss Ball Stretch",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -18265,7 +18360,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -18418,7 +18513,7 @@
       "gym3dAssetId": "functional-trainer",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Rear Delt Machine in gym3d; using functional-trainer dual adjustable cables at chest height.",
+      "mismatchReason": "Specialty Rear Delt Machine still needs external GLB; currently using functional-trainer.",
       "archetype": "cable_station",
       "attachmentVariant": {
         "handle": "dual_d_handle",
@@ -18461,13 +18556,13 @@
       "exerciseName": "Recumbent Bike",
       "category": "Cardio",
       "requestedEquipment": "Recumbent Bike",
-      "gym3dAssetId": "air-bike",
+      "gym3dAssetId": "exercise-bike-glb",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Recumbent Bike in gym3d; using air-bike as closest cycling ergometer.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "bike_handles",
+        "handle": "bike_handlebar",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -18487,7 +18582,7 @@
       },
       "romProfile": {
         "rigPreset": "recumbent_bike",
-        "machineControl": "crank",
+        "machineControl": "Pedals",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -18638,17 +18733,19 @@
       "exerciseName": "Reverse Band Box Squat",
       "category": "Free Weights",
       "requestedEquipment": "Barbell, Box & Bands",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": "olympic-barbell",
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Barbell, Box & Bands plyo box/blocks/sissy bench in gym3d; using flat-utility-bench + olympic-barbell.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -19078,18 +19175,18 @@
       "exerciseName": "Reverse Pyramid Swiss Ball Stretch",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -19107,7 +19204,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -19478,17 +19575,19 @@
       "exerciseName": "Russian Twist",
       "category": "Bodyweight",
       "requestedEquipment": "Bodyweight / Medicine Ball",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "medicine-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Bodyweight / Medicine Ball model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "medicine_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.28
+        }
       },
       "primaryMuscles": [
         "abs",
@@ -19498,7 +19597,7 @@
         "shoulders"
       ],
       "gripAndStance": {
-        "grip": "none",
+        "grip": "pronated",
         "width": "shoulder",
         "stance": "standing"
       },
@@ -19524,7 +19623,7 @@
       "gym3dAssetId": "treadmill",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No S-Drive Performance Trainer in gym3d; using commercial treadmill at incline sprint.",
+      "mismatchReason": "Specialty S-Drive Performance Trainer still needs external GLB; currently using treadmill at 10% incline.",
       "archetype": "cardio_erg",
       "attachmentVariant": {
         "handle": "treadmill_rails",
@@ -19956,17 +20055,19 @@
       "exerciseName": "Seated Box Squat",
       "category": "Free Weights",
       "requestedEquipment": "Barbell & Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": "olympic-barbell",
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Barbell & Box plyo box/blocks/sissy bench in gym3d; using flat-utility-bench + olympic-barbell.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "barbell_compound",
       "attachmentVariant": {
         "handle": "olympic-barbell",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -20502,7 +20603,7 @@
       "gym3dAssetId": "smith-machine",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Seated Calf Raise Machine in gym3d; using smith-machine as closest guided station.",
+      "mismatchReason": "Specialty Seated Calf Raise Machine still needs external GLB; currently using smith-machine.",
       "archetype": "smith_machine",
       "attachmentVariant": {
         "handle": "guided_bar",
@@ -20633,7 +20734,7 @@
       "gym3dAssetId": "triceps-extension",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Seated Dip machine in gym3d; using triceps-extension selectorized machine.",
+      "mismatchReason": "Specialty Seated Dip machine needs external GLB; currently using triceps-extension.",
       "archetype": "seated_arm_isolation",
       "attachmentVariant": {
         "handle": "triceps_machine_handle",
@@ -22567,17 +22668,19 @@
       "exerciseName": "Sit Squats",
       "category": "Bodyweight",
       "requestedEquipment": "Bodyweight / Box",
-      "gym3dAssetId": "flat-utility-bench",
+      "gym3dAssetId": "plyo-box",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Bodyweight / Box plyo box/blocks/sissy bench in gym3d; using flat-utility-bench.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "plyo_box",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "height": 0.61
+        }
       },
       "primaryMuscles": [
         "quads"
@@ -22701,7 +22804,7 @@
       "gym3dAssetId": "cable-column",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No SkiErg in gym3d; using cable-column high pulley.",
+      "mismatchReason": "Specialty SkiErg still needs external GLB; currently using cable-column high pulley.",
       "archetype": "cable_station",
       "attachmentVariant": {
         "handle": "rope",
@@ -22743,13 +22846,13 @@
       "exerciseName": "Skipping",
       "category": "Cardio",
       "requestedEquipment": "Jump Rope",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "jump-rope",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Jump Rope model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "jump_rope_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -22771,14 +22874,14 @@
       },
       "romProfile": {
         "rigPreset": "jump",
-        "machineControl": null,
+        "machineControl": "spin",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
-          "concentricS": 1.7,
-          "peakPauseS": 0.4,
-          "eccentricS": 2.3,
-          "bottomPauseS": 0.2
+          "concentricS": 0.35,
+          "peakPauseS": 0,
+          "eccentricS": 0.35,
+          "bottomPauseS": 0
         },
         "elbowFlareDeg": 52
       }
@@ -22830,13 +22933,13 @@
       "exerciseName": "Sled Push",
       "category": "Cardio",
       "requestedEquipment": "Weighted Sled",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "weighted-sled",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Weighted Sled model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "cardio_erg",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "sled_push_poles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -22850,20 +22953,20 @@
       ],
       "secondaryMuscles": [],
       "gripAndStance": {
-        "grip": "pronated",
+        "grip": "neutral",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
         "rigPreset": "sled_push",
-        "machineControl": null,
+        "machineControl": "push",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
-          "concentricS": 1.7,
-          "peakPauseS": 0.4,
-          "eccentricS": 2.3,
-          "bottomPauseS": 0.2
+          "concentricS": 0.75,
+          "peakPauseS": 0,
+          "eccentricS": 0.75,
+          "bottomPauseS": 0
         },
         "elbowFlareDeg": 52
       }
@@ -23139,7 +23242,7 @@
       "gym3dAssetId": "pendulum-squat",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Belt Squat machine in gym3d; using pendulum-squat as closest lower-body sled.",
+      "mismatchReason": "Specialty Belt Squat machine needs external GLB; currently using pendulum-squat.",
       "archetype": "leg_press_sled",
       "attachmentVariant": {
         "handle": "pendulum_arm",
@@ -24029,18 +24132,18 @@
       "exerciseName": "Swiss Ball Pull In",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -24058,7 +24161,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball_pullin",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -24075,17 +24178,19 @@
       "exerciseName": "Swiss Ball Shoulder Press",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Dumbbells & Swiss Ball",
-      "gym3dAssetId": "dumbbells",
-      "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using dumbbells fallback.",
+      "gym3dAssetId": "swiss-ball",
+      "secondaryAssetId": "dumbbells",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "dumbbells",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.65
+        }
       },
       "primaryMuscles": [
         "shoulders",
@@ -24102,7 +24207,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -24119,18 +24224,18 @@
       "exerciseName": "Swiss Ball Squats",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -24147,7 +24252,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -24164,18 +24269,18 @@
       "exerciseName": "Swiss Ball Torso Rotation",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -24193,7 +24298,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -24441,7 +24546,7 @@
       "gym3dAssetId": "cable-column",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Torso Rotation machine in gym3d; using cable-column mid pulley.",
+      "mismatchReason": "Specialty Torso Rotation machine still needs external GLB; currently using cable-column mid pulley.",
       "archetype": "cable_station",
       "attachmentVariant": {
         "handle": "single_d_handle",
@@ -24885,13 +24990,13 @@
       "exerciseName": "TRX Biceps Curl",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "TRX Straps",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "trx-suspension",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No TRX / Suspension Trainer in gym3d; using power-rack anchor frame.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
-        "handle": "suspension_anchor",
+        "handle": "trx_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -24913,7 +25018,7 @@
       },
       "romProfile": {
         "rigPreset": "trx",
-        "machineControl": null,
+        "machineControl": "pull",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -24930,13 +25035,13 @@
       "exerciseName": "TRX Row",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "TRX Straps",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "trx-suspension",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No TRX / Suspension Trainer in gym3d; using power-rack anchor frame.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
-        "handle": "suspension_anchor",
+        "handle": "trx_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -24952,13 +25057,13 @@
         "glutes"
       ],
       "gripAndStance": {
-        "grip": "pronated",
+        "grip": "neutral",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
         "rigPreset": "trx",
-        "machineControl": null,
+        "machineControl": "pull",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -24975,13 +25080,13 @@
       "exerciseName": "TRX Single Arm Row",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "TRX Straps",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "trx-suspension",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No TRX / Suspension Trainer in gym3d; using power-rack anchor frame.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
-        "handle": "suspension_anchor",
+        "handle": "trx_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": true,
@@ -24999,13 +25104,13 @@
         "glutes"
       ],
       "gripAndStance": {
-        "grip": "pronated",
+        "grip": "neutral",
         "width": "unilateral",
         "stance": "standing"
       },
       "romProfile": {
         "rigPreset": "trx",
-        "machineControl": null,
+        "machineControl": "pull",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -25022,13 +25127,13 @@
       "exerciseName": "TRX Squat",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "TRX Straps",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "trx-suspension",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No TRX / Suspension Trainer in gym3d; using power-rack anchor frame.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
-        "handle": "suspension_anchor",
+        "handle": "trx_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -25046,13 +25151,13 @@
         "biceps"
       ],
       "gripAndStance": {
-        "grip": "none",
+        "grip": "neutral",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
         "rigPreset": "trx",
-        "machineControl": null,
+        "machineControl": "pull",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -25069,13 +25174,13 @@
       "exerciseName": "TRX Standing Rollout",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "TRX Straps",
-      "gym3dAssetId": "power-rack",
+      "gym3dAssetId": "trx-suspension",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "No TRX / Suspension Trainer in gym3d; using power-rack anchor frame.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
-        "handle": "suspension_anchor",
+        "handle": "trx_handles",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -25091,13 +25196,13 @@
         "glutes"
       ],
       "gripAndStance": {
-        "grip": "pronated",
+        "grip": "neutral",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
         "rigPreset": "trx",
-        "machineControl": null,
+        "machineControl": "pull",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -25204,18 +25309,18 @@
       "exerciseName": "Two Swiss Ball Push Up",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Balls",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -25232,7 +25337,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball_pullin",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -25517,17 +25622,19 @@
       "exerciseName": "Wall Ball",
       "category": "Free Weights",
       "requestedEquipment": "Medicine Ball & Wall",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "medicine-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Medicine Ball & Wall model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "medicine_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
-        "machineOpts": {}
+        "machineOpts": {
+          "diameter": 0.28
+        }
       },
       "primaryMuscles": [
         "chest",
@@ -25570,7 +25677,7 @@
       "gym3dAssetId": null,
       "secondaryAssetId": null,
       "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Wall prop in gym3d; using open studio floor bodyweight positioning.",
+      "mismatchReason": "Architectural Wall stretch exercises use bodyweight studio space (no wall prop).",
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
         "handle": "none",
@@ -25613,7 +25720,7 @@
       "gym3dAssetId": null,
       "secondaryAssetId": null,
       "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Wall prop in gym3d; using open studio floor bodyweight positioning.",
+      "mismatchReason": "Architectural Wall stretch exercises use bodyweight studio space (no wall prop).",
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
         "handle": "none",
@@ -25653,18 +25760,18 @@
       "exerciseName": "Weighted Ball Hyperextension",
       "category": "Swiss Ball & TRX",
       "requestedEquipment": "Swiss Ball & Weight",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": "swiss-ball",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Swiss Ball / BOSU Ball in gym3d; using mats fallback.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
-        "handle": "single_mat",
+        "handle": "swiss_ball",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
         "machineOpts": {
-          "singleProp": "mat"
+          "diameter": 0.65
         }
       },
       "primaryMuscles": [
@@ -25682,7 +25789,7 @@
       },
       "romProfile": {
         "rigPreset": "swiss_ball",
-        "machineControl": null,
+        "machineControl": "compression",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -25885,7 +25992,7 @@
       "gym3dAssetId": "flat-utility-bench",
       "secondaryAssetId": "bumper-plates",
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Weight Plate / Sissy Bench plyo box/blocks/sissy bench in gym3d; using flat-utility-bench + bumper-plates.",
+      "mismatchReason": "Specialty Sissy Squat Bench still needs external GLB; currently using flat-utility-bench + plate.",
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "bumper-plates",
@@ -25930,7 +26037,7 @@
       "gym3dAssetId": "power-rack",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No dedicated Assisted Pull-Up Machine in gym3d; using power-rack overhead bar/handles.",
+      "mismatchReason": "Specialty Assisted Pull-Up Machine still needs external GLB; currently using power-rack.",
       "archetype": "rack_bar_calisthenics",
       "attachmentVariant": {
         "handle": "pullup_bar",
@@ -26328,13 +26435,13 @@
       "exerciseName": "Wrist Roller",
       "category": "Free Weights",
       "requestedEquipment": "Wrist Roller",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "wrist-roller",
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "No Wrist Roller model exists in gym3d; using bodyweight/floor motion fallback (flagged).",
-      "archetype": "bodyweight_floor",
+      "matchQuality": "exact",
+      "mismatchReason": null,
+      "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
-        "handle": "none",
+        "handle": "wrist_roller_bar",
         "benchAngleDeg": null,
         "carriageHeight": null,
         "unilateral": false,
@@ -26354,7 +26461,7 @@
       },
       "romProfile": {
         "rigPreset": "wrist_curl",
-        "machineControl": null,
+        "machineControl": "wind",
         "machineStart": 0,
         "machineEnd": 1,
         "tempo": {
@@ -26374,7 +26481,7 @@
       "gym3dAssetId": "kettlebells",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No YBell in gym3d; using kettlebells as closest multi-grip hand weight.",
+      "mismatchReason": "Specialty YBell still needs external GLB; currently using kettlebells.",
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "kettlebells",
@@ -26417,7 +26524,7 @@
       "gym3dAssetId": "kettlebells",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No YBell in gym3d; using kettlebells as closest multi-grip hand weight.",
+      "mismatchReason": "Specialty YBell still needs external GLB; currently using kettlebells.",
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "kettlebells",
@@ -26462,7 +26569,7 @@
       "gym3dAssetId": "kettlebells",
       "secondaryAssetId": null,
       "matchQuality": "closest_fallback",
-      "mismatchReason": "No YBell in gym3d; using kettlebells as closest multi-grip hand weight.",
+      "mismatchReason": "Specialty YBell still needs external GLB; currently using kettlebells.",
       "archetype": "dumbbell_kb_free",
       "attachmentVariant": {
         "handle": "kettlebells",

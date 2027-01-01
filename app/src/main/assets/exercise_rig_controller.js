@@ -72,7 +72,40 @@ function resolveExerciseScene(exerciseNameOrGuide) {
   'trap-bar': 'trap_bar',
   'kettlebells': 'kettlebell',
   'bumper-plates': 'plate',
-  'iron-plates': 'plate'
+  'iron-plates': 'plate',
+  'medicine-ball': 'medicine_ball',
+  'slam-ball': 'slam_ball'
+ }
+
+ const VINISH_GLB_SPECS = {
+  'chest-press-glb': {
+   kind: 'glb_chest_press',
+   glbPath: '3d/machines/chest-press.glb',
+   label: 'Seated Chest Press Machine',
+   machineId: 'chest_press',
+   clipName: 'Presses'
+  },
+  'exercise-bike-glb': {
+   kind: 'glb_machine',
+   glbPath: '3d/machines/exercise-bike.glb',
+   label: 'Commercial Exercise Bike',
+   machineId: 'exercise_bike',
+   clipName: 'Pedals'
+  },
+  'cross-trainer-glb': {
+   kind: 'glb_machine',
+   glbPath: '3d/machines/cross-trainer.glb',
+   label: 'Elliptical Cross Trainer',
+   machineId: 'cross_trainer',
+   clipName: 'Strides'
+  },
+  'punching-bag-stand-glb': {
+   kind: 'glb_machine',
+   glbPath: '3d/machines/punching-bag-stand.glb',
+   label: 'Heavy Punching Bag Stand',
+   machineId: 'punching_bag_stand',
+   clipName: 'Quick Jabs'
+  }
  }
 
  let handProp = null
@@ -84,13 +117,15 @@ function resolveExerciseScene(exerciseNameOrGuide) {
 
  // Determine primary stage equipment descriptor
  let equipSpec = { kind: 'none', gym3dId: null, label: 'Bodyweight · Studio Floor', opts: {}, handProp }
- if (gym3dAssetId === 'chest-press-glb') {
+ if (gym3dAssetId && VINISH_GLB_SPECS[gym3dAssetId]) {
+  const vs = VINISH_GLB_SPECS[gym3dAssetId]
   equipSpec = {
-   kind: 'glb_chest_press',
-   gym3dId: 'chest-press-glb',
-   glbPath: '3d/machines/chest-press.glb',
-   label: 'Seated Chest Press Machine',
-   machineId: 'chest_press',
+   kind: vs.kind,
+   gym3dId: gym3dAssetId,
+   glbPath: vs.glbPath,
+   label: vs.label,
+   machineId: vs.machineId,
+   clipName: vs.clipName,
    opts: {},
    handProp: null
   }
@@ -105,7 +140,9 @@ function resolveExerciseScene(exerciseNameOrGuide) {
    ez_bar: 'EZ Curl Bar',
    trap_bar: 'Trap / Hex Bar',
    kettlebell: 'Kettlebell',
-   plate: 'Bumper Plate'
+   plate: 'Bumper Plate',
+   medicine_ball: 'Medicine Ball',
+   slam_ball: 'Slam Ball'
   }
   equipSpec = { kind: 'hand_only', gym3dId: gym3dAssetId, label: labels[handProp] || 'Free Weights', opts: {}, handProp }
  } else if (gym3dAssetId) {
@@ -264,6 +301,14 @@ function _findMovingHandleNodes(machine, gym3dAssetId) {
    if (/right arm \(foam\)|right arm \(grip\)|arm-right/.test(nm) && o.isMesh) pushMeshOrGroup(right, o)
   } else if (gym3dAssetId === 'shoulder-press' || gym3dAssetId === 'biceps-curl' || gym3dAssetId === 'triceps-extension' || gym3dAssetId === 'ab-crunch') {
    if (/handle \(grip\)|handle \(rubber\)|grip/.test(nm) && o.isMesh && !/thigh pad/.test(nm)) pushMeshOrGroup(single, o)
+  } else if (gym3dAssetId === 'exercise-bike-glb') {
+   if (/^handlebar$/.test(nm) && !/lod/.test(nm)) pushMeshOrGroup(single, o)
+  } else if (gym3dAssetId === 'cross-trainer-glb') {
+   if (/^swing_arm_left$/.test(nm)) pushMeshOrGroup(left, o)
+   if (/^swing_arm_right$/.test(nm)) pushMeshOrGroup(right, o)
+  } else if (gym3dAssetId === 'ab-wheel' || gym3dAssetId === 'battle-ropes' || gym3dAssetId === 'jump-rope' || gym3dAssetId === 'wrist-roller' || gym3dAssetId === 'parallel-bars' || gym3dAssetId === 'trx-suspension' || gym3dAssetId === 'weighted-sled') {
+   if (/handle-left/.test(nm)) pushMeshOrGroup(left, o)
+   if (/handle-right/.test(nm)) pushMeshOrGroup(right, o)
   }
  })
  return { left, right, single }
@@ -353,14 +398,15 @@ function attachAthleteToMachine(athlete, machine, exerciseConfig) {
 
  machine.updateMatrixWorld(true)
 
- // 1. Discover contact boxes directly from gym3d meshes (no hardcoded magic offsets)
- const seatMeshes = _collectMeshesByPattern(machine, /seat.*vinyl|seat-pad|seat pad|saddle|^seat \(seat\)/i, /back/i)
- const backMeshes = _collectMeshesByPattern(machine, /back-?pad.*vinyl|chest pad \(vinyl\)|torso pad \(vinyl\)|bench pad \(vinyl\)|^pad \(vinyl\)|arm-?pad \(vinyl\)/i)
- const rollerMeshes = _collectMeshesByPattern(machine, /shin roller|ankle roller|ankle-rollers/i)
- const thighPadMeshes = _collectMeshesByPattern(machine, /thigh pad \(vinyl\)|thigh pad/i)
- const footMeshes = _collectMeshesByPattern(machine, /footplate|platform \(tread\)|frame \(foot\)|deck-body|step-tread/i)
- const pedalLeftMeshes = _collectMeshesByPattern(machine, /pedal-left|pedal left/i)
- const pedalRightMeshes = _collectMeshesByPattern(machine, /pedal-right|pedal right/i)
+ // 1. Discover contact boxes directly from gym3d & Vinish GLB meshes (no hardcoded magic offsets)
+ const seatMeshes = _collectMeshesByPattern(machine, /seat.*vinyl|seat-pad|seat pad|^saddle$|^seat \(seat\)/i, /back|lod|col_/i)
+ const backMeshes = _collectMeshesByPattern(machine, /back-?pad.*vinyl|chest pad \(vinyl\)|torso pad \(vinyl\)|bench pad \(vinyl\)|^pad \(vinyl\)|arm-?pad \(vinyl\)/i, /lod|col_/i)
+ const rollerMeshes = _collectMeshesByPattern(machine, /shin roller|ankle roller|ankle-rollers/i, /lod|col_/i)
+ const thighPadMeshes = _collectMeshesByPattern(machine, /thigh pad \(vinyl\)|thigh pad/i, /lod|col_/i)
+ const footMeshes = _collectMeshesByPattern(machine, /footplate|platform \(tread\)|frame \(foot\)|deck-body|step-tread/i, /lod|col_/i)
+ const pedalLeftMeshes = _collectMeshesByPattern(machine, /pedal-left|pedal left|^pedal_left$|^foot_arm_left$/i, /lod|col_/i)
+ const pedalRightMeshes = _collectMeshesByPattern(machine, /pedal-right|pedal right|^pedal_right$|^foot_arm_right$/i, /lod|col_/i)
+ const bagMeshes = _collectMeshesByPattern(machine, /^bag_body$|^bag$/i, /lod|col_/i)
 
  const seatBox = _boxFromObjects(seatMeshes)
  const backBox = _boxFromObjects(backMeshes)
@@ -417,14 +463,46 @@ function attachAthleteToMachine(athlete, machine, exerciseConfig) {
   attachment.facingYaw = Math.PI
  }
 
- // 3. Compute exact Hips anchor on seat/pad surface (seated or lying)
+ // 3. Compute exact Hips anchor on seat/pad surface (seated, standing, or lying)
  const hipsRestY = (athlete && athlete.hipsRestY) || (isFemale ? 0.89 : 0.94)
  const isSeatedMachine = archetype === 'seated_pin_press' || archetype === 'pulldown' || archetype === 'seated_row'
   || archetype === 'leg_press_sled' || archetype === 'leg_extension_curl' || archetype === 'seated_arm_isolation'
-  || archetype === 'ab_crunch_machine' || gym3dId === 'air-bike' || gym3dId === 'rower'
+  || archetype === 'ab_crunch_machine' || gym3dId === 'air-bike' || gym3dId === 'rower' || gym3dId === 'exercise-bike-glb'
   || (stance === 'seated' && !!seatBox)
 
- if (isSeatedMachine && seatBox) {
+ if (gym3dId === 'cross-trainer-glb' && pedalLeftMeshes.length && pedalRightMeshes.length) {
+  const bPL = _boxFromObjects(pedalLeftMeshes), bPR = _boxFromObjects(pedalRightMeshes)
+  const cPL = bPL ? bPL.getCenter(new THREE.Vector3()) : new THREE.Vector3(0.2, 0.3, 0)
+  const cPR = bPR ? bPR.getCenter(new THREE.Vector3()) : new THREE.Vector3(-0.2, 0.3, 0)
+  const midX = (cPL.x + cPR.x) * 0.5
+  const midZ = (cPL.z + cPR.z) * 0.5
+  const standY = Math.min(cPL.y, cPR.y)
+  attachment.useSeatLock = true
+  attachment.hipsAnchor.set(midX, standY, midZ)
+ } else if (gym3dId === 'punching-bag-stand-glb' && bagMeshes.length) {
+  const bagBox = _boxFromObjects(bagMeshes)
+  const bc = bagBox.getCenter(new THREE.Vector3())
+  attachment.useSeatLock = true
+  attachment.facingSign = -1
+  attachment.facingYaw = Math.PI
+  // Stand in boxing guard cleanly in front of the punching bag (0.72m striking range)
+  attachment.hipsAnchor.set(bc.x, 0, bc.z + 0.72)
+ } else if (gym3dId === 'parallel-bars') {
+  const mBox = new THREE.Box3().setFromObject(machine)
+  const mc = mBox.getCenter(new THREE.Vector3())
+  attachment.useSeatLock = true
+  attachment.hipsAnchor.set(mc.x, 0.24, mc.z + 0.04)
+ } else if (gym3dId === 'trx-suspension') {
+  const mBox = new THREE.Box3().setFromObject(machine)
+  attachment.useSeatLock = true
+  attachment.hipsAnchor.set(0, 0, mBox.max.z + 0.32)
+ } else if (gym3dId === 'weighted-sled') {
+  attachment.useSeatLock = true
+  attachment.hipsAnchor.set(0, 0, -0.32)
+ } else if (gym3dId === 'balance-board' && footBox) {
+  attachment.useSeatLock = true
+  attachment.hipsAnchor.set(0, footBox.max.y, 0)
+ } else if (isSeatedMachine && seatBox) {
   attachment.useSeatLock = true
   // Offset Hips up from seat top surface by half pelvis thickness, clamped for thigh-pad clearance
   let hipsY = attachment.seatTopY + halfPelvisThickness
@@ -472,6 +550,14 @@ function attachAthleteToMachine(athlete, machine, exerciseConfig) {
   || archetype === 'cable_station'
   || gym3dId === 'rower'
   || gym3dId === 'air-bike'
+  || gym3dId === 'exercise-bike-glb'
+  || gym3dId === 'cross-trainer-glb'
+  || gym3dId === 'parallel-bars'
+  || gym3dId === 'trx-suspension'
+  || gym3dId === 'weighted-sled'
+  || gym3dId === 'ab-wheel'
+  || gym3dId === 'battle-ropes'
+  || gym3dId === 'wrist-roller'
   || (gym3dId === 'smith-machine' && stance !== 'lying_supine')
  )
  attachment.useRollerFootIK = rollerMeshes.length > 0 && archetype === 'leg_extension_curl'
@@ -533,6 +619,10 @@ function updateExerciseFrame(athlete, machine, phase01, delta, context) {
   const tStart = 0.32
   const tPeak = athlete.isFemale ? 0.77 : 0.86
   ctx.machineMixer.setTime(tStart + u * (tPeak - tStart))
+  if (machine) machine.updateMatrixWorld(true)
+ } else if (ctx.machineMixer && (gym3dId === 'exercise-bike-glb' || gym3dId === 'cross-trainer-glb' || gym3dId === 'punching-bag-stand-glb')) {
+  const clipDur = (ctx.machineAction && ctx.machineAction.getClip && ctx.machineAction.getClip().duration) || 1.6
+  ctx.machineMixer.setTime(tempoState.cycleProgress * clipDur)
   if (machine) machine.updateMatrixWorld(true)
  } else if (machine && gym3dId) {
   _driveGym3dControl(machine, gym3dId, rom, u, tempoState.cycleProgress)
