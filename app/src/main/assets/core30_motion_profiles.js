@@ -132,7 +132,7 @@
  }
 
  // Align the palm and fingers in the moving handle's frame, including wrist roll.
- function solveChestPressGrip(athlete, side, socket, poleOffset) {
+ function solvePressGrip(athlete, side, handleRotation, palmTarget, poleOffset) {
   const b = athlete.bones
   const hand = b[side + 'Hand']
   const index = b[side + 'HandIndex1']
@@ -144,12 +144,10 @@
   const across = index.position.clone().sub(pinky.position)
   across.addScaledVector(along, -across.dot(along)).normalize()
   const localBasis = new THREE.Matrix4().makeBasis(across, along, across.clone().cross(along))
-  const handleRotation = socket.getWorldQuaternion(new THREE.Quaternion())
   const gripAcross = new THREE.Vector3(side === 'Left' ? -1 : 1, 0, 0).applyQuaternion(handleRotation)
   const gripForward = new THREE.Vector3(0, 0, 1).applyQuaternion(handleRotation)
   const gripBasis = new THREE.Matrix4().makeBasis(gripAcross, gripForward, gripAcross.clone().cross(gripForward))
   const handWorld = new THREE.Quaternion().setFromRotationMatrix(gripBasis.multiply(localBasis.invert()))
-  const palmTarget = socket.localToWorld(new THREE.Vector3(0, 0.019, -0.012))
   const wristTarget = palmTarget.clone().sub(middle.position.clone().multiplyScalar(0.55).applyQuaternion(handWorld))
   const arm = b[side + 'Arm'], forearm = b[side + 'ForeArm']
   const left = side === 'Left'
@@ -169,6 +167,25 @@
    }
   }
   return athlete.getPalmWorldPosition(side).distanceTo(palmTarget) * 1000
+ }
+
+ function solveChestPressGrip(athlete, side, socket, poleOffset) {
+  return solvePressGrip(athlete, side, socket.getWorldQuaternion(new THREE.Quaternion()),
+   socket.localToWorld(new THREE.Vector3(0, 0.019, -0.012)), poleOffset)
+ }
+
+ function getInclinePressGrip(mesh, side) {
+  if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
+  // The bundled foam grips angle inward, up and back from the lever ends.
+  const inward = side === 'Left' ? -1 : 1
+  const axis = new THREE.Vector3(1, inward * 0.20, -inward * 0.32).normalize()
+  const up = new THREE.Vector3(0, 1, 0).addScaledVector(axis, -axis.y).normalize()
+  const forward = axis.clone().cross(up)
+  const surface = mesh.geometry.boundingBox.getCenter(new THREE.Vector3())
+   .addScaledVector(up, 0.019).addScaledVector(forward, -0.012)
+  const rotation = mesh.getWorldQuaternion(new THREE.Quaternion()).multiply(
+   new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(axis, up, forward)))
+  return { rotation, palm: mesh.localToWorld(surface) }
  }
 
  function solveLegSole(athlete, side, targetWorld, kneePoleOffsetLocal) {
@@ -282,14 +299,19 @@
    const eFL = solveLegSole(athlete, 'Left',  new THREE.Vector3(cal.footX, 0, seatC.z + cal.footZOff),  new THREE.Vector3(0.06, 0.14, 0.46))
    const eFR = solveLegSole(athlete, 'Right', new THREE.Vector3(-cal.footX, 0, seatC.z + cal.footZOff), new THREE.Vector3(-0.06, 0.14, 0.46))
 
-   // Facing +Z: athlete Left hand = +X ('right arm (foam)'), athlete Right hand = -X ('left arm (foam)')
-   const posXBox = boxFromCached(machine, 'r_arm_foam', nm => /right arm \(foam\)/i.test(nm))
-   const negXBox = boxFromCached(machine, 'l_arm_foam', nm => /left arm \(foam\)/i.test(nm))
-   const tL = posXBox ? posXBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(0.31, 0.98 + 0.58 * st.u, 0.35 + 0.32 * st.u)
-   const tR = negXBox ? negXBox.getCenter(new THREE.Vector3()) : new THREE.Vector3(-0.31, 0.98 + 0.58 * st.u, 0.35 + 0.32 * st.u)
-
-   const eHL = solveArmPalm(athlete, 'Left',  tL, new THREE.Vector3(0.46, -0.22, -0.18), 'pronated')
-   const eHR = solveArmPalm(athlete, 'Right', tR, new THREE.Vector3(-0.46, -0.22, -0.18), 'pronated')
+   // Foam meshes are named from the machine’s perspective.
+   const [leftGrip] = getCachedMeshes(machine, 'r_arm_foam', name => /^right arm \(foam\)$/i.test(name))
+   const [rightGrip] = getCachedMeshes(machine, 'l_arm_foam', name => /^left arm \(foam\)$/i.test(name))
+   const left = leftGrip ? getInclinePressGrip(leftGrip, 'Left') : null
+   const right = rightGrip ? getInclinePressGrip(rightGrip, 'Right') : null
+   const tL = left?.palm ?? new THREE.Vector3(0.31, 0.98 + 0.58 * st.u, 0.35 + 0.32 * st.u)
+   const tR = right?.palm ?? new THREE.Vector3(-0.31, 0.98 + 0.58 * st.u, 0.35 + 0.32 * st.u)
+   const leftPole = new THREE.Vector3(0.46, -0.22, -0.18)
+   const rightPole = new THREE.Vector3(-0.46, -0.22, -0.18)
+   const eHL = (left && solvePressGrip(athlete, 'Left', left.rotation, tL, leftPole))
+    ?? solveArmPalm(athlete, 'Left', tL, leftPole, 'pronated')
+   const eHR = (right && solvePressGrip(athlete, 'Right', right.rotation, tR, rightPole))
+    ?? solveArmPalm(athlete, 'Right', tR, rightPole, 'pronated')
    st.travelPoint = tL.clone().add(tR).multiplyScalar(0.5)
    st.contactErrorsMm = { leftHand: eHL, rightHand: eHR, leftFoot: eFL, rightFoot: eFR }
    return st

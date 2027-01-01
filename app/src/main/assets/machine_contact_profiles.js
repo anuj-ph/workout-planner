@@ -47,7 +47,7 @@
    id: 'lying_incline_chest_press_machine',
    kind: 'gym3d_press',
    facingYaw: 0,
-   male:   { hipsX: 0, seatOffY: 0.13, hipsZOff: 0.06, spineLeanX: -24, footX: 0.22, footZOff: 0.46, pressMin: 0.0, pressMax: 0.92 },
+   male:   { hipsX: 0, seatOffY: 0.13, hipsZOff: 0.06, spineLeanX: -24, footX: 0.22, footZOff: 0.46, pressMin: 0.0, pressMax: 0.80 },
    female: { hipsX: 0, seatOffY: 0.12, hipsZOff: 0.08, spineLeanX: -24, footX: 0.19, footZOff: 0.42, pressMin: 0.0, pressMax: 0.88 },
    cam: [0.76, 0.20, 2.95, 0.98]
   },
