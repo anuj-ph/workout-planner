@@ -98,8 +98,9 @@
    id: 'seated_row',
    kind: 'gym3d_row',
    facingYaw: 0,
-   male:   { seatOffY: 0.14, hipsZOff: 0.04, rowMin: 0.05, rowMax: 0.90, footX: 0.22 },
-   female: { seatOffY: 0.13, hipsZOff: 0.06, rowMin: 0.05, rowMax: 0.86, footX: 0.19 },
+   // The fully open lever is beyond arm reach with the chest supported.
+   male:   { seatOffY: 0.14, hipsZOff: 0.04, rowMin: 0.50, rowMax: 0.94, footX: 0.105 },
+   female: { seatOffY: 0.13, hipsZOff: 0.06, rowMin: 0.57, rowMax: 0.94, footX: 0.095 },
    cam: [0.78, 0.18, 2.95, 0.96]
   },
   t_bar_row: {

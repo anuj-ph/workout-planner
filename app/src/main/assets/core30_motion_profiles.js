@@ -425,9 +425,14 @@
    placeRoot(athlete, seatC.x, seatTop + cal.seatOffY, seatC.z + cal.hipsZOff, 0)
    applySpineLean(athlete, 14 - 4 * st.u, 0, 0)
 
-   // Feet rest comfortably forward on frame/floor
-   const eFL = solveLegSole(athlete, 'Left',  new THREE.Vector3(seatC.x + cal.footX, 0.12, seatC.z + 0.44), new THREE.Vector3(0.05, 0.16, 0.46))
-   const eFR = solveLegSole(athlete, 'Right', new THREE.Vector3(seatC.x - cal.footX, 0.12, seatC.z + 0.44), new THREE.Vector3(-0.05, 0.16, 0.46))
+   // The feet rest on the raised tread between the seat and the arms.
+   const treadBox = boxFromCached(machine, 'row_tread', nm => /^frame \(tread\)$/i.test(nm))
+   const support = treadBox ? treadBox.getCenter(new THREE.Vector3())
+    : new THREE.Vector3(seatC.x, 0.37, 0.01)
+   const eFL = solveLegSole(athlete, 'Left',
+    new THREE.Vector3(support.x + cal.footX, support.y, support.z), new THREE.Vector3(0.05, 0.16, 0.46))
+   const eFR = solveLegSole(athlete, 'Right',
+    new THREE.Vector3(support.x - cal.footX, support.y, support.z), new THREE.Vector3(-0.05, 0.16, 0.46))
 
    // Facing +Z: athlete Left = +X ('right arm (foam)'), athlete Right = -X ('left arm (foam)')
    const posXBox = boxFromCached(machine, 'r_arm_foam', nm => /right arm \(foam\)/i.test(nm))
