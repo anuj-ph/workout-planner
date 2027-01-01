@@ -3,10 +3,10 @@
 All assets and tools used in Workout Planner Core-30 are strictly free and open-source.
 
 ## 1. Clothed Rigged Athletes (Currently Bundled)
-- **Files:** `app/src/main/assets/3d/characters/athlete_male.gltf` (+ `athlete_male_buffer_00..07.bin`), `app/src/main/assets/3d/characters/athlete_female.glb`
+- **Files:** `app/src/main/assets/3d/characters/athlete_male.gltf` (+ `athlete_male_buffer_00..07.bin`)
 - **Source:** MakeHuman / Ara 3D Gen (`https://github.com/Jijjy/humanoid-maker`)
 - **Licence:** CC0 1.0 Universal (Public Domain Dedication — Data Collection AB, Joel Palmius, Jonas Hauquier). Base repo acknowledges CMU Graphics Lab Motion Capture Database (NSF EIA-0196217).
-- **Status:** Active 69-bone clothed rigs audited across all 60 Core-30 cases.
+- **Status:** The app ships one 69-bone clothed rig.
 
 ## 2. Blender + MPFB2 Authoring Pipeline (Replacement Rig Tooling)
 - **Files:** `tools/blender_mpfb2/build_athletes.py`, `tools/blender_mpfb2/validate_glb.py`, `tools/blender_mpfb2/README.md`

@@ -2,7 +2,6 @@
 /**
  * Core-30 Independent Movement Audit Harness
  * - Serves app/src/main/assets locally (offline, blocks external hosts)
- * - Reuses active ThreeAssetStage via setRigOptions({ gender }) across male -> female
  * - Hard internal watchdog + clean server/browser teardown + explicit process.exit()
  * - Evaluates numerical metrics (contact error, cycle travel, clipping, loop seam, joint limits)
  * - Optionally renders annotated contact sheets (ImageMagick DejaVuSans-Bold)
@@ -57,7 +56,7 @@ function parseArgs(argv) {
   clipsOnly: false,
   ids: null,
   range: null,
-  genders: ['male', 'female'],
+  genders: ['male'],
   verbose: false
  }
  for (const arg of argv.slice(2)) {
@@ -73,6 +72,9 @@ function parseArgs(argv) {
   } else if (arg.startsWith('--genders=')) {
    opts.genders = arg.slice(10).split(',').map(s => s.trim()).filter(Boolean)
   }
+ }
+ if (opts.genders.length !== 1 || opts.genders[0] !== 'male') {
+  throw new Error('The shipped app supports only --genders=male.')
  }
  return opts
 }
@@ -165,7 +167,7 @@ export function regenerateOutputs(manifest, db) {
 
  for (const ex of manifest.exercises) {
   const exId = exIdOf(ex)
-  for (const gender of ['male', 'female']) {
+  for (const gender of ['male']) {
    const key = `${exId}__${gender}`
    const r = db.cases[key] || {}
    const numStatus = r.numericalStatus || 'PENDING'
@@ -203,7 +205,7 @@ export function regenerateOutputs(manifest, db) {
   'CORE-30 INDEPENDENT MOVEMENT AUDIT REPORT',
   `Generated: ${new Date().toISOString()}`,
   `Runtime environment: Headless Chromium (SwiftShader WebGL). Android WebView / physical device runtime: UNVERIFIED.`,
-  `Total cases: ${manifest.exercises.length * 2} (30 exercises x male & female)`,
+  `Total cases: ${manifest.exercises.length} (one shipped athlete)`,
   `Numerical summary: PASS=${numPass}, FAIL=${numFail}, PENDING=${60 - numPass - numFail}`,
   `Visual review summary: PASS=${visPass}, FAIL=${visFail}, UNVERIFIED=${visUnverified}`,
   'Note: Numerical PASS never implies Visual PASS. Visual status is recorded only after inspecting rendered sheets/clips.',
@@ -352,17 +354,10 @@ async function run() {
     const key = `${exId}__${gender}`
     const prev = db.cases[key] || {}
 
-    if (gi === 0) {
-     await page.evaluate(({ id, name, gender }) => {
-      if (typeof window.closeAllModals === 'function') window.closeAllModals()
-      window.openGuideModal({ exerciseId: id, name, gender, paused: true })
-     }, { id: exId, name: ex.displayName, gender })
-    } else {
-     await page.evaluate(gender => {
-      const st = window.__core30ActiveStage
-      if (st && typeof st.setRigOptions === 'function') st.setRigOptions({ gender })
-     }, gender)
-    }
+    await page.evaluate(({ id, name }) => {
+     if (typeof window.closeAllModals === 'function') window.closeAllModals()
+     window.openGuideModal({ exerciseId: id, name, paused: true })
+    }, { id: exId, name: ex.displayName })
 
     await page.waitForFunction(({ expectedId, expectedGender }) => {
      const st = window.__core30ActiveStage

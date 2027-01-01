@@ -12,23 +12,8 @@
   "characters": {
     "male": {
       "id": "athlete_male",
-      "label": "Male Athlete (MakeHuman / MPFB Rigged GLB)",
-      "path": "3d/characters/athlete_male.glb",
-      "rigStandard": "MPFB2 / GameEngine / Mixamo",
-      "boneAliases": {
-        "hips": ["pelvis", "Hips", "mixamorigHips", "root"],
-        "spine": ["spine_01", "Spine", "mixamorigSpine"],
-        "chest": ["spine_03", "Spine2", "mixamorigSpine2"],
-        "leftHand": ["hand_l", "LeftHand", "mixamorigLeftHand"],
-        "rightHand": ["hand_r", "RightHand", "mixamorigRightHand"],
-        "leftFoot": ["foot_l", "LeftFoot", "mixamorigLeftFoot"],
-        "rightFoot": ["foot_r", "RightFoot", "mixamorigRightFoot"]
-      }
-    },
-    "female": {
-      "id": "athlete_female",
-      "label": "Female Athlete (MakeHuman / MPFB Rigged GLB)",
-      "path": "3d/characters/athlete_female.glb",
+      "label": "Male Athlete (MakeHuman / MPFB Rigged glTF)",
+      "path": "3d/characters/athlete_male.gltf",
       "rigStandard": "MPFB2 / GameEngine / Mixamo",
       "boneAliases": {
         "hips": ["pelvis", "Hips", "mixamorigHips", "root"],

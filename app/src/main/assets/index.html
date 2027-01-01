@@ -610,7 +610,6 @@ function openGuideModal(opts){
  const lookupName=opts.exerciseId||opts.name
  const guide=getExerciseGuide(lookupName,opts.type)
  let curSpeed=opts.speed||1, curPaused=!!opts.paused
- let curGender=opts.gender||'male'
  let curEngineMode=opts.engineMode==='legacy'?'legacy':'core30'
  const showDevCompare=/[?&]devCompare=1\b/.test(String(window.location&&window.location.search||''))
  const fKey=favKey(guide.title,guide.rig)
@@ -651,10 +650,6 @@ function openGuideModal(opts){
     +'<div class="three-stage-wrap">'
      +'<canvas class="three-asset-canvas" aria-label="Interactive 3D exercise demonstration"></canvas>'
      +'<div class="three-loader" role="status" aria-live="polite"><span class="three-spinner" aria-hidden="true"></span><span>Loading 3D scene…</span></div>'
-    +'</div>'
-    +'<div class="gender-row" role="group" aria-label="Athlete model">'
-     +'<button type="button" class="gender-chip'+(curGender==='male'?' active':'')+'" aria-pressed="'+(curGender==='male'?'true':'false')+'" data-gender="male">Male</button>'
-     +'<button type="button" class="gender-chip'+(curGender==='female'?' active':'')+'" aria-pressed="'+(curGender==='female'?'true':'false')+'" data-gender="female">Female</button>'
     +'</div>'
     +devToggleHtml
     +'<div class="stage-cam-row" role="group" aria-label="Camera angle">'
@@ -710,7 +705,6 @@ function openGuideModal(opts){
   }
  }
 
- const genderBtns=box.querySelectorAll('.gender-chip[data-gender]')
  const engineBtns=box.querySelectorAll('.gender-chip[data-engine]')
  const camPresetBtns=box.querySelectorAll('.cam-chip[data-yaw]')
  const resetCamBtn=box.querySelector('.cam-chip[data-reset]')
@@ -718,9 +712,6 @@ function openGuideModal(opts){
  const speedBtns=box.querySelectorAll('.transport-row button[data-speed]')
  const scrubEl=box.querySelector('.stage-scrubber')
 
- function syncGenderChips(){
-  genderBtns.forEach(b=>{const on=b.dataset.gender===curGender;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false')})
- }
  function syncPlaybackUI(){
   playBtn.classList.toggle('is-paused',curPaused)
   playBtn.setAttribute('aria-pressed',curPaused?'true':'false')
@@ -736,14 +727,6 @@ function openGuideModal(opts){
   camPresetBtns.forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')})
  }
 
- genderBtns.forEach(btn=>{
-  btn.onclick=()=>{
-   if(btn.dataset.gender===curGender)return
-   curGender=btn.dataset.gender
-   syncGenderChips()
-   if(stage)stage.setRigOptions({gender:curGender})
-  }
- })
  engineBtns.forEach(btn=>{
   btn.onclick=()=>{
    if(btn.dataset.engine===curEngineMode)return
@@ -781,7 +764,6 @@ function openGuideModal(opts){
  ensureThreeBundlesLoaded().then(()=>{
   if(closed)return
   stage=new ThreeAssetStage(box.querySelector('.modal-stage'),demoSpec,{
-   gender:curGender,
    speed:curSpeed,
    paused:curPaused,
    engineMode:curEngineMode,
@@ -1581,8 +1563,8 @@ function openCreditsModal(){
    +'<code>Source: https://vinish.dev/free-3d-models/premium-gym-machines · Licence: https://creativecommons.org/licenses/by/4.0/</code>'
   +'</div>'
   +'<div class="credit-card">'
-   +'<h3>Clothed Rigged Athletes (Male &amp; Female)</h3>'
-   +'<p><strong>Assets:</strong> <code>athlete_male.gltf</code> &amp; <code>athlete_female.glb</code> — 69-bone MakeHuman-derived Ara 3D Gen exports with full athletic clothing shader &amp; muscle highlight.</p>'
+   +'<h3>Clothed Rigged Athlete</h3>'
+   +'<p><strong>Assets:</strong> <code>athlete_male.gltf</code> — a 69-bone MakeHuman-derived Ara 3D Gen export with full athletic clothing shader &amp; muscle highlight.</p>'
    +'<p><strong>Licence:</strong> CC0 1.0 Universal (Public Domain Dedication — Data Collection AB, Joel Palmius, Jonas Hauquier). Base repository acknowledges motion capture data from mocap.cs.cmu.edu (NSF EIA-0196217).</p>'
    +'<code>Source: https://github.com/Jijjy/humanoid-maker · Licence: https://creativecommons.org/publicdomain/zero/1.0/</code>'
   +'</div>'

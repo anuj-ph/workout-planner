@@ -5,7 +5,7 @@
  * regenerates Core-30-audit-results.csv, CORE30_AUDIT_REPORT.txt, and review/core30/index.html.
  *
  * Usage:
- *   node scripts/record_visual_review.mjs <exerciseId> <male|female|both> <PASS|FAIL|UNVERIFIED> "<notes>"
+ *   node scripts/record_visual_review.mjs <exerciseId> <male> <PASS|FAIL|UNVERIFIED> "<notes>"
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -17,8 +17,8 @@ const RESULTS_JSON = path.join(ROOT, 'review', 'core30', 'audit_results.json')
 
 const [exerciseId, genderArg, statusArg, ...noteParts] = process.argv.slice(2)
 const status = (statusArg || '').toUpperCase()
-if (!exerciseId || !genderArg || !['PASS', 'FAIL', 'UNVERIFIED'].includes(status)) {
- console.error('Usage: node scripts/record_visual_review.mjs <exerciseId> <male|female|both> <PASS|FAIL|UNVERIFIED> "<notes>"')
+if (!exerciseId || genderArg !== 'male' || !['PASS', 'FAIL', 'UNVERIFIED'].includes(status)) {
+ console.error('Usage: node scripts/record_visual_review.mjs <exerciseId> <male> <PASS|FAIL|UNVERIFIED> "<notes>"')
  process.exit(1)
 }
 
@@ -34,7 +34,7 @@ const db = fs.existsSync(RESULTS_JSON)
  ? JSON.parse(fs.readFileSync(RESULTS_JSON, 'utf8'))
  : { updatedAt: null, cases: {} }
 
-const genders = genderArg === 'both' ? ['male', 'female'] : [genderArg]
+const genders = ['male']
 const notes = noteParts.join(' ').trim()
 
 for (const g of genders) {

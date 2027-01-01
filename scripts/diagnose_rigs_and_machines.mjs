@@ -65,11 +65,10 @@ const report = await page.evaluate(async () => {
     size: v3(b.getSize(new THREE.Vector3()))
   } : null
 
-  // 1. Diagnose male & female rigs
+  // 1. Diagnose the shipped rig
   const rigs = {}
   for (const [gender, rel] of [
-    ['male', '/assets/3d/characters/athlete_male.gltf'],
-    ['female', '/assets/3d/characters/athlete_female.glb']
+    ['male', '/assets/3d/characters/athlete_male.gltf']
   ]) {
     const gltf = await loader.loadAsync(rel)
     gltf.scene.updateMatrixWorld(true)
@@ -317,9 +316,7 @@ const outPath = path.join(OUT_DIR, 'diagnostics_rigs_machines.json')
 fs.writeFileSync(outPath, JSON.stringify(report, null, 2))
 console.log('Wrote diagnostics to', outPath)
 console.log('MALE measurements:', JSON.stringify(report.rigs.male.measurements))
-console.log('FEMALE measurements:', JSON.stringify(report.rigs.female.measurements))
 console.log('MALE clips:', JSON.stringify(report.rigs.male.animationClips))
-console.log('FEMALE clips:', JSON.stringify(report.rigs.female.animationClips))
 console.log('Machines inspected:', Object.keys(report.machines).length)
 
 await browser.close()

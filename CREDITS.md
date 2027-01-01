@@ -20,7 +20,7 @@ Covers 68 parametric commercial gym pieces (selectorized & plate-loaded machines
 
 ## 3D Human Athlete Rigs — MakeHuman / Ara 3D Gen (CC0 1.0)
 License: Creative Commons Zero (CC0 1.0 Public Domain)  
-Bundled 69-bone rigged male and female athletes (`athlete_male.gltf`, `athlete_female.glb`) wearing full-coverage athletic clothing with subtle dynamic green muscle activation highlighting.
+A bundled 69-bone rigged male athlete (`athlete_male.gltf`) wearing full-coverage athletic clothing with subtle dynamic green muscle activation highlighting.
 
 ## Studio HDRI Lighting — Poly Haven (CC0 1.0)
 Asset: Pav Studio 03 (1K HDR)  

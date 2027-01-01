@@ -1,9 +1,8 @@
 /* ============================================================================
    THREE.JS PRODUCTION 3D EXERCISE PIPELINE (v1.0-rc1)
    Powers ALL 596 exercises offline via Three.js r170:
-   - Clothed Athlete Rig (MakeHuman / Ara 3D Gen, CC0): 69-bone male & female
-     (both wearing full-coverage athletic clothing) + subtle green muscle
-     activation highlight + exact 0.0 mm Chest Press IK sync.
+   - Clothed Athlete Rig (MakeHuman / Ara 3D Gen, CC0): 69-bone athlete
+     with full-coverage athletic clothing, muscle highlighting and machine IK.
    - 3D Gym Equipment (devteamdrew/gym3d, MIT — all 69 models + Vinish.Dev
      chest-press.glb, CC BY 4.0) styled in sleek all-black commercial finish.
    - 1K Studio HDRI lighting (Poly Haven Pav Studio 03, CC0).
@@ -28,12 +27,6 @@ const SHARED_CHARACTERS={
   label:'Male Clothed Athlete (69-bone)',
   path:'3d/characters/athlete_male.gltf',
   companionFiles:MALE_CHAR_BUFFERS
- },
- female:{
-  id:'athlete_female',
-  label:'Female Clothed Athlete (69-bone)',
-  path:'3d/characters/athlete_female.glb',
-  companionFiles:[]
  }
 }
 
@@ -967,7 +960,7 @@ class ThreeAssetStage{
  constructor(container,exerciseSpec,opts={}){
   this.container=container
   this.spec=exerciseSpec
-  this.gender=opts.gender||'male'
+  this.gender='male'
   this.speed=opts.speed||1
   this.paused=!!opts.paused
   this.engineMode=opts.engineMode||'core30'
@@ -1163,17 +1156,17 @@ class ThreeAssetStage{
 
  async _loadAndMountCharacter(seq){
   const spec=this.spec
-  const ch=spec.characters[this.gender]||spec.characters.male
+  const ch=spec.characters.male
   const charRes=await ThreeAssetLibrary.loadGLB(ch.id,ch.label,ch.path,ch.companionFiles)
   if(this.disposed||seq!==this._swapSeq)return false
 
   this._disposeCharacter()
   this.cycleDuration=this.baseCycleDuration
 
-  // Sync seat height on Chest Press machine when switching male/female
+  // Keep the chest press seat aligned with the shipped athlete.
   if(this.machineRoot){
    const seatNode=this.machineRoot.getObjectByName('Seat')
-   if(seatNode)seatNode.position.y=(this.gender==='female')?0.47:0.46
+   if(seatNode)seatNode.position.y=0.46
   }
 
   if(!charRes||!charRes.ok){
@@ -1190,26 +1183,6 @@ class ThreeAssetStage{
   this.rigController=new ChestPressRigController(this.characterRoot,this.gender)
 
   return true
- }
-
- async setRigOptions(opts={}){
-  if(this.disposed)return
-  const nextGender=opts.gender||this.gender
-  if(nextGender===this.gender&&this.characterRoot)return
-  this.gender=nextGender
-  const seq=++this._swapSeq
-  this._setLoader(true,'Switching 3D model…')
-  if(this.statusEl){this.statusEl.hidden=true;this.statusEl.innerHTML=''}
-  const ok=await this._loadAndMountCharacter(seq)
-  if(this.disposed||seq!==this._swapSeq)return
-  if(ok){
-   if(typeof attachAthleteToMachine==='function'){
-    this.attachment=attachAthleteToMachine(this.rigController,this.machineRoot,this.spec.exerciseConfig||this.spec,this.secondaryMachineRoot)
-   }
-   this._setLoader(false)
-   this._updateFrame((this.cycleTime%this.cycleDuration)/this.cycleDuration,0)
-   if(this.renderer&&this.scene&&this.camera)this.renderer.render(this.scene,this.camera)
-  }
  }
 
  async loadAssets(){
@@ -1262,7 +1235,7 @@ class ThreeAssetStage{
 
      if(eq.kind==='glb_chest_press'){
       const seatNode=this.machineRoot.getObjectByName('Seat')
-      if(seatNode)seatNode.position.y=(this.gender==='female')?0.47:0.46
+      if(seatNode)seatNode.position.y=0.46
       this.pressArmsNode=this.machineRoot.getObjectByName('Press_Arms')
       if(this.pressArmsNode){
        this.handleLeftSocket=new THREE.Object3D(); this.handleLeftSocket.position.set(0.345,-0.800,0.305); this.pressArmsNode.add(this.handleLeftSocket)

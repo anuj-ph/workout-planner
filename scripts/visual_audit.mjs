@@ -11,6 +11,7 @@ const ASSETS_DIR = path.resolve('app/src/main/assets')
 const OUT_DIR = path.resolve('visual_audit')
 const TAG = process.argv[2] || 'baseline'
 const GENDER = process.argv[3] || 'male'
+if (GENDER !== 'male') throw new Error('The shipped app supports only the male athlete.')
 const SHEET_FILTER = process.argv[4] ? Number(process.argv[4]) : null
 
 fs.mkdirSync(OUT_DIR, { recursive: true })

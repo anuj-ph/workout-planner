@@ -2,8 +2,7 @@
 
 Place production-ready binary assets into these exact folders inside `app/src/main/assets/3d/`:
 
-- `characters/athlete_male.glb` — MakeHuman / MPFB2 rigged male character (continuous skinned mesh + PBR textures)
-- `characters/athlete_female.glb` — MakeHuman / MPFB2 rigged female character (continuous skinned mesh + PBR textures)
+- `characters/athlete_male.gltf` — MakeHuman / MPFB2 rigged male character (continuous skinned mesh, PBR textures and eight companion buffers)
 - `machines/ab_crunch_machine.glb` — Independently reusable Ab Crunch Machine GLB with named sockets & pivots:
   - Sockets: `Socket_Seat`, `Socket_Backrest`, `Socket_HandleLeft`, `Socket_HandleRight`, `Socket_FootrestLeft`, `Socket_FootrestRight`, `Socket_CableArm`, `Socket_CablePulley`, `Socket_CableStack`
   - Mechanical nodes: `Pivot_CrunchArm`, `Node_WeightStack`, `Node_PulleyTop`, `Node_PulleyCam`
