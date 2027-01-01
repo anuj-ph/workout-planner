@@ -38,7 +38,8 @@
    id: 'seated_chest_press_machine',
    kind: 'glb_chest_press',
    facingYaw: 0,
-   male:   { seatNodeY: 0.46, hipsX: 0, hipsY: 0.668, hipsZ: 0.026, tStart: 0.0, tPeak: 0.72, footX: 0.188, footZ: 0.485, elbowX: 0.64 },
+   // Stop the machine clip before the handles exceed the shipped athlete’s reach.
+   male:   { seatNodeY: 0.46, hipsX: 0, hipsY: 0.668, hipsZ: 0.026, tStart: 0.0, tPeak: 0.53, footX: 0.188, footZ: 0.485, elbowX: 0.64 },
    female: { seatNodeY: 0.47, hipsX: 0, hipsY: 0.676, hipsZ: 0.135, tStart: 0.0, tPeak: 0.72, footX: 0.172, footZ: 0.465, elbowX: 0.56 },
    cam: [0.68, 0.18, 2.75, 0.96]
   },

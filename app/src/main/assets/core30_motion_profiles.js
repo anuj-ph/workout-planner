@@ -131,6 +131,46 @@
   return err
  }
 
+ // Align the palm and fingers in the moving handle's frame, including wrist roll.
+ function solveChestPressGrip(athlete, side, socket, poleOffset) {
+  const b = athlete.bones
+  const hand = b[side + 'Hand']
+  const index = b[side + 'HandIndex1']
+  const middle = b[side + 'HandMiddle1']
+  const pinky = b[side + 'HandPinky1']
+  if (!hand || !index || !middle || !pinky) return null
+
+  const along = middle.position.clone().normalize()
+  const across = index.position.clone().sub(pinky.position)
+  across.addScaledVector(along, -across.dot(along)).normalize()
+  const localBasis = new THREE.Matrix4().makeBasis(across, along, across.clone().cross(along))
+  const handleRotation = socket.getWorldQuaternion(new THREE.Quaternion())
+  const gripAcross = new THREE.Vector3(side === 'Left' ? -1 : 1, 0, 0).applyQuaternion(handleRotation)
+  const gripForward = new THREE.Vector3(0, 0, 1).applyQuaternion(handleRotation)
+  const gripBasis = new THREE.Matrix4().makeBasis(gripAcross, gripForward, gripAcross.clone().cross(gripForward))
+  const handWorld = new THREE.Quaternion().setFromRotationMatrix(gripBasis.multiply(localBasis.invert()))
+  const palmTarget = socket.localToWorld(new THREE.Vector3(0, 0.019, -0.012))
+  const wristTarget = palmTarget.clone().sub(middle.position.clone().multiplyScalar(0.55).applyQuaternion(handWorld))
+  const arm = b[side + 'Arm'], forearm = b[side + 'ForeArm']
+  const left = side === 'Left'
+  const pole = arm.getWorldPosition(new THREE.Vector3()).add(poleOffset)
+  athlete.solveTwoBoneIK(arm, forearm, hand,
+   left ? athlete.lengths.lUpperArm : athlete.lengths.rUpperArm,
+   left ? athlete.lengths.lForeArm : athlete.lengths.rForeArm, wristTarget, pole)
+  hand.quaternion.copy(hand.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(handWorld))
+  hand.updateMatrixWorld(true)
+
+  // Bend toward the bar in its frame so both hands close in the same direction.
+  const flexAxis = new THREE.Vector3(1, 0, 0).applyQuaternion(handleRotation)
+  for (const finger of ['Index', 'Middle', 'Ring', 'Pinky']) {
+   for (const [joint, angle] of [[1, 28], [2, 65], [3, 50]]) {
+    const bone = b[side + 'Hand' + finger + joint]
+    if (bone) athlete.applyWorldDelta(bone, new THREE.Quaternion().setFromAxisAngle(flexAxis, THREE.MathUtils.degToRad(angle)))
+   }
+  }
+  return athlete.getPalmWorldPosition(side).distanceTo(palmTarget) * 1000
+ }
+
  function solveLegSole(athlete, side, targetWorld, kneePoleOffsetLocal) {
   const b = athlete.bones
   const hip = b[side + 'UpLeg']
@@ -210,8 +250,13 @@
     ctx.handleLeftSocket.getWorldPosition(lW)
     ctx.handleRightSocket.getWorldPosition(rW)
    }
-   const eHL = solveArmPalm(athlete, 'Left',  lW, new THREE.Vector3(cal.elbowX, -0.18 + 0.08 * st.u, -0.22 + 0.16 * st.u), 'pronated')
-   const eHR = solveArmPalm(athlete, 'Right', rW, new THREE.Vector3(-cal.elbowX, -0.18 + 0.08 * st.u, -0.22 + 0.16 * st.u), 'pronated')
+   const leftPole = new THREE.Vector3(cal.elbowX, -0.18 + 0.08 * st.u, -0.22 + 0.16 * st.u)
+   const rightPole = leftPole.clone()
+   rightPole.x *= -1
+   const eHL = (ctx.handleLeftSocket && solveChestPressGrip(athlete, 'Left', ctx.handleLeftSocket, leftPole))
+    ?? solveArmPalm(athlete, 'Left', lW, leftPole, 'pronated')
+   const eHR = (ctx.handleRightSocket && solveChestPressGrip(athlete, 'Right', ctx.handleRightSocket, rightPole))
+    ?? solveArmPalm(athlete, 'Right', rW, rightPole, 'pronated')
    st.travelPoint = lW.clone().add(rW).multiplyScalar(0.5)
    st.contactErrorsMm = { leftHand: eHL, rightHand: eHR, leftFoot: eFL, rightFoot: eFR }
    return st
