@@ -1145,7 +1145,7 @@ function buildBackupPayload(){
  return JSON.stringify({
   app:'Workout Trainer',
   schemaVersion:1,
-  appVersion:'1.1',
+  appVersion:'1.2-rc1',
   exportedAt:new Date().toISOString(),
   data:{
    templates,
@@ -1537,7 +1537,7 @@ function renderHome(){
    +'</button>'
   +'</div>'
   +(todayPlan?'<div class="home-summary"><div><small>Today’s Plan</small><strong>'+escapeText(todayPlan.title)+'</strong><p>'+todayPlan.items.length+' exercises · '+count(todayPlan)+' / '+total(todayPlan)+' sets</p></div><button type="button" onclick="day=new Date();go(\'log\')">Continue</button></div>':'')
-  +'<div class="home-footer"><span>Workout Trainer · v1.1</span><button type="button" class="credits-link" onclick="openCreditsModal()">3D Asset Credits &amp; Licences</button></div>'
+  +'<div class="home-footer"><span>Workout Trainer · v1.2-rc1</span><button type="button" class="credits-link" onclick="openCreditsModal()">3D Asset Credits &amp; Licences</button></div>'
 }
 
 function openCreditsModal(){

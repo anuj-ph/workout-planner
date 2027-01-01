@@ -59,6 +59,10 @@ jobs:
             TAG="v${REL_VER}"
           fi
           TITLE="$TAG"
+          RELEASE_FLAGS=()
+          if [[ "$VERSION" =~ -rc[0-9]+$ ]]; then
+            RELEASE_FLAGS+=(--prerelease)
+          fi
 
           APK_SRC=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
           AAB_SRC=$(ls app/build/outputs/bundle/release/*.aab | head -n 1)
@@ -68,7 +72,7 @@ jobs:
           cp "$APK_SRC" "$APK_OUT"
           cp "$AAB_SRC" "$AAB_OUT"
 
-          gh release create "$TAG" "$APK_OUT" "$AAB_OUT" \
+          gh release create "$TAG" "$APK_OUT" "$AAB_OUT" "${RELEASE_FLAGS[@]}" \
             --target "$COMMIT_SHA" \
             --title "$TITLE" \
             --generate-notes
