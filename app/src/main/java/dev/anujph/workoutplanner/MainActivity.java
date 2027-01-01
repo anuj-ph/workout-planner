@@ -420,7 +420,10 @@ public class MainActivity extends Activity {
                 + "\n" + readAssetText("equipment_registry.js")
                 + "\n" + readAssetText("muscle_exercise_library.js")
                 + "\n" + readAssetText("gym3d_procedural_props.js")
+                + "\n" + readAssetText("core30_manifest.js")
                 + "\n" + readAssetText("exercise_model_map.js")
+                + "\n" + readAssetText("machine_contact_profiles.js")
+                + "\n" + readAssetText("core30_motion_profiles.js")
                 + "\n" + readAssetText("exercise_rig_controller.js")
                 + "\n" + readAssetText("three_asset_pipeline.js");
         String catalog = readAssetText("catalog_part2.js") + "\n" + readAssetText("catalog_part1.js");

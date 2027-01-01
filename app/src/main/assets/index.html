@@ -396,22 +396,15 @@ let libLimit=60
 let day=new Date()
 
 const SORT_OPTIONS=[
- {id:'all',label:'All'},
+ {id:'all',label:'Curated'},
  {id:'az',label:'A to Z'},
- {id:'muscle',label:'Muscle Group'},
- {id:'stretches',label:'Stretches'}
+ {id:'muscle',label:'Muscle Group'}
 ]
 const FILTER_OPTIONS=[
- {id:'all',label:'All'},
- {id:'muscle',label:'Muscle Group'},
- {id:'stretches',label:'Stretches'},
- {id:'az',label:'A to Z'},
- {id:'Machines',label:'Machines'},
- {id:'Cables',label:'Cables'},
- {id:'Free Weights',label:'Free Weights'},
- {id:'Bodyweight',label:'Bodyweight'},
- {id:'Swiss Ball & TRX',label:'Swiss Ball & TRX'},
- {id:'Cardio',label:'Cardio'}
+ {id:'all',label:'All (30)'},
+ {id:'Strength',label:'Strength (20)'},
+ {id:'Stretches',label:'Stretches (6)'},
+ {id:'Cardio',label:'Cardio (4)'}
 ]
 const exercise=(name='',sets=3,reps=10,icon='')=>({name,sets,reps,icon,checked:[]})
 
@@ -424,10 +417,38 @@ const plans=loadJSON('plans',{})
 const templates=loadJSON('templates',[])
 const favourites=loadJSON('favourites',[])
 
+const WT_SCHEMA_VERSION=2
+function migrateAppStorage(){
+ const curVer=Number(localStorage.getItem('wt_schema_version')||0)
+ if(curVer>=WT_SCHEMA_VERSION)return false
+ // Idempotent normalization: preserve all user logs, templates & favourites (including 566 legacy items)
+ Object.keys(plans).forEach(k=>{
+  const p=plans[k]
+  if(!p||!Array.isArray(p.items))return
+  p.items.forEach(item=>{
+   if(!item||!item.name)return
+   const entry=typeof resolveCatalogEntry==='function'?resolveCatalogEntry(item.name):null
+   if(entry&&entry.isCore30)item.exerciseId=entry.exerciseId
+  })
+ })
+ templates.forEach(t=>{
+  if(!t||!Array.isArray(t.items))return
+  t.items.forEach(item=>{
+   if(!item||!item.name)return
+   const entry=typeof resolveCatalogEntry==='function'?resolveCatalogEntry(item.name):null
+   if(entry&&entry.isCore30)item.exerciseId=entry.exerciseId
+  })
+ })
+ localStorage.setItem('wt_schema_version',String(WT_SCHEMA_VERSION))
+ return true
+}
+migrateAppStorage()
+
 function persistAll(){
  localStorage.setItem('plans',JSON.stringify(plans))
  localStorage.setItem('templates',JSON.stringify(templates))
  localStorage.setItem('favourites',JSON.stringify(favourites))
+ localStorage.setItem('wt_schema_version',String(WT_SCHEMA_VERSION))
 }
 function save(){persistAll();render()}
 
@@ -586,9 +607,12 @@ function closeAllModals(){
 }
 
 function openGuideModal(opts){
- const guide=getExerciseGuide(opts.name,opts.type)
+ const lookupName=opts.exerciseId||opts.name
+ const guide=getExerciseGuide(lookupName,opts.type)
  let curSpeed=opts.speed||1, curPaused=!!opts.paused
  let curGender=opts.gender||'male'
+ let curEngineMode=opts.engineMode==='legacy'?'legacy':'core30'
+ const showDevCompare=/[?&]devCompare=1\b/.test(String(window.location&&window.location.search||''))
  const fKey=favKey(guide.title,guide.rig)
  const fav=isFav(fKey)
 
@@ -604,8 +628,18 @@ function openGuideModal(opts){
  const subtitle=opts.subtitle||(guide.muscle+' · '+guide.equipment)
  const demoSpec=getThreeAssetDemoSpec(guide)
  const cam=demoSpec&&demoSpec.anim&&demoSpec.anim.cam?demoSpec.anim.cam:[0.72,0.18,3.0,0.92]
+ const fmtMus=m=>String(m||'').replace(/_/g,' ').replace(/\b\w/g,s=>s.toUpperCase())
+ const primList=(guide.primaryMuscles&&guide.primaryMuscles.length)?guide.primaryMuscles.map(fmtMus).join(', '):guide.muscle
+ const secList=(guide.secondaryMuscles&&guide.secondaryMuscles.length)?guide.secondaryMuscles.map(fmtMus).join(', '):''
+ const legacyTag=guide.isLegacy?' <span class="tag-pill" style="font-size:11px;margin-left:6px">Legacy</span>':''
+ const devToggleHtml=showDevCompare
+  ?('<div class="gender-row" role="group" aria-label="Motion engine compare" style="margin-top:6px">'
+   +'<button type="button" class="gender-chip'+(curEngineMode==='core30'?' active':'')+'" data-engine="core30">Core-30</button>'
+   +'<button type="button" class="gender-chip'+(curEngineMode==='legacy'?' active':'')+'" data-engine="legacy">Legacy</button>'
+   +'</div>')
+  :''
 
- box.innerHTML='<div class="row"><div class="name"><h2>'+escapeText(guide.title)+'</h2><small>'+escapeText(subtitle)+'</small></div>'
+ box.innerHTML='<div class="row"><div class="name"><h2>'+escapeText(guide.title)+legacyTag+'</h2><small>'+escapeText(subtitle)+'</small></div>'
   +'<button type="button" class="fav-btn'+(fav?' is-fav':'')+'" aria-pressed="'+(fav?'true':'false')+'" aria-label="'+(fav?'Remove from favourites':'Add to favourites')+'">'+(fav?ICONS.heartFilled:ICONS.heartOutline)+'</button>'
   +'<button type="button" class="soft-btn" id="guideCloseBtn">Close</button></div>'
   +'<div class="guide-layout">'
@@ -622,6 +656,7 @@ function openGuideModal(opts){
      +'<button type="button" class="gender-chip'+(curGender==='male'?' active':'')+'" aria-pressed="'+(curGender==='male'?'true':'false')+'" data-gender="male">Male</button>'
      +'<button type="button" class="gender-chip'+(curGender==='female'?' active':'')+'" aria-pressed="'+(curGender==='female'?'true':'false')+'" data-gender="female">Female</button>'
     +'</div>'
+    +devToggleHtml
     +'<div class="stage-cam-row" role="group" aria-label="Camera angle">'
      +'<button type="button" class="cam-chip active" aria-pressed="true" data-yaw="'+cam[0]+'" data-elev="'+cam[1]+'">3/4 View</button>'
      +'<button type="button" class="cam-chip" aria-pressed="false" data-yaw="0" data-elev="0.14">Front</button>'
@@ -631,13 +666,13 @@ function openGuideModal(opts){
     +'</div>'
     +'<div class="asset-status-panel" hidden></div>'
     +'<div class="stage-foot">'
-     +'<div class="stage-legend"><span class="stage-dot"></span><span>Active muscles: '+escapeText(guide.muscle)+'</span></div>'
+     +'<div class="stage-legend"><span class="stage-dot"></span><span>Instructional emphasis: '+escapeText(primList)+(secList?' · Secondary: '+escapeText(secList):'')+'</span></div>'
      +'<div class="stage-scrubber-wrap"><input type="range" class="stage-scrubber" min="0" max="100" value="0" aria-label="Scrub animation phase"></div>'
      +'<div class="stage-bar"><div class="stage-bar-fill"></div></div>'
     +'</div>'
    +'</div>'
    +'<div class="guide-details">'
-    +'<div class="cue-box"><strong>How to perform</strong><ol class="steps-list">'+guide.steps.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ol></div>'
+    +'<div class="cue-box"><strong>Form Guidance · How to perform</strong><ol class="steps-list">'+guide.steps.map(s=>'<li>'+escapeText(s)+'</li>').join('')+'</ol></div>'
     +'<div class="transport-row" role="group" aria-label="Playback controls">'
      +'<button type="button" class="play-btn'+(curPaused?' is-paused':'')+'" aria-pressed="'+(curPaused?'true':'false')+'" id="gPlayBtn">'+(curPaused?'▶ Play':'❚❚ Pause')+'</button>'
      +'<button type="button" class="'+(curSpeed===0.5?'active':'')+'" aria-pressed="'+(curSpeed===0.5?'true':'false')+'" data-speed="0.5">0.5×</button>'
@@ -669,12 +704,14 @@ function openGuideModal(opts){
   closed=true
   if(stage){
    if(activeThreeStage===stage)activeThreeStage=null
+   if(window.__core30ActiveStage===stage)window.__core30ActiveStage=null
    stage.dispose()
    stage=null
   }
  }
 
  const genderBtns=box.querySelectorAll('.gender-chip[data-gender]')
+ const engineBtns=box.querySelectorAll('.gender-chip[data-engine]')
  const camPresetBtns=box.querySelectorAll('.cam-chip[data-yaw]')
  const resetCamBtn=box.querySelector('.cam-chip[data-reset]')
  const playBtn=box.querySelector('#gPlayBtn')
@@ -705,6 +742,14 @@ function openGuideModal(opts){
    curGender=btn.dataset.gender
    syncGenderChips()
    if(stage)stage.setRigOptions({gender:curGender})
+  }
+ })
+ engineBtns.forEach(btn=>{
+  btn.onclick=()=>{
+   if(btn.dataset.engine===curEngineMode)return
+   curEngineMode=btn.dataset.engine
+   engineBtns.forEach(b=>b.classList.toggle('active',b.dataset.engine===curEngineMode))
+   if(stage&&typeof stage.setEngineMode==='function')stage.setEngineMode(curEngineMode)
   }
  })
  camPresetBtns.forEach(btn=>{
@@ -739,9 +784,11 @@ function openGuideModal(opts){
    gender:curGender,
    speed:curSpeed,
    paused:curPaused,
+   engineMode:curEngineMode,
    onManualOrbit:clearCamPresetHighlight
   })
   activeThreeStage=stage
+  window.__core30ActiveStage=stage
  }).catch(()=>{
   if(closed)return
   const loader=box.querySelector('.three-loader')
@@ -790,16 +837,22 @@ function queryCatalog(opts){
  const favOnly=!!opts.favOnly
 
  const filtered=CATALOG.filter(item=>{
-  if(favOnly&&!isFav(item.name)&&!isFav(item.rig))return false
-  if(filter==='stretches'){if(!item.isStretch)return false}
+  if(favOnly&&!isFav(item.name)&&!isFav(item.rig)&&!(item.legacyName&&isFav(item.legacyName)))return false
+  if(filter==='Strength'||filter==='Stretches'||filter==='Cardio'){
+   if((item.tab||'Strength')!==filter)return false
+  }else if(filter==='stretches'){if(!item.isStretch)return false}
   else if(filter==='muscle'){if(muscle!=='All'&&item.muscleGroup!==muscle)return false}
   else if(filter==='az'){if(letter!=='All'&&item.letter!==letter)return false}
   else if(filter!=='all'){if(item.cat!==filter)return false}
   if(!q)return true
+  const aliases=Array.isArray(item.aliases)?item.aliases.join(' ').toLowerCase():''
   return item.name.toLowerCase().includes(q)
+   ||(item.legacyName&&item.legacyName.toLowerCase().includes(q))
+   ||aliases.includes(q)
    ||item.muscle.toLowerCase().includes(q)
    ||item.muscleGroup.toLowerCase().includes(q)
    ||item.equipment.toLowerCase().includes(q)
+   ||(item.tab&&item.tab.toLowerCase().includes(q))
    ||item.cat.toLowerCase().includes(q)
  })
 
@@ -809,19 +862,16 @@ function queryCatalog(opts){
    return c!==0?c:a.name.localeCompare(b.name)
   })
  }
- if(sort==='stretches'){
-  return filtered.slice().sort((a,b)=>{
-   if(a.isStretch!==b.isStretch)return a.isStretch?-1:1
-   return a.name.localeCompare(b.name)
-  })
+ if(sort==='az'){
+  return filtered.slice().sort((a,b)=>a.name.localeCompare(b.name))
  }
- return filtered.slice().sort((a,b)=>a.name.localeCompare(b.name))
+ return filtered.slice().sort((a,b)=>(a.order||999)-(b.order||999))
 }
 
 function sectionHeaderFor(item,sort){
  if(sort==='muscle')return item.muscleGroup
- if(sort==='stretches')return item.isStretch?'Stretches & Mobility':'Strength & Conditioning'
- return item.letter
+ if(sort==='az')return item.letter
+ return item.tab||'Strength'
 }
 
 /* Reusable Sort + Filter bar (All, Muscle Group, Stretches, A to Z + Equipment) */
@@ -1222,7 +1272,31 @@ function parseAndValidateBackup(rawText){
  }
 }
 
+function saveUndoRestoreSnapshot(){
+ try{
+  localStorage.setItem('wt_last_restore_snapshot',JSON.stringify({
+   savedAt:new Date().toISOString(),
+   templates:JSON.parse(JSON.stringify(templates)),
+   plans:JSON.parse(JSON.stringify(plans)),
+   favourites:JSON.parse(JSON.stringify(favourites))
+  }))
+ }catch(_){}
+}
+
+function undoLastRestore(){
+ const snap=loadJSON('wt_last_restore_snapshot',null)
+ if(!snap)return false
+ templates.splice(0,templates.length,...(snap.templates||[]))
+ Object.keys(plans).forEach(k=>delete plans[k])
+ Object.assign(plans,snap.plans||{})
+ favourites.splice(0,favourites.length,...(snap.favourites||[]))
+ localStorage.removeItem('wt_last_restore_snapshot')
+ persistAll()
+ return true
+}
+
 function applyImportedBackup(imported,mode){
+ saveUndoRestoreSnapshot()
  if(mode==='replace'){
   templates.splice(0,templates.length,...imported.templates)
   Object.keys(plans).forEach(k=>delete plans[k])
@@ -1330,7 +1404,8 @@ function openBackupModal(){
  }
 
  const st=getStats()
- wrap.innerHTML='<div class="row" style="margin-bottom:4px"><div class="name"><h2>Backup &amp; Restore</h2><small>Export or import all workouts, logs &amp; favourites</small></div><button type="button" class="soft-btn" id="bkClose">Close</button></div>'
+  const hasUndo=!!loadJSON('wt_last_restore_snapshot',null)
+  wrap.innerHTML='<div class="row" style="margin-bottom:4px"><div class="name"><h2>Backup &amp; Restore</h2><small>Export or import all workouts, logs &amp; favourites</small></div><button type="button" class="soft-btn" id="bkClose">Close</button></div>'
   +'<div class="stat-grid" id="bkStats">'
    +'<div class="stat-box"><strong>'+st.templates+'</strong><span>Workouts</span></div>'
    +'<div class="stat-box"><strong>'+st.loggedDays+'</strong><span>Logged Days</span></div>'
@@ -1339,6 +1414,7 @@ function openBackupModal(){
   +'<button type="button" class="primary" style="margin-top:4px" id="bkExportJson">Export All Workouts &amp; Logs (.json)</button>'
   +'<button type="button" class="dark-btn" id="bkImportJson">Import Backup File (.json)</button>'
   +'<button type="button" class="soft-btn" style="width:100%;margin-top:10px" id="bkExportCsv">Export Workout Logs as CSV (.csv)</button>'
+  +'<button type="button" class="soft-btn" style="width:100%;margin-top:8px" id="bkUndoRestore"'+(hasUndo?'':' hidden')+'>Undo Last Restore</button>'
   +'<div id="bkStatus" role="status" aria-live="polite" hidden></div>'
   +'<div id="bkPreview" hidden></div>'
 
@@ -1419,6 +1495,17 @@ function openBackupModal(){
  wrap.querySelector('#bkImportJson').onclick=()=>{
   previewEl.hidden=true
   triggerImport()
+ }
+ const undoBtn=wrap.querySelector('#bkUndoRestore')
+ if(undoBtn){
+  undoBtn.onclick=()=>{
+   if(undoLastRestore()){
+    didImport=true
+    undoBtn.hidden=true
+    refreshStatsBox()
+    setStatus('ok','Reverted last restore successfully.')
+   }
+  }
  }
  wrap.querySelector('#bkExportCsv').onclick=()=>{
   previewEl.hidden=true
@@ -1593,17 +1680,64 @@ function renderLog(){
 
  const isComplete=total(p)>0&&total(p)===count(p)
  main.innerHTML+='<div id="logHero" class="hero'+(isComplete?' complete':'')+'">'+(isComplete?heroCompleteArt:heroWorkoutArt)+'<small>'+heading+'</small><h1>'+escapeText(p.title)+'</h1><p id="logHeroSummary">'+p.items.length+' exercises · '+count(p)+' of '+total(p)+' sets done</p><progress value="'+count(p)+'" max="'+total(p)+'"></progress><small id="logHeroHint">'+(isComplete?'✓ Workout complete':'Tap a set to log · tap exercise for 3D guide')+'</small></div>'
+  +'<div class="card" id="restTimerCard" style="margin-bottom:12px">'
+   +'<div class="row" style="margin-bottom:8px"><div class="name"><strong>Rest Timer</strong><small>Between sets · outside exercise list</small></div><strong id="restTimerReadout" style="font-size:20px;font-variant-numeric:tabular-nums">01:30</strong></div>'
+   +'<div class="chips" style="margin-bottom:8px">'
+    +'<button type="button" class="chip" data-rest-preset="60">60s</button>'
+    +'<button type="button" class="chip active" data-rest-preset="90">90s</button>'
+    +'<button type="button" class="chip" data-rest-preset="120">120s</button>'
+    +'<button type="button" class="soft-btn" id="restTimerToggle" style="margin-left:auto">Start</button>'
+    +'<button type="button" class="soft-btn" id="restTimerReset">Reset</button>'
+   +'</div>'
+  +'</div>'
   +'<div class="row section"><h2>Exercises</h2><div class="section-actions">'+(templates.length?'<button type="button" class="link" onclick="openTemplateSwitcherModal()">Switch template</button>':'')+'<button type="button" class="link" onclick="go(\'editDay\')">Edit</button></div></div>'
+
+ // Wire Rest Timer controls cleanly
+ ;(function initRestTimer(){
+  if(window._restTimerInterval){clearInterval(window._restTimerInterval);window._restTimerInterval=null}
+  let baseSec=90, remSec=90, running=false
+  const readEl=document.getElementById('restTimerReadout')
+  const togEl=document.getElementById('restTimerToggle')
+  const rstEl=document.getElementById('restTimerReset')
+  const presets=document.querySelectorAll('[data-rest-preset]')
+  const fmtSec=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
+  const paint=()=>{if(readEl)readEl.textContent=fmtSec(remSec);if(togEl)togEl.textContent=running?'Pause':'Start'}
+  presets.forEach(b=>{
+   b.onclick=()=>{
+    baseSec=Number(b.dataset.restPreset)||90; remSec=baseSec; running=false
+    if(window._restTimerInterval){clearInterval(window._restTimerInterval);window._restTimerInterval=null}
+    presets.forEach(x=>x.classList.toggle('active',x===b))
+    paint()
+   }
+  })
+  if(togEl)togEl.onclick=()=>{
+   running=!running
+   if(running){
+    window._restTimerInterval=setInterval(()=>{
+     if(!document.getElementById('restTimerReadout')){clearInterval(window._restTimerInterval);return}
+     if(remSec>0){remSec--;paint()}else{running=false;clearInterval(window._restTimerInterval);paint()}
+    },1000)
+   }else if(window._restTimerInterval){clearInterval(window._restTimerInterval);window._restTimerInterval=null}
+   paint()
+  }
+  if(rstEl)rstEl.onclick=()=>{
+   running=false; remSec=baseSec
+   if(window._restTimerInterval){clearInterval(window._restTimerInterval);window._restTimerInterval=null}
+   paint()
+  }
+  paint()
+ })()
 
  p.items.forEach((x,i)=>{
   const g=getExerciseGuide(x.name,x.icon)
   const allDone=x.sets>0&&x.checked.length>=x.sets
   const fav=isFav(g.title)
+  const legBadge=g.isLegacy?' <span class="tag-pill" style="font-size:10.5px;margin-left:4px">Legacy</span>':''
   const card=document.createElement('div')
   card.className='card'
   card.innerHTML='<div class="ex-head">'
    +'<button type="button" class="ex-icon'+(allDone?' complete':'')+'" data-ex-icon="'+i+'" aria-label="View '+escapeText(x.name)+' 3D guide" onclick="openPlanItemGuide('+i+')">'+renderExerciseSVG(g.rig,{dark:allDone})+'</button>'
-   +'<button type="button" class="ex-meta" aria-label="Open '+escapeText(x.name)+' 3D guide" onclick="openPlanItemGuide('+i+')"><h2 class="name">'+escapeText(x.name)+'</h2><small>'+x.sets+' sets × '+x.reps+' reps · '+escapeText(g.equipment)+'</small></button>'
+   +'<button type="button" class="ex-meta" aria-label="Open '+escapeText(x.name)+' 3D guide" onclick="openPlanItemGuide('+i+')"><h2 class="name">'+escapeText(x.name)+legBadge+'</h2><small>'+x.sets+' sets × '+x.reps+' reps · '+escapeText(g.equipment)+'</small></button>'
    +'<button type="button" class="fav-btn'+(fav?' is-fav':'')+'" data-fav-key="'+escapeText(g.title)+'" aria-pressed="'+(fav?'true':'false')+'" aria-label="'+(fav?'Remove from favourites':'Add to favourites')+'">'+(fav?ICONS.heartFilled:ICONS.heartOutline)+'</button>'
    +'</div><div class="sets">'+Array.from({length:x.sets},(_,j)=>{
     const done=x.checked.includes(j)

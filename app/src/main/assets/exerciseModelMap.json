@@ -109,7 +109,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "ab_roller",
@@ -3273,17 +3274,12 @@
         "machineOpts": {}
       },
       "primaryMuscles": [
-        "glutes",
-        "calves",
-        "deep_calf",
         "quads",
-        "hamstrings",
-        "abs",
-        "shoulders"
+        "calves"
       ],
       "secondaryMuscles": [
-        "biceps",
-        "triceps"
+        "hamstrings",
+        "glutes"
       ],
       "gripAndStance": {
         "grip": "none",
@@ -3302,7 +3298,8 @@
           "bottomPauseS": 0
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "bodyweight_row_with_feet_on_swiss_ball",
@@ -4158,11 +4155,13 @@
         }
       },
       "primaryMuscles": [
-        "traps",
         "shoulders",
+        "upper_back"
+      ],
+      "secondaryMuscles": [
+        "traps",
         "rotator_cuff"
       ],
-      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "neutral",
         "width": "narrow",
@@ -4180,7 +4179,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "cable_flys",
@@ -4248,10 +4248,11 @@
       },
       "primaryMuscles": [
         "glutes",
-        "quads",
-        "hamstrings"
+        "hip_abductors"
       ],
-      "secondaryMuscles": [],
+      "secondaryMuscles": [
+        "abs"
+      ],
       "gripAndStance": {
         "grip": "pronated",
         "width": "shoulder",
@@ -4269,7 +4270,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "cable_incline_lat_pullover",
@@ -4423,14 +4425,11 @@
         }
       },
       "primaryMuscles": [
-        "lats",
-        "upper_back",
-        "abs",
-        "deep_core",
+        "glutes",
         "hamstrings"
       ],
       "secondaryMuscles": [
-        "traps"
+        "lower_back"
       ],
       "gripAndStance": {
         "grip": "neutral",
@@ -4449,7 +4448,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "cable_rear_delt_flyes",
@@ -4624,7 +4624,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "cable_wood_chop",
@@ -5003,8 +5004,8 @@
       "requestedEquipment": "Wall",
       "gym3dAssetId": null,
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "Architectural Wall stretch exercises use bodyweight studio space (no wall prop).",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
         "handle": "none",
@@ -5014,10 +5015,11 @@
         "machineOpts": {}
       },
       "primaryMuscles": [
-        "calves",
-        "deep_calf"
+        "calves"
       ],
-      "secondaryMuscles": [],
+      "secondaryMuscles": [
+        "hamstrings"
+      ],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -5035,7 +5037,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "calf_stretch_with_toe_elevated",
@@ -5176,7 +5179,7 @@
       "exerciseName": "Child's Pose",
       "category": "Mobility",
       "requestedEquipment": "Bodyweight",
-      "gym3dAssetId": null,
+      "gym3dAssetId": "mats",
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
@@ -5189,11 +5192,13 @@
         "machineOpts": {}
       },
       "primaryMuscles": [
-        "lats",
         "lower_back",
-        "obliques"
+        "lats"
       ],
-      "secondaryMuscles": [],
+      "secondaryMuscles": [
+        "shoulders",
+        "glutes"
+      ],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -5211,7 +5216,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "chin_to_chest_stretch",
@@ -6069,15 +6075,12 @@
       },
       "primaryMuscles": [
         "quads",
-        "hamstrings",
-        "glutes",
-        "biceps",
-        "triceps",
-        "abs",
-        "shoulders"
+        "glutes"
       ],
       "secondaryMuscles": [
-        "calves"
+        "hamstrings",
+        "shoulders",
+        "back"
       ],
       "gripAndStance": {
         "grip": "pronated",
@@ -6096,7 +6099,8 @@
           "bottomPauseS": 0
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "crunch_hands_over_head_with_medicine_ball",
@@ -12796,12 +12800,11 @@
         }
       },
       "primaryMuscles": [
-        "lats",
-        "upper_back",
-        "biceps"
+        "lats"
       ],
       "secondaryMuscles": [
-        "forearm_flexors"
+        "upper_back",
+        "biceps"
       ],
       "gripAndStance": {
         "grip": "pronated",
@@ -12820,7 +12823,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "lat_pulldown_wide_neutral_grip",
@@ -13289,9 +13293,7 @@
       "primaryMuscles": [
         "quads"
       ],
-      "secondaryMuscles": [
-        "hip_flexors"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "pronated",
         "width": "shoulder",
@@ -13309,7 +13311,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "leg_lift",
@@ -13374,8 +13377,8 @@
         }
       },
       "primaryMuscles": [
-        "glutes",
-        "quads"
+        "quads",
+        "glutes"
       ],
       "secondaryMuscles": [
         "hamstrings",
@@ -13398,7 +13401,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "leg_press_1_1_2",
@@ -14232,7 +14236,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "lying_hamstring_stretch",
@@ -14450,7 +14455,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 50
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "lying_leg_raise",
@@ -14651,7 +14657,7 @@
       ],
       "secondaryMuscles": [
         "triceps",
-        "traps"
+        "chest"
       ],
       "gripAndStance": {
         "grip": "pronated",
@@ -14670,7 +14676,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 48
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "man_makers",
@@ -19385,16 +19392,14 @@
         "machineOpts": {}
       },
       "primaryMuscles": [
-        "lats",
-        "upper_back",
         "quads",
-        "glutes",
-        "abs",
-        "shoulders"
+        "lats",
+        "upper_back"
       ],
       "secondaryMuscles": [
+        "glutes",
         "biceps",
-        "hamstrings"
+        "abs"
       ],
       "gripAndStance": {
         "grip": "pronated",
@@ -19413,7 +19418,8 @@
           "bottomPauseS": 0.1
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "run",
@@ -19890,7 +19896,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "seated_biceps_stretch_with_partner",
@@ -20566,7 +20573,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 50
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "seated_close_grip_concentration_barbell_curl",
@@ -21061,7 +21069,10 @@
       "primaryMuscles": [
         "hamstrings"
       ],
-      "secondaryMuscles": [],
+      "secondaryMuscles": [
+        "lower_back",
+        "calves"
+      ],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21079,7 +21090,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "seated_leg_curl",
@@ -21121,7 +21133,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "seated_leg_press_machine",
@@ -21363,11 +21376,11 @@
         }
       },
       "primaryMuscles": [
-        "lats",
         "upper_back",
-        "biceps"
+        "lats"
       ],
       "secondaryMuscles": [
+        "biceps",
         "shoulders"
       ],
       "gripAndStance": {
@@ -21387,7 +21400,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "seated_triceps_press_machine",
@@ -21999,7 +22013,7 @@
       "exerciseName": "Side Neck Stretch",
       "category": "Mobility",
       "requestedEquipment": "Bodyweight",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": null,
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
@@ -22016,7 +22030,9 @@
       "primaryMuscles": [
         "neck"
       ],
-      "secondaryMuscles": [],
+      "secondaryMuscles": [
+        "traps"
+      ],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -22034,7 +22050,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "side_plank",
@@ -22814,8 +22831,8 @@
         "chest"
       ],
       "secondaryMuscles": [
-        "shoulders",
-        "triceps"
+        "triceps",
+        "shoulders"
       ],
       "gripAndStance": {
         "grip": "pronated",
@@ -22834,7 +22851,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "smith_machine_bench_press_close_grip",
@@ -23208,7 +23226,8 @@
         "chest"
       ],
       "secondaryMuscles": [
-        "shoulders"
+        "shoulders",
+        "biceps"
       ],
       "gripAndStance": {
         "grip": "pronated",
@@ -23227,7 +23246,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "standing_dumbbell_calf_raises",
@@ -23638,8 +23658,7 @@
         "shoulders"
       ],
       "secondaryMuscles": [
-        "traps",
-        "rotator_cuff"
+        "traps"
       ],
       "gripAndStance": {
         "grip": "pronated",
@@ -23658,7 +23677,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "standing_low_pulley_one_arm_triceps_extension",
@@ -24127,8 +24147,8 @@
         }
       },
       "primaryMuscles": [
-        "lats",
-        "upper_back"
+        "upper_back",
+        "lats"
       ],
       "secondaryMuscles": [
         "biceps",
@@ -24151,7 +24171,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "the_full_body_strength_pyramid_workout",
@@ -24444,11 +24465,12 @@
       },
       "primaryMuscles": [
         "quads",
-        "glutes",
-        "abs",
-        "shoulders"
+        "calves"
       ],
-      "secondaryMuscles": [],
+      "secondaryMuscles": [
+        "glutes",
+        "hamstrings"
+      ],
       "gripAndStance": {
         "grip": "pronated",
         "width": "shoulder",
@@ -24466,7 +24488,8 @@
           "bottomPauseS": 0
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "treadmill_walk_5_incline",
@@ -24643,7 +24666,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "triceps_pushdown",
@@ -24738,7 +24762,7 @@
       "exerciseName": "Triceps Stretch",
       "category": "Mobility",
       "requestedEquipment": "Bodyweight",
-      "gym3dAssetId": "mats",
+      "gym3dAssetId": null,
       "secondaryAssetId": null,
       "matchQuality": "exact",
       "mismatchReason": null,
@@ -24755,7 +24779,10 @@
       "primaryMuscles": [
         "triceps"
       ],
-      "secondaryMuscles": [],
+      "secondaryMuscles": [
+        "shoulders",
+        "lats"
+      ],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -24773,7 +24800,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "trx_biceps_curl",
@@ -25462,8 +25490,8 @@
       "requestedEquipment": "Wall",
       "gym3dAssetId": null,
       "secondaryAssetId": null,
-      "matchQuality": "bodyweight_fallback",
-      "mismatchReason": "Architectural Wall stretch exercises use bodyweight studio space (no wall prop).",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "bodyweight_floor",
       "attachmentVariant": {
         "handle": "none",
@@ -25476,8 +25504,7 @@
         "chest"
       ],
       "secondaryMuscles": [
-        "glutes",
-        "quads"
+        "shoulders"
       ],
       "gripAndStance": {
         "grip": "none",
@@ -25496,7 +25523,8 @@
           "bottomPauseS": 0.2
         },
         "elbowFlareDeg": 52
-      }
+      },
+      "core30": true
     },
     {
       "exerciseId": "wall_chest_stretch_straight_arm",

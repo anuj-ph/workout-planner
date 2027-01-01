@@ -65,6 +65,9 @@ function getThreeAssetDemoSpec(guide){
   const resolved=resolveExerciseScene(guide)
   return {
    id:resolved.exerciseId,
+   exerciseId:resolved.exerciseId,
+   core30:resolved.core30||null,
+   tab:resolved.tab||null,
    title:resolved.exerciseName||guide.title||'Exercise',
    rig:(resolved.romProfile&&resolved.romProfile.rigPreset)||guide.rig||'squat',
    muscleText:guide.muscle||'',
@@ -285,7 +288,8 @@ function attachClothedAthleteShader(characterRoot,gender,muscles){
   uWGlutes:{value:Math.max(prim('glutes'),prim('hip_abductors'))},
   uWQuads:{value:Math.max(prim('quads'),prim('adductors'))},
   uWHams:{value:prim('hamstrings')},
-  uWCalves:{value:Math.max(prim('calves'),prim('deep_calf'))}
+  uWCalves:{value:Math.max(prim('calves'),prim('deep_calf'))},
+  uWNeck:{value:prim('neck')}
  }
 
  const clonedMats=[]
@@ -325,6 +329,7 @@ function attachClothedAthleteShader(characterRoot,gender,muscles){
       uniform float uWQuads;
       uniform float uWHams;
       uniform float uWCalves;
+      uniform float uWNeck;
 
       float distToSeg(vec3 p, vec3 a, vec3 b) {
         vec3 ab = b - a;
@@ -479,6 +484,14 @@ function attachClothedAthleteShader(characterRoot,gender,muscles){
             * (1.0 - smoothstep(kneeY - 0.045, kneeY - 0.005, y))
             * smoothstep(legZ + 0.040, legZ - 0.010, z);
           m = max(m, (1.0 - smoothstep(0.32, 1.0, length(d))) * calfGate * uWCalves);
+        }
+
+        // 11. Neck (lateral sternocleidomastoid / upper cervical side-neck zone)
+        if (uWNeck > 0.01) {
+          float nY = mix(1.525, 1.480, uIsFemale);
+          vec3 d = vec3((ax - 0.032) / 0.052, (y - nY) / 0.068, (z - 0.005) / 0.062);
+          float neckGate = smoothstep(nY - 0.075, nY - 0.035, y) * (1.0 - smoothstep(nY + 0.055, nY + 0.090, y)) * (1.0 - smoothstep(0.085, 0.115, ax));
+          m = max(m, (1.0 - smoothstep(0.32, 1.0, length(d))) * neckGate * uWNeck);
         }
 
         float w = clamp(m, 0.0, 1.0) * uMuscleActivation;
@@ -713,6 +726,85 @@ class ChestPressRigController{
   this.aimBoneToDir(foot,toe,v)
  }
 
+ getPalmWorldPosition(side){
+  const hand=this.bones[side+'Hand'], mid=this.bones[side+'HandMiddle1']
+  const out=new THREE.Vector3()
+  if(!hand)return out
+  hand.getWorldPosition(out)
+  if(mid){
+   const m=new THREE.Vector3()
+   mid.getWorldPosition(m)
+   out.lerp(m,0.55)
+  }
+  return out
+ }
+
+ getSoleWorldPosition(side){
+  const foot=this.bones[side+'Foot']
+  const out=new THREE.Vector3()
+  if(!foot)return out
+  foot.getWorldPosition(out)
+  const anthro=typeof getCore30Anthro==='function'?getCore30Anthro(this.gender):null
+  out.y-=anthro?anthro.ankleToSoleY:(this.footRestY||0.075)
+  return out
+ }
+
+ solveArmToPalmIK(side,palmTargetWorld,elbowPoleWorld){
+  const b=this.bones
+  const arm=b[side+'Arm'], fore=b[side+'ForeArm'], hand=b[side+'Hand']
+  if(!arm||!fore||!hand)return 0
+  const L1=side==='Left'?this.lengths.lUpperArm:this.lengths.rUpperArm
+  const L2=side==='Left'?this.lengths.lForeArm:this.lengths.rForeArm
+  const anthro=typeof getCore30Anthro==='function'?getCore30Anthro(this.gender):null
+  const palmOff=anthro?anthro.wristToPalm:0.052
+  const shW=new THREE.Vector3(); arm.getWorldPosition(shW)
+  const toT=palmTargetWorld.clone().sub(shW)
+  const dist=toT.length()
+  const wristTarget1=dist>0.08?palmTargetWorld.clone().addScaledVector(toT.normalize(),-palmOff*0.65):palmTargetWorld.clone()
+  this.solveTwoBoneIK(arm,fore,hand,L1,L2,wristTarget1,elbowPoleWorld)
+  const wristW1=new THREE.Vector3(); hand.getWorldPosition(wristW1)
+  const palmW1=this.getPalmWorldPosition(side)
+  const wristToPalmW=palmW1.clone().sub(wristW1)
+  if(wristToPalmW.lengthSq()>1e-6){
+   const wristTarget2=palmTargetWorld.clone().sub(wristToPalmW)
+   this.solveTwoBoneIK(arm,fore,hand,L1,L2,wristTarget2,elbowPoleWorld)
+  }
+  const palmW=this.getPalmWorldPosition(side)
+  return palmW.distanceTo(palmTargetWorld)*1000
+ }
+
+ solveLegToSoleIK(side,soleTargetWorld,kneePoleWorld){
+  const b=this.bones
+  const up=b[side+'UpLeg'], leg=b[side+'Leg'], foot=b[side+'Foot']
+  if(!up||!leg||!foot)return 0
+  const L1=side==='Left'?this.lengths.lThigh:this.lengths.rThigh
+  const L2=side==='Left'?this.lengths.lShin:this.lengths.rShin
+  const anthro=typeof getCore30Anthro==='function'?getCore30Anthro(this.gender):null
+  const ankleH=anthro?anthro.ankleToSoleY:(this.footRestY||0.075)
+  const ankleTarget=soleTargetWorld.clone()
+  ankleTarget.y+=ankleH
+  this.solveTwoBoneIK(up,leg,foot,L1,L2,ankleTarget,kneePoleWorld)
+  const soleW=this.getSoleWorldPosition(side)
+  return soleW.distanceTo(soleTargetWorld)*1000
+ }
+
+ getJointAnglesRelativeToParent(){
+  const angleBetween=(a,b,c)=>{
+   if(!a||!b||!c)return 0
+   const pa=new THREE.Vector3(), pb=new THREE.Vector3(), pc=new THREE.Vector3()
+   a.getWorldPosition(pa); b.getWorldPosition(pb); c.getWorldPosition(pc)
+   const v1=pa.sub(pb).normalize(), v2=pc.sub(pb).normalize()
+   return THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(v1.dot(v2),-1,1)))
+  }
+  const b=this.bones
+  return {
+   leftElbowDeg:180-angleBetween(b.LeftArm,b.LeftForeArm,b.LeftHand),
+   rightElbowDeg:180-angleBetween(b.RightArm,b.RightForeArm,b.RightHand),
+   leftKneeDeg:180-angleBetween(b.LeftUpLeg,b.LeftLeg,b.LeftFoot),
+   rightKneeDeg:180-angleBetween(b.RightUpLeg,b.RightLeg,b.RightFoot)
+  }
+ }
+
  /* Verified 0.0 mm exact IK pose for chest-press.glb */
  updateChestPressPose(pressProgress,leftHandleWorld,rightHandleWorld,armAngleRad){
   this.resetToRestPose()
@@ -878,6 +970,8 @@ class ThreeAssetStage{
   this.gender=opts.gender||'male'
   this.speed=opts.speed||1
   this.paused=!!opts.paused
+  this.engineMode=opts.engineMode||'core30'
+  this.auditFast=/[?&]auditFast=1\b/.test(String(window.location&&window.location.search||''))
   this.onManualOrbit=typeof opts.onManualOrbit==='function'?opts.onManualOrbit:null
   this.disposed=false
   this.rafId=0
@@ -892,6 +986,8 @@ class ThreeAssetStage{
   this.characterRoot=null
   this.machineRoot=null
   this.secondaryMachineRoot=null
+  this.neutralWall=null
+  this.cableAccessory=null
   this.attachment=null
   this.mismatchCheck=null
   this.gym3dId=null
@@ -903,6 +999,7 @@ class ThreeAssetStage{
   this.disposables=[]
   this.charDisposables=[]
   this.cycleTime=0
+  this._lastFrameState=null
   const tCfg=(exerciseSpec&&exerciseSpec.romProfile&&exerciseSpec.romProfile.tempo)||null
   const defaultDur=tCfg?Math.max(1.0,(tCfg.concentricS||1.7)+(tCfg.peakPauseS||0.4)+(tCfg.eccentricS||2.3)+(tCfg.bottomPauseS||0.2)):4.6
   this.cycleDuration=defaultDur
@@ -978,13 +1075,13 @@ class ThreeAssetStage{
   const w=Math.max(120,Math.round(this.canvas.clientWidth||308))
   const h=Math.max(120,Math.round(this.canvas.clientHeight||w))
   this._lastW=w; this._lastH=h
-  this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,antialias:true,alpha:false,powerPreference:'high-performance'})
-  this.renderer.setPixelRatio(dpr)
+  this.renderer=new THREE.WebGLRenderer({canvas:this.canvas,antialias:!this.auditFast,alpha:false,powerPreference:'high-performance'})
+  this.renderer.setPixelRatio(this.auditFast?1:dpr)
   this.renderer.setSize(w,h,false)
   this.renderer.outputColorSpace=THREE.SRGBColorSpace
   this.renderer.toneMapping=THREE.ACESFilmicToneMapping
   this.renderer.toneMappingExposure=1.08
-  this.renderer.shadowMap.enabled=true
+  this.renderer.shadowMap.enabled=!this.auditFast
   this.renderer.shadowMap.type=THREE.PCFSoftShadowMap
 
   const dark=this._isDarkTheme()
@@ -1251,6 +1348,23 @@ class ThreeAssetStage{
   const charOk=await charPromise
   if(this.disposed||seq!==this._swapSeq||!charOk)return
 
+  // Mount minimal Core-30 studio wall or cable accessory (rope_v / ankle_cuff) when specified
+  const c30Prof=typeof getCore30ContactProfile==='function'?getCore30ContactProfile(spec.exerciseId||spec.id):null
+  if(c30Prof&&c30Prof.needsWall&&!this.neutralWall&&typeof createNeutralStudioWall==='function'){
+   this.neutralWall=createNeutralStudioWall(c30Prof.wallZ)
+   if(this.neutralWall){
+    this.scene.add(this.neutralWall)
+    if(this.neutralWall.userData&&this.neutralWall.userData._disposables)this.disposables.push(...this.neutralWall.userData._disposables)
+   }
+  }
+  if(c30Prof&&c30Prof.accessory&&!this.cableAccessory&&typeof createCableAccessory==='function'){
+   this.cableAccessory=createCableAccessory(c30Prof.accessory)
+   if(this.cableAccessory){
+    this.scene.add(this.cableAccessory)
+    if(this.cableAccessory.userData&&this.cableAccessory.userData._disposables)this.disposables.push(...this.cableAccessory.userData._disposables)
+   }
+  }
+
   // 4. Compute Box3 contact anchors & attach athlete cleanly to the loaded machine
   if(typeof attachAthleteToMachine==='function'){
    this.attachment=attachAthleteToMachine(this.rigController,this.machineRoot,spec.exerciseConfig||spec,this.secondaryMachineRoot)
@@ -1259,8 +1373,25 @@ class ThreeAssetStage{
   this._setLoader(false)
   if(this.statusEl){this.statusEl.hidden=true;this.statusEl.innerHTML=''}
   this._handleResize()
+  this._fitCameraOnceOverCycle()
   this._updateFrame(0,0)
-  this._startLoop()
+  if(this.renderer&&this.scene&&this.camera)this.renderer.render(this.scene,this.camera)
+  if(!this.paused)this._startLoop()
+ }
+
+ _fitCameraOnceOverCycle(){
+  if(!this.characterRoot||!this.controls)return
+  const box=new THREE.Box3()
+  if(this.machineRoot)box.union(new THREE.Box3().setFromObject(this.machineRoot))
+  if(this.secondaryMachineRoot)box.union(new THREE.Box3().setFromObject(this.secondaryMachineRoot))
+  if(!box.isEmpty()){
+   const c=box.getCenter(new THREE.Vector3())
+   const sz=box.getSize(new THREE.Vector3())
+   const maxDim=Math.max(sz.x,sz.y,sz.z,1.5)
+   this.controls.target.set(c.x,Math.max(0.55,Math.min(1.25,c.y)),c.z)
+   this.camDist=Math.max(2.35,Math.min(4.6,maxDim*1.55))
+   this.resetCamera()
+  }
  }
 
  _updateHandProps(){
@@ -1342,12 +1473,16 @@ class ThreeAssetStage{
     sceneSpec:spec,
     attachment:this.attachment,
     secondaryMachine:this.secondaryMachineRoot,
+    cableAccessory:this.cableAccessory,
+    neutralWall:this.neutralWall,
+    engineMode:this.engineMode,
     machineMixer:this.machineMixer,
     machineAction:this.machineAction,
     handleLeftSocket:this.handleLeftSocket,
     handleRightSocket:this.handleRightSocket,
     pressArmsNode:this.pressArmsNode
    })
+   this._lastFrameState=tempoState
    if(tempoState){
     u=tempoState.u
     phaseIdx=tempoState.phaseIndex
@@ -1366,19 +1501,66 @@ class ThreeAssetStage{
   // 4. Phase label & progress bar / scrubber
   const ph=anim.phases||['Concentric · Drive','Peak Contraction','Eccentric · Control']
   if(this.phaseEl&&!this.paused){
-   this.phaseEl.textContent=ph[phaseIdx]||ph[0]
+   const sideSuffix=(this._lastFrameState&&this._lastFrameState.activeSide)?(' · '+this._lastFrameState.activeSide):''
+   this.phaseEl.textContent=(ph[phaseIdx]||ph[0])+sideSuffix
   }
   const pct=Math.round(phase01*100)
   if(this.barEl)this.barEl.style.width=Math.round(u*100)+'%'
   if(this.scrubEl&&document.activeElement!==this.scrubEl)this.scrubEl.value=String(pct)
  }
 
- setPhase(phase01){
+ setPhase(phase01,skipRender){
   const p=Math.max(0,Math.min(1,Number(phase01)||0))
   this.cycleTime=p*this.cycleDuration
   if(this.characterRoot){
    this._updateFrame(p,0)
+   if(!skipRender&&this.renderer&&this.scene&&this.camera)this.renderer.render(this.scene,this.camera)
+  }
+ }
+
+ setEngineMode(mode){
+  this.engineMode=mode==='legacy'?'legacy':'core30'
+  if(this.characterRoot){
+   this._updateFrame((this.cycleTime%this.cycleDuration)/this.cycleDuration,0)
    if(this.renderer&&this.scene&&this.camera)this.renderer.render(this.scene,this.camera)
+  }
+ }
+
+ getAuditSnapshot(){
+  const st=this._lastFrameState||{}
+  const errs=st.contactErrorsMm||{}
+  const maxContactErrMm=Math.max(
+   Number(errs.leftHand)||0,
+   Number(errs.rightHand)||0,
+   Number(errs.leftFoot)||0,
+   Number(errs.rightFoot)||0
+  )
+  let clipCount=0
+  if(this.rigController&&this.rigController.bones){
+   const sL=this.rigController.getSoleWorldPosition('Left')
+   const sR=this.rigController.getSoleWorldPosition('Right')
+   if(sL.y<-0.035)clipCount++
+   if(sR.y<-0.035)clipCount++
+  }
+  const angles=this.rigController&&typeof this.rigController.getJointAnglesRelativeToParent==='function'
+   ?this.rigController.getJointAnglesRelativeToParent()
+   :{leftElbowDeg:30,rightElbowDeg:30,leftKneeDeg:20,rightKneeDeg:20}
+  const jointLimitOk=angles.leftElbowDeg>=-5&&angles.leftElbowDeg<=155
+   &&angles.rightElbowDeg>=-5&&angles.rightElbowDeg<=155
+   &&angles.leftKneeDeg>=-5&&angles.leftKneeDeg<=155
+   &&angles.rightKneeDeg>=-5&&angles.rightKneeDeg<=155
+  const tp=st.travelPoint?[st.travelPoint.x,st.travelPoint.y,st.travelPoint.z]:null
+  return {
+   exerciseId:this.spec&&(this.spec.exerciseId||this.spec.id),
+   gender:this.gender,
+   engineMode:this.engineMode,
+   maxContactErrMm,
+   contactErrorsMm:errs,
+   clipCount,
+   jointLimitOk,
+   angles,
+   travelPoint:tp,
+   rafRunning:!!this.rafId
   }
  }
 
@@ -1402,7 +1584,14 @@ class ThreeAssetStage{
  }
 
  setPlayback(speed,paused){
-  this.speed=speed; this.paused=paused
+  this.speed=speed; this.paused=!!paused
+  if(this.paused){
+   if(this.rafId){cancelAnimationFrame(this.rafId);this.rafId=0}
+   this._loopStarted=false
+  }else if(this.characterRoot&&!this._loopStarted){
+   if(this.clock)this.clock.getDelta()
+   this._startLoop()
+  }
   if(this.phaseEl&&this.characterRoot){
    const ph=(this.spec.anim&&this.spec.anim.phases)||['Concentric · Drive']
    this.phaseEl.textContent=paused?'Paused':ph[0]
@@ -1410,12 +1599,13 @@ class ThreeAssetStage{
  }
 
  _startLoop(){
-  if(this.disposed||this._loopStarted)return
+  if(this.disposed||this._loopStarted||this.paused)return
   this._loopStarted=true
   const tick=()=>{
    if(this.disposed||!this.canvas.isConnected){this.dispose();return}
+   if(this.paused){this.rafId=0;this._loopStarted=false;return}
    const dt=this.clock?Math.min(0.05,this.clock.getDelta()):0.016
-   if(!this.paused&&this.characterRoot){
+   if(this.characterRoot){
     this.cycleTime=(this.cycleTime+dt*this.speed)%this.cycleDuration
     this._updateFrame(this.cycleTime/this.cycleDuration,dt)
    }

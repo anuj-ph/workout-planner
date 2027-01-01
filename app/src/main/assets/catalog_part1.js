@@ -448,7 +448,7 @@ function classifyMuscleGroup(name,muscle,cat){
 
 const _mergedRaw=(typeof RAW_CATALOG_PART2!=='undefined'?RAW_CATALOG_PART2.concat(RAW_CATALOG_PART1):RAW_CATALOG_PART1)
 const _seenNames=new Set()
-const CATALOG=_mergedRaw
+const LEGACY_CATALOG=_mergedRaw
  .filter(r=>{const k=r[0].toLowerCase();if(_seenNames.has(k))return false;_seenNames.add(k);return true})
  .map((r,idx)=>{
   const muscleGroup=classifyMuscleGroup(r[0],r[1],r[4])
@@ -462,21 +462,114 @@ const CATALOG=_mergedRaw
    cat:r[4],
    muscleGroup,
    isStretch,
+   isLegacy:true,
    letter:(r[0].match(/[A-Za-z]/)||['#'])[0].toUpperCase()
   }
  })
  .sort((a,b)=>a.name.localeCompare(b.name))
 
+const LEGACY_CATALOG_MAP={}
+LEGACY_CATALOG.forEach(item=>{LEGACY_CATALOG_MAP[item.name.toLowerCase()]=item})
+
+const _tabCap = t => {
+ const s = String(t || 'strength').toLowerCase()
+ if (s === 'stretches') return 'Stretches'
+ if (s === 'cardio') return 'Cardio'
+ return 'Strength'
+}
+
+const CATALOG=(typeof CORE30_LIST!=='undefined'&&Array.isArray(CORE30_LIST)&&CORE30_LIST.length)
+ ?CORE30_LIST.map(c=>{
+  const tabName=_tabCap(c.tab)
+  const primaryText=(c.primaryMuscles||[]).map(m=>m.replace(/_/g,' ').replace(/\b\w/g,s=>s.toUpperCase())).join(', ')
+  const leg=LEGACY_CATALOG_MAP[(c.legacyName||c.originalName||'').toLowerCase()]||LEGACY_CATALOG_MAP[(c.displayName||'').toLowerCase()]||null
+  const rig=(leg&&leg.rig)||c.rigPreset||'squat'
+  const muscleGroup=c.muscleGroup||(tabName==='Stretches'?'Stretches':(tabName==='Cardio'?'Cardio & Full Body':'Strength'))
+  return {
+   id:c.exerciseId||c.id,
+   exerciseId:c.exerciseId||c.id,
+   order:c.order,
+   name:c.displayName,
+   legacyName:c.legacyName||c.originalName||c.displayName,
+   aliases:Array.isArray(c.aliases)?c.aliases:[],
+   tab:tabName,
+   muscle:c.muscleLabel||primaryText||'Full Body',
+   primaryMuscles:c.primaryMuscles||[],
+   secondaryMuscles:c.secondaryMuscles||[],
+   rig,
+   equipment:c.equipmentLabel||'Bodyweight',
+   cat:c.category||tabName,
+   muscleGroup,
+   isStretch:tabName==='Stretches',
+   isCore30:true,
+   isLegacy:false,
+   core30:c,
+   letter:(c.displayName.match(/[A-Za-z]/)||['#'])[0].toUpperCase()
+  }
+ })
+ :LEGACY_CATALOG.slice()
+
 const MUSCLE_GROUPS=['Chest','Back','Shoulders','Biceps & Forearms','Triceps','Legs & Glutes','Abs & Core','Cardio & Full Body','Stretches']
 const CATALOG_LETTERS=[...new Set(CATALOG.map(c=>c.letter))].sort()
 
 const CATALOG_MAP={}
-CATALOG.forEach(item=>{CATALOG_MAP[item.name.toLowerCase()]=item})
+const CATALOG_ID_MAP={}
+CATALOG.forEach(item=>{
+ CATALOG_MAP[item.name.toLowerCase()]=item
+ if(item.exerciseId)CATALOG_ID_MAP[item.exerciseId]=item
+ if(item.legacyName)CATALOG_MAP[item.legacyName.toLowerCase()]=item
+ ;(item.aliases||[]).forEach(a=>{
+  const k=String(a||'').trim().toLowerCase()
+  if(k&&!CATALOG_MAP[k])CATALOG_MAP[k]=item
+ })
+})
+
+function resolveCatalogEntry(nameOrId){
+ if(!nameOrId)return null
+ const raw=String(nameOrId).trim()
+ const low=raw.toLowerCase()
+ if(CATALOG_ID_MAP[raw])return CATALOG_ID_MAP[raw]
+ if(CATALOG_MAP[low])return CATALOG_MAP[low]
+ if(typeof lookupCore30==='function'){
+  const c=lookupCore30(raw)
+  if(c&&CATALOG_ID_MAP[c.id])return CATALOG_ID_MAP[c.id]
+ }
+ if(LEGACY_CATALOG_MAP[low])return LEGACY_CATALOG_MAP[low]
+ return null
+}
+
 const REGISTRY_HEALTH=typeof indexEquipmentRegistry==='function'?indexEquipmentRegistry(CATALOG):{totalEquip:0,missing:[]}
 
 /* Generate exercise-specific tailored step-by-step instructions */
 function getExerciseGuide(name,rigOverride){
- const entry=name?CATALOG_MAP[name.toLowerCase()]:null
+ const entry=resolveCatalogEntry(name)
+ if(entry&&entry.isCore30&&entry.core30){
+  const c=entry.core30
+  const cues=c.cues||{}
+  const steps=[]
+  if(cues.setup)steps.push('Setup: '+cues.setup)
+  if(cues.execution)steps.push('Execution: '+cues.execution)
+  if(cues.breathing)steps.push('Breathing: '+cues.breathing)
+  if(cues.avoid)steps.push('Avoid: '+cues.avoid)
+  const equipmentIds=typeof resolveExerciseEquipment==='function'?resolveExerciseEquipment(entry.name,entry.equipment,entry.rig):[]
+  return {
+   exerciseId:c.id,
+   title:entry.name,
+   muscle:entry.muscle,
+   primaryMuscles:c.primaryMuscles||[],
+   secondaryMuscles:c.secondaryMuscles||[],
+   equipment:entry.equipment,
+   equipmentIds,
+   cat:entry.cat,
+   tab:entry.tab,
+   rig:entry.rig,
+   isCore30:true,
+   isLegacy:false,
+   core30:c,
+   cue:cues.execution||cues.setup||'Move with smooth control through full range of motion.',
+   steps:steps.length?steps:['Set up cleanly, move with smooth control, and breathe steadily.']
+  }
+ }
  const rig=matchExerciseType(name,rigOverride||(entry&&entry.rig))
  const base=EXERCISES[rig]||EXERCISES.generic
  const title=entry?entry.name:(name||base.label)
@@ -485,37 +578,16 @@ function getExerciseGuide(name,rigOverride){
  const equipmentIds=entry&&Array.isArray(entry.equipmentIds)?entry.equipmentIds:(typeof resolveExerciseEquipment==='function'?resolveExerciseEquipment(title,equipment,rig):[])
  const cat=entry?entry.cat:(base.cat||'General')
  const lower=title.toLowerCase()
+ const isLegacy=!!(entry&&entry.isLegacy)
 
- // Build tailored step-by-step form guide combining base machine/bodyweight mechanics with specific variation cues
  const steps=base.steps.slice()
  const tips=[]
  if(/wide\s*grip|wide\s*stance/.test(lower))tips.push('Use a wider-than-shoulder grip/stance to emphasize outer leverage and stretch.')
  if(/close\s*grip|narrow\s*stance/.test(lower))tips.push('Keep grip or stance narrower than shoulder-width and track elbows/knees cleanly.')
  if(/one\s*arm|single\s*arm/.test(lower))tips.push('Brace your core firmly to prevent torso twisting; complete equal reps on both arms.')
  if(/single\s*leg|one\s*leg|pistol|bulgarian/.test(lower))tips.push('Keep hips square and balanced over your working foot; repeat evenly on both sides.')
- if(/swiss\s*ball/.test(lower))tips.push('Engage abs and glutes actively to keep the Swiss ball stable throughout each rep.')
- if(/trx/.test(lower))tips.push('Keep constant tension on the TRX straps; step feet closer to the anchor to increase difficulty.')
- if(/foam\s*roller/.test(lower))tips.push('Roll slowly at ~1 inch per second and pause 15–20 seconds on tight trigger spots.')
- if(/1&1\/2/.test(lower))tips.push('Perform one full rep, drop halfway back down, then finish to the top—that counts as 1 full rep.')
- if(/pause/.test(lower))tips.push('Hold a crisp 1–2 second dead-stop pause at the bottom before driving back up.')
- if(/decline/.test(lower))tips.push('Lock ankles securely on the decline pad and track the weight toward your lower chest.')
- if(/incline/.test(lower))tips.push('Keep shoulder blades pressed into the incline pad and move smoothly through full range.')
- if(/reverse\s*grip|supinated/.test(lower))tips.push('Use an underhand (palms-up) grip to increase biceps and lower-lat/forearm engagement.')
- if(/neutral\s*grip|hammer/.test(lower))tips.push('Keep palms facing each other (neutral wrists) for shoulder-friendly joint tracking.')
- if(/arnold/.test(lower))tips.push('Start with palms facing your shoulders and rotate smoothly to palms-forward as you press overhead.')
- if(/deficit/.test(lower))tips.push('Stand on a 1–3 inch platform for extra range of motion—maintain a flat neutral back at the bottom.')
- if(/bands?/.test(lower))tips.push('Control the return phase against peak band tension so the band never snaps back.')
- if(/eccentric/.test(lower))tips.push('Focus on a slow, controlled 3–5 second lowering phase on every single repetition.')
- if(/partner/.test(lower))tips.push('Communicate clearly with your partner to ease gently to mild tension—never bounce or force.')
- if(/zottman/.test(lower))tips.push('Curl up with palms facing up, rotate palms down at the top, then lower slowly with palms facing down.')
- if(/zercher/.test(lower))tips.push('Cradle the barbell securely in the crooks of your elbows with fists tight against your chest.')
- if(/smith/.test(lower))tips.push('Twist wrists to unrack cleanly and keep feet planted steadily under the vertical guide path.')
- if(/5%\s*incline/.test(lower))tips.push('Set treadmill deck to 5% incline, avoid holding the console, and pump arms naturally.')
- if(/dead\s*bug/.test(lower))tips.push('Press your lower back flat against the floor while extending opposite arm and leg slowly.')
- if(/dead\s*hang/.test(lower))tips.push('Relax shoulders slightly into a gentle stretch while gripping the bar steadily and breathing deeply.')
- if(/child/.test(lower))tips.push('Sit hips back onto your heels and reach arms far forward along the mat while breathing into your ribs.')
- if(/rest/.test(lower))return {title,muscle,equipment,equipmentIds:[],cat,rig,cue:'Active recovery interval—catch your breath, hydrate, and prepare mentally for the next set.',steps:['Walk slowly or sit upright with relaxed shoulders to bring your heart rate down.','Take slow nasal inhales and long exhales for the full rest period.','Sip water and check your form setup before beginning the next exercise.']}
+ if(/rest/.test(lower))return {title,muscle,equipment,equipmentIds:[],cat,rig,isLegacy,cue:'Active recovery interval—catch your breath, hydrate, and prepare mentally for the next set.',steps:['Walk slowly or sit upright with relaxed shoulders to bring your heart rate down.','Take slow nasal inhales and long exhales for the full rest period.','Sip water and check your form setup before beginning the next exercise.']}
 
  if(tips.length)steps.push(tips[0])
- return {title,muscle,equipment,equipmentIds,cat,rig,cue:base.cue,steps}
+ return {title,muscle,equipment,equipmentIds,cat,rig,isLegacy,cue:base.cue,steps}
 }

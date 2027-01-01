@@ -43,13 +43,17 @@ function assertExerciseEquipmentMatch(displayedExerciseName, loadedGym3dAssetId,
 /* -------------------- 2. RESOLVE EXERCISE SCENE -------------------- */
 function resolveExerciseScene(exerciseNameOrGuide) {
  const isObj = exerciseNameOrGuide && typeof exerciseNameOrGuide === 'object'
+ const rawId = isObj ? (exerciseNameOrGuide.exerciseId || exerciseNameOrGuide.id || '') : ''
  const rawName = isObj ? (exerciseNameOrGuide.title || exerciseNameOrGuide.name || '') : String(exerciseNameOrGuide || '')
- const config = typeof lookupExerciseModelConfig === 'function' ? lookupExerciseModelConfig(rawName) : null
+ const core30 = typeof lookupCore30 === 'function' ? (lookupCore30(rawId) || lookupCore30(rawName)) : null
+ const lookupKey = core30 ? (core30.legacyName || core30.displayName || core30.id) : rawName
+ const config = typeof lookupExerciseModelConfig === 'function' ? (lookupExerciseModelConfig(lookupKey) || lookupExerciseModelConfig(rawName)) : null
  const guide = isObj ? exerciseNameOrGuide : {
-  title: config ? config.exerciseName : rawName,
-  muscle: config ? config.primaryMuscles.join(', ') : '',
-  equipment: config ? config.requestedEquipment : 'Bodyweight',
-  rig: config ? config.romProfile.rigPreset : 'squat'
+  exerciseId: core30 ? core30.id : undefined,
+  title: core30 ? core30.displayName : (config ? config.exerciseName : rawName),
+  muscle: core30 ? (core30.primaryMuscles || []).join(', ') : (config ? config.primaryMuscles.join(', ') : ''),
+  equipment: core30 ? core30.equipmentLabel : (config ? config.requestedEquipment : 'Bodyweight'),
+  rig: (core30 && core30.rigPreset) || (config ? config.romProfile.rigPreset : 'squat')
  }
 
  const fallbackAnim = typeof getSkeletalExerciseAnim === 'function'
@@ -60,9 +64,13 @@ function resolveExerciseScene(exerciseNameOrGuide) {
      phases: ['Concentric · Drive', 'Peak Contraction', 'Eccentric · Control'],
      cam: [0.72, 0.18, 2.95, 0.88]
     }
+ if (core30 && typeof getCore30ContactProfile === 'function') {
+  const cp = getCore30ContactProfile(core30.id)
+  if (cp && cp.cam) fallbackAnim.cam = cp.cam.slice()
+ }
 
- const gym3dAssetId = config ? config.gym3dAssetId : null
- const secondaryAssetId = config ? config.secondaryAssetId : null
+ const gym3dAssetId = core30 ? (core30.gym3dAssetId || null) : (config ? config.gym3dAssetId : null)
+ const secondaryAssetId = core30 ? (core30.secondaryAssetId || null) : (config ? config.secondaryAssetId : null)
 
  // Map gym3d free-weight IDs to handheld prop builder keys
  const FREE_WEIGHT_PROP_MAP = {
@@ -157,18 +165,22 @@ function resolveExerciseScene(exerciseNameOrGuide) {
   }
  }
 
- const muscles = config
-  ? { primary: config.primaryMuscles, secondary: config.secondaryMuscles }
-  : (typeof resolveAnatomicalMuscles === 'function' ? resolveAnatomicalMuscles(guide) : { primary: ['quads'], secondary: ['glutes'] })
+ const muscles = core30
+  ? { primary: core30.primaryMuscles || [], secondary: core30.secondaryMuscles || [] }
+  : (config
+   ? { primary: config.primaryMuscles, secondary: config.secondaryMuscles }
+   : (typeof resolveAnatomicalMuscles === 'function' ? resolveAnatomicalMuscles(guide) : { primary: ['quads'], secondary: ['glutes'] }))
 
  return {
   exerciseConfig: config,
-  exerciseId: config ? config.exerciseId : rawName.toLowerCase().replace(/[^a-z0-9]+/g, '_'),
-  exerciseName: config ? config.exerciseName : rawName,
+  core30: core30 || null,
+  tab: core30 ? core30.tab : null,
+  exerciseId: core30 ? core30.id : (config ? config.exerciseId : rawName.toLowerCase().replace(/[^a-z0-9]+/g, '_')),
+  exerciseName: core30 ? core30.displayName : (config ? config.exerciseName : rawName),
   gym3dAssetId,
   secondaryAssetId,
-  matchQuality: config ? config.matchQuality : 'exact',
-  mismatchReason: config ? config.mismatchReason : null,
+  matchQuality: core30 ? 'exact' : (config ? config.matchQuality : 'exact'),
+  mismatchReason: core30 ? null : (config ? config.mismatchReason : null),
   archetype: config ? config.archetype : 'bodyweight_floor',
   attachmentVariant: config ? config.attachmentVariant : { handle: 'none', benchAngleDeg: null, carriageHeight: null, unilateral: false, machineOpts: {} },
   gripAndStance: config ? config.gripAndStance : { grip: 'pronated', width: 'shoulder', stance: 'standing' },
@@ -796,6 +808,11 @@ function updateExerciseFrame(athlete, machine, phase01, delta, context) {
  if (!athlete) return null
  const ctx = context || {}
  const sceneSpec = ctx.sceneSpec || {}
+ const exId = sceneSpec.exerciseId || sceneSpec.id || null
+ if (ctx.engineMode !== 'legacy' && exId && typeof updateCore30ExerciseFrame === 'function') {
+  const coreRes = updateCore30ExerciseFrame(exId, athlete, machine, phase01, delta, Object.assign({}, ctx, { machine }))
+  if (coreRes) return coreRes
+ }
  const attachment = ctx.attachment || null
  const anim = sceneSpec.anim || {}
  const rom = sceneSpec.romProfile || {}
