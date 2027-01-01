@@ -97,7 +97,8 @@ function resolveAnatomicalMuscles(guide){
  const rig=(guide&&guide.rig)||'generic'
  const base=MUSCLE_MASK_BY_RIG[rig]||{primary:[],secondary:[]}
  const prim=new Set()
- const sec=new Set(base.secondary)
+ const isGenericMobility=(rig==='stretch'||rig==='foam_roller'||rig==='generic')
+ const sec=new Set(isGenericMobility?[]:base.secondary)
 
  // Parse explicit muscle keywords from guide.muscle first for surgical accuracy
  const mLow=((guide&&guide.muscle)||'').toLowerCase()
@@ -117,18 +118,18 @@ function resolveAnatomicalMuscles(guide){
  if(/adduct|groin/.test(mLow))prim.add('adductors')
  if(/quad/.test(mLow))prim.add('quads')
  if(/hamstring/.test(mLow))prim.add('hamstrings')
- if(/calf|calves/.test(mLow)){prim.add('calves');prim.add('deep_calf')}
- if(/leg/.test(mLow)&&!prim.has('quads')&&!prim.has('hamstrings')){prim.add('quads');prim.add('hamstrings');prim.add('glutes')}
+ if(/calf|calves|ankle/.test(mLow)){prim.add('calves');prim.add('deep_calf')}
+ if(/leg/.test(mLow)&&!prim.has('quads')&&!prim.has('hamstrings')&&!prim.has('calves')){prim.add('quads');prim.add('hamstrings');prim.add('glutes')}
  if(/arm/.test(mLow)&&!prim.has('biceps')&&!prim.has('triceps')&&!prim.has('chest')&&!prim.has('shoulders')){prim.add('biceps');prim.add('triceps')}
  if(/neck/.test(mLow))prim.add('neck')
  if(/full body|cardio|hiit/.test(mLow)){prim.add('quads');prim.add('glutes');prim.add('abs');prim.add('shoulders')}
 
- // Title refinements (e.g. "Chest Stretch", "Hamstring Stretch", "Adduction")
- if(rig==='stretch'||rig==='foam_roller'||!prim.size){
+ // Title refinements (e.g. "Chest Stretch", "Hamstring Stretch", "Ankle Circles")
+ if(isGenericMobility||!prim.size){
   if(/pec|chest/.test(low))prim.add('chest')
   if(/hamstring|toe touch|pike|split/.test(low))prim.add('hamstrings')
   if(/quad|thigh/.test(low))prim.add('quads')
-  if(/calf|achilles|ankle/.test(low))prim.add('calves')
+  if(/calf|achilles|ankle/.test(low)){prim.add('calves');prim.add('deep_calf')}
   if(/glute|piriformis|pigeon|hip/.test(low))prim.add('glutes')
   if(/lat|child|cat|cow|back/.test(low)){prim.add('lats');prim.add('lower_back')}
   if(/shoulder|delt|cross.body|doorway/.test(low))prim.add('shoulders')
@@ -139,9 +140,10 @@ function resolveAnatomicalMuscles(guide){
   if(/adduct|butterfly|groin/.test(low))prim.add('adductors')
  }
 
- // Fallback to rig-level primary muscles if nothing matched
+ // Fallback to rig-level primary muscles only if nothing matched explicitly
  if(!prim.size){
   base.primary.forEach(g=>prim.add(g))
+  if(isGenericMobility)base.secondary.forEach(g=>sec.add(g))
  }
  if(!prim.size){
   prim.add('quads');prim.add('abs');prim.add('shoulders')
@@ -355,11 +357,12 @@ const SKELETAL_ANIM_PRESETS={
   machineOffset:[0,0,-0.05]
  },
  smith_bench:{
-  rootPos:[0,-0.06,0.06],
-  start:{pelvis:{flexion:14},thigh:{flexion:16,abduction:10},shin:{flexion:16},upper_arm:{abduction:68,flexion:-12,rotation:68},forearm:{flexion:112},radius:{supination:-90},fingers_01:{flexion:60}},
-  end:{pelvis:{flexion:28},thigh:{flexion:95,abduction:14},shin:{flexion:98},upper_arm:{abduction:68,flexion:-12,rotation:68},forearm:{flexion:112},radius:{supination:-90},fingers_01:{flexion:60}},
-  phases:['Lower · Eccentric','Depth · Pause','Drive Up · Concentric'],
-  cam:[0.76,0.18,3.35,1.02],
+  rootPos:[0,-0.32,-0.12],
+  rootRot:[-Math.PI/2,0,0],
+  start:{thigh:{flexion:48,abduction:14},shin:{flexion:85},upper_arm:{flexion:62,abduction:32,horizontal:-22},forearm:{flexion:92},radius:{supination:-90},fingers_01:{flexion:60},fingers_02:{flexion:70}},
+  end:{thigh:{flexion:48,abduction:14},shin:{flexion:85},upper_arm:{flexion:92,abduction:8,horizontal:10},forearm:{flexion:12},radius:{supination:-90},fingers_01:{flexion:60},fingers_02:{flexion:70}},
+  phases:['Press Up · Concentric','Top Lockout','Lower to Chest'],
+  cam:[0.82,0.28,3.25,0.72],
   machineOffset:[0,0,0]
  },
  pec_fly_machine:{
@@ -490,9 +493,9 @@ const SKELETAL_ANIM_PRESETS={
 
  // ---- LOWER BODY: LEGS, GLUTES, HINGE, CALVES ----
  deadlift:{
-  rootPos:[0,-0.12,0],
-  start:{pelvis:{flexion:64},spine:{flexion:6},thigh:{flexion:48,abduction:8},shin:{flexion:48},upper_arm:{flexion:58,abduction:6},forearm:{flexion:6},radius:{supination:-90},fingers_01:{flexion:65}},
-  end:{pelvis:{flexion:0},spine:{flexion:0},thigh:{flexion:2,abduction:8},shin:{flexion:2},upper_arm:{flexion:4,abduction:6},forearm:{flexion:6},radius:{supination:-90},fingers_01:{flexion:65}},
+  rootPos:[0,0,0],
+  start:{pelvis:{flexion:54},spine:{flexion:4},thigh:{flexion:34,abduction:5},shin:{flexion:36},upper_arm:{flexion:4,abduction:6},forearm:{flexion:8},radius:{supination:-90},fingers_01:{flexion:65}},
+  end:{pelvis:{flexion:0},spine:{flexion:0},thigh:{flexion:4,abduction:5},shin:{flexion:6},upper_arm:{flexion:4,abduction:6},forearm:{flexion:8},radius:{supination:-90},fingers_01:{flexion:65}},
   phases:['Drive Hips · Concentric','Stand Tall · Lockout','Hinge Down · Eccentric'],
   cam:[0.82,0.16,3.00,0.88]
  },
@@ -819,10 +822,32 @@ const SKELETAL_ANIM_PRESETS={
   cam:[0.96,0.28,2.65,0.36],
   machineOffset:[0,0,0]
  },
+ ankle_circles:{
+  rootPos:[0,0,0],
+  start:{pelvis:{flexion:0},spine:{flexion:0},thigh_l:{flexion:2,abduction:3},shin_l:{flexion:6},thigh_r:{flexion:34,abduction:4},shin_r:{flexion:42},foot_r:{dorsiflexion:30,roll:-20,yaw:-16},upper_arm:{flexion:4,abduction:12},forearm:{flexion:16}},
+  end:{pelvis:{flexion:0},spine:{flexion:0},thigh_l:{flexion:2,abduction:3},shin_l:{flexion:6},thigh_r:{flexion:34,abduction:4},shin_r:{flexion:42},foot_r:{dorsiflexion:-32,roll:24,yaw:20},upper_arm:{flexion:4,abduction:12},forearm:{flexion:16}},
+  isAnkleCircle:true,
+  phases:['Rotate Ankle · Slow Circle','Full Range Mobility','Reverse Direction'],
+  cam:[0.62,0.12,2.75,0.82]
+ },
+ calf_stretch:{
+  rootPos:[0,0,0],
+  start:{pelvis:{flexion:6},spine:{flexion:0},thigh_l:{flexion:18,abduction:4},shin_l:{flexion:20},thigh_r:{flexion:-16,abduction:4},shin_r:{flexion:6},foot_r:{dorsiflexion:18},upper_arm:{flexion:22,abduction:10},forearm:{flexion:32}},
+  end:{pelvis:{flexion:14},spine:{flexion:2},thigh_l:{flexion:34,abduction:4},shin_l:{flexion:38},thigh_r:{flexion:-24,abduction:4},shin_r:{flexion:6},foot_r:{dorsiflexion:30},upper_arm:{flexion:28,abduction:10},forearm:{flexion:36}},
+  phases:['Lean Forward · Stretch Calf','Hold Deep Stretch','Ease Back Gently'],
+  cam:[0.82,0.14,2.85,0.86]
+ },
+ upper_stretch:{
+  rootPos:[0,0,0],
+  start:{pelvis:{flexion:0},spine:{flexion:0},thigh:{flexion:4,abduction:4},shin:{flexion:6},upper_arm:{flexion:26,abduction:28,horizontal:-10},forearm:{flexion:28}},
+  end:{pelvis:{flexion:0},spine:{flexion:-6},thigh:{flexion:4,abduction:4},shin:{flexion:6},upper_arm:{flexion:16,abduction:64,horizontal:-28},forearm:{flexion:24}},
+  phases:['Open Gently · Stretch','Hold & Breathe','Release Slowly'],
+  cam:[0.58,0.14,2.85,0.96]
+ },
  stretch:{
   rootPos:[0,0,0],
-  start:{pelvis:{flexion:12},spine:{flexion:8},thigh:{abduction:10},upper_arm:{abduction:128,flexion:24},forearm:{flexion:18}},
-  end:{pelvis:{flexion:62},spine:{flexion:28},thigh:{flexion:14,abduction:10},shin:{flexion:8},upper_arm:{flexion:96,abduction:6},forearm:{flexion:10}},
+  start:{pelvis:{flexion:8},spine:{flexion:4},thigh:{flexion:8,abduction:5},shin:{flexion:10},upper_arm:{flexion:18,abduction:10},forearm:{flexion:18}},
+  end:{pelvis:{flexion:44},spine:{flexion:16},thigh:{flexion:14,abduction:5},shin:{flexion:14},upper_arm:{flexion:48,abduction:8},forearm:{flexion:16}},
   phases:['Ease Into Stretch','Hold & Breathe Deeply','Return Gently'],
   cam:[0.76,0.16,2.95,0.90]
  }
@@ -831,6 +856,16 @@ const SKELETAL_ANIM_PRESETS={
 function getSkeletalExerciseAnim(guide){
  const rig=(guide&&guide.rig)||'squat'
  const titleLow=((guide&&guide.title)||'').toLowerCase()
+ const muscleLow=((guide&&guide.muscle)||'').toLowerCase()
+ if(rig==='ankle_circles'||/ankle circle|ankle rotation|ankle mobility|foot circle/.test(titleLow)){
+  return SKELETAL_ANIM_PRESETS.ankle_circles
+ }
+ if(rig==='stretch'&&(/calf|achilles|soleus|ankle/.test(titleLow)||/calves|calf/.test(muscleLow))){
+  return SKELETAL_ANIM_PRESETS.calf_stretch
+ }
+ if(rig==='stretch'&&(/chest|pec|shoulder|delt|bicep|tricep|arm|wrist|neck|doorway|lat/.test(titleLow)||/chest|shoulder|bicep|tricep|neck/.test(muscleLow))){
+  return SKELETAL_ANIM_PRESETS.upper_stretch
+ }
  if(rig==='press'&&/handstand/.test(titleLow)){
   return {
    start:{upper_arm:{flexion:166,abduction:22},forearm:{flexion:10},thigh:{flexion:4},shin:{flexion:4}},

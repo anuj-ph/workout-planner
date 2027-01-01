@@ -2,10 +2,10 @@
   "version": "2.0.0",
   "totalExercises": 596,
   "summary": {
-    "exactMatches": 567,
-    "closestFallbacks": 26,
+    "exactMatches": 568,
+    "closestFallbacks": 25,
     "bodyweightFallbacks": 3,
-    "totalRemainingFallbacks": 29,
+    "totalRemainingFallbacks": 28,
     "distinctAssetsUsed": 58,
     "assetList": [
       "ab-bench",
@@ -66,23 +66,7 @@
       "trx-suspension",
       "weighted-sled",
       "wrist-roller"
-    ],
-    "archetypeCounts": {
-      "ab_crunch_machine": 1,
-      "bodyweight_floor": 194,
-      "dumbbell_kb_free": 157,
-      "cardio_erg": 19,
-      "rack_bar_calisthenics": 26,
-      "barbell_compound": 96,
-      "cable_station": 59,
-      "smith_machine": 7,
-      "seated_arm_isolation": 11,
-      "leg_press_sled": 9,
-      "pulldown": 6,
-      "leg_extension_curl": 5,
-      "seated_pin_press": 5,
-      "seated_row": 1
-    }
+    ]
   },
   "entries": [
     {
@@ -103,17 +87,15 @@
         "machineOpts": {}
       },
       "primaryMuscles": [
-        "abs",
-        "deep_core"
+        "abs"
       ],
       "secondaryMuscles": [
-        "obliques",
-        "hip_flexors"
+        "obliques"
       ],
       "gripAndStance": {
-        "grip": "none",
+        "grip": "neutral",
         "width": "shoulder",
-        "stance": "lying_supine"
+        "stance": "seated"
       },
       "romProfile": {
         "rigPreset": "ab_crunch_machine",
@@ -688,18 +670,14 @@
         "calves",
         "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "ankle_circles",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -732,20 +710,17 @@
         }
       },
       "primaryMuscles": [
-        "glutes",
-        "calves"
+        "calves",
+        "deep_calf"
       ],
-      "secondaryMuscles": [
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -865,11 +840,7 @@
       "primaryMuscles": [
         "shoulders"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -1215,11 +1186,7 @@
         "abs",
         "deep_core"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -2679,7 +2646,7 @@
       "attachmentVariant": {
         "handle": "rope",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -2945,7 +2912,7 @@
       "attachmentVariant": {
         "handle": "single_d_handle",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": true,
         "machineOpts": {
           "carriageHeight": 2
@@ -3031,7 +2998,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -3125,7 +3092,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -3169,7 +3136,7 @@
       "attachmentVariant": {
         "handle": "single_d_handle",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": true,
         "machineOpts": {
           "carriageHeight": 2
@@ -3213,7 +3180,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -4096,7 +4063,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "mid",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 8
@@ -4140,7 +4107,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "mid",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 8
@@ -4184,7 +4151,7 @@
       "attachmentVariant": {
         "handle": "rope",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -4273,7 +4240,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -4317,7 +4284,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": 0,
-        "carriageHeight": "high",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -4362,7 +4329,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "mid",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 8
@@ -4405,7 +4372,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": 0,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -4449,7 +4416,7 @@
       "attachmentVariant": {
         "handle": "rope",
         "benchAngleDeg": null,
-        "carriageHeight": "mid",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 8
@@ -4540,7 +4507,7 @@
       "attachmentVariant": {
         "handle": "rope",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -4584,7 +4551,7 @@
       "attachmentVariant": {
         "handle": "rope",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -4628,7 +4595,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -4672,7 +4639,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -5050,18 +5017,14 @@
         "calves",
         "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -5097,18 +5060,14 @@
         "calves",
         "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -5234,11 +5193,7 @@
         "lower_back",
         "obliques"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -6925,7 +6880,7 @@
       "gripAndStance": {
         "grip": "pronated",
         "width": "shoulder",
-        "stance": "standing"
+        "stance": "lying_supine"
       },
       "romProfile": {
         "rigPreset": "smith_bench",
@@ -9562,18 +9517,14 @@
         "calves",
         "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -9655,11 +9606,7 @@
         "upper_back",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -9745,11 +9692,7 @@
       "primaryMuscles": [
         "shoulders"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -10313,7 +10256,7 @@
       "attachmentVariant": {
         "handle": "rope",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 15
@@ -10947,11 +10890,7 @@
         "upper_back",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -11257,7 +11196,7 @@
       "attachmentVariant": {
         "handle": "ankle_strap",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.5,
         "unilateral": true,
         "machineOpts": {
           "carriageHeight": 2
@@ -11301,7 +11240,7 @@
       "attachmentVariant": {
         "handle": "ankle_strap",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.5,
         "unilateral": true,
         "machineOpts": {
           "carriageHeight": 2
@@ -12373,11 +12312,7 @@
         "calves",
         "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -12507,11 +12442,7 @@
       "primaryMuscles": [
         "hamstrings"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -12544,7 +12475,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -12589,7 +12520,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -12645,11 +12576,7 @@
         "biceps",
         "triceps"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -12691,11 +12618,7 @@
       "primaryMuscles": [
         "hamstrings"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -13015,11 +12938,7 @@
         "upper_back",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "unilateral",
@@ -13719,7 +13638,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -13984,7 +13903,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -14028,7 +13947,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -14252,10 +14171,7 @@
       "primaryMuscles": [
         "glutes"
       ],
-      "secondaryMuscles": [
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -14340,11 +14256,7 @@
       "primaryMuscles": [
         "hamstrings"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -14386,11 +14298,7 @@
       "primaryMuscles": [
         "hamstrings"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -14423,7 +14331,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -14656,11 +14564,7 @@
         "abs",
         "deep_core"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -15973,7 +15877,7 @@
       "attachmentVariant": {
         "handle": "single_d_handle",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": true,
         "machineOpts": {
           "carriageHeight": 2
@@ -16104,7 +16008,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -16159,11 +16063,7 @@
         "upper_back",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -16249,11 +16149,7 @@
       "primaryMuscles": [
         "triceps"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -16286,7 +16182,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "mid",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 8
@@ -17322,11 +17218,7 @@
         "calves",
         "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -18662,11 +18554,7 @@
         "lower_back",
         "shoulders"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "pronated",
         "width": "shoulder",
@@ -19139,7 +19027,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -20026,11 +19914,7 @@
       "primaryMuscles": [
         "biceps"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "supinated",
         "width": "shoulder",
@@ -20109,7 +19993,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -20153,7 +20037,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -20198,7 +20082,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "mid",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 8
@@ -20240,7 +20124,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -20285,7 +20169,7 @@
       "attachmentVariant": {
         "handle": "v_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 4,
@@ -20332,7 +20216,7 @@
       "attachmentVariant": {
         "handle": "v_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.5,
         "unilateral": true,
         "machineOpts": {
           "carriageHeight": 4,
@@ -20379,7 +20263,7 @@
       "attachmentVariant": {
         "handle": "v_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 4,
@@ -20424,7 +20308,7 @@
       "attachmentVariant": {
         "handle": "wide_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 4,
@@ -20471,7 +20355,7 @@
       "attachmentVariant": {
         "handle": "wide_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 4,
@@ -20518,7 +20402,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -20563,7 +20447,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -20731,10 +20615,10 @@
       "exerciseName": "Seated Dip Machine",
       "category": "Machines",
       "requestedEquipment": "Seated Dip Machine",
-      "gym3dAssetId": "triceps-extension",
+      "gym3dAssetId": "parallel-bars",
       "secondaryAssetId": null,
-      "matchQuality": "closest_fallback",
-      "mismatchReason": "Specialty Seated Dip machine needs external GLB; currently using triceps-extension.",
+      "matchQuality": "exact",
+      "mismatchReason": null,
       "archetype": "seated_arm_isolation",
       "attachmentVariant": {
         "handle": "triceps_machine_handle",
@@ -20757,7 +20641,7 @@
         "stance": "hanging"
       },
       "romProfile": {
-        "rigPreset": "tricep_ext_machine",
+        "rigPreset": "dip",
         "machineControl": "extension",
         "machineStart": 0.05,
         "machineEnd": 0.92,
@@ -20965,11 +20849,7 @@
       "primaryMuscles": [
         "shoulders"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21011,10 +20891,7 @@
       "primaryMuscles": [
         "glutes"
       ],
-      "secondaryMuscles": [
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21097,21 +20974,17 @@
         "machineOpts": {}
       },
       "primaryMuscles": [
-        "hamstrings",
-        "calves"
+        "calves",
+        "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "seated"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -21146,11 +21019,7 @@
       "primaryMuscles": [
         "hamstrings"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21192,11 +21061,7 @@
       "primaryMuscles": [
         "hamstrings"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21327,11 +21192,7 @@
         "upper_back",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21376,11 +21237,7 @@
         "lower_back",
         "obliques"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21423,11 +21280,7 @@
         "abs",
         "deep_core"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21602,11 +21455,7 @@
       "primaryMuscles": [
         "shoulders"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21692,18 +21541,14 @@
         "calves",
         "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -21736,11 +21581,7 @@
       "primaryMuscles": [
         "shoulders"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -21782,11 +21623,7 @@
         "lats",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "pronated",
         "width": "shoulder",
@@ -21914,11 +21751,7 @@
       "primaryMuscles": [
         "shoulders"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -22141,11 +21974,7 @@
         "upper_back",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -22187,11 +22016,7 @@
       "primaryMuscles": [
         "neck"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -22459,10 +22284,7 @@
       "primaryMuscles": [
         "glutes"
       ],
-      "secondaryMuscles": [
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -22809,7 +22631,7 @@
       "attachmentVariant": {
         "handle": "rope",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 15
@@ -23342,11 +23164,7 @@
       "primaryMuscles": [
         "biceps"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "supinated",
         "width": "shoulder",
@@ -23606,18 +23424,14 @@
         "calves",
         "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -23650,21 +23464,17 @@
         }
       },
       "primaryMuscles": [
-        "hamstrings",
-        "calves"
+        "calves",
+        "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -23695,21 +23505,17 @@
         "machineOpts": {}
       },
       "primaryMuscles": [
-        "hamstrings",
-        "calves"
+        "calves",
+        "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -23789,11 +23595,7 @@
         "lats",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -23826,7 +23628,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.08,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -23871,7 +23673,7 @@
       "attachmentVariant": {
         "handle": "single_d_handle",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.08,
         "unilateral": true,
         "machineOpts": {
           "carriageHeight": 14
@@ -24056,11 +23858,7 @@
         "upper_back",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -24103,18 +23901,14 @@
         "calves",
         "deep_calf"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
         "stance": "standing"
       },
       "romProfile": {
-        "rigPreset": "stretch",
+        "rigPreset": "calf_stretch",
         "machineControl": null,
         "machineStart": 0,
         "machineEnd": 1,
@@ -24551,7 +24345,7 @@
       "attachmentVariant": {
         "handle": "single_d_handle",
         "benchAngleDeg": null,
-        "carriageHeight": "mid",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 8
@@ -24776,7 +24570,7 @@
       "attachmentVariant": {
         "handle": "rope",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -24864,7 +24658,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -24908,7 +24702,7 @@
       "attachmentVariant": {
         "handle": "v_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14
@@ -24961,11 +24755,7 @@
       "primaryMuscles": [
         "triceps"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -25463,11 +25253,7 @@
         "upper_back",
         "lower_back"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -25543,7 +25329,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "low",
+        "carriageHeight": 0.5,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 2
@@ -26313,11 +26099,7 @@
       "primaryMuscles": [
         "hamstrings"
       ],
-      "secondaryMuscles": [
-        "glutes",
-        "chest",
-        "quads"
-      ],
+      "secondaryMuscles": [],
       "gripAndStance": {
         "grip": "none",
         "width": "shoulder",
@@ -26350,7 +26132,7 @@
       "attachmentVariant": {
         "handle": "straight_bar",
         "benchAngleDeg": null,
-        "carriageHeight": "high",
+        "carriageHeight": 0.88,
         "unilateral": false,
         "machineOpts": {
           "carriageHeight": 14

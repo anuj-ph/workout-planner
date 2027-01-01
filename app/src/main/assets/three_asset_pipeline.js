@@ -269,7 +269,7 @@ function attachClothedAthleteShader(characterRoot,gender,muscles){
  const isFemale=gender==='female'
  const allGroups=new Set([...(muscles&&muscles.primary||[]),...(muscles&&muscles.secondary||[])])
  const has=g=>allGroups.has(g)?1.0:0.0
- const prim=g=>(muscles&&muscles.primary||[]).includes(g)?1.0:(has(g)*0.55)
+ const prim=g=>(muscles&&muscles.primary||[]).includes(g)?1.0:(has(g)*0.45)
 
  const uniforms={
   uMuscleColor:{value:new THREE.Color('#22C55E')},
@@ -278,7 +278,9 @@ function attachClothedAthleteShader(characterRoot,gender,muscles){
   uWChest:{value:prim('chest')},
   uWBack:{value:Math.max(prim('lats'),prim('upper_back'),prim('traps'),prim('lower_back'))},
   uWShoulders:{value:Math.max(prim('shoulders'),prim('rotator_cuff'))},
-  uWArms:{value:Math.max(prim('biceps'),prim('triceps'),prim('forearm_flexors'),prim('forearm_extensors'))},
+  uWBiceps:{value:prim('biceps')},
+  uWTriceps:{value:prim('triceps')},
+  uWForearms:{value:Math.max(prim('forearm_flexors'),prim('forearm_extensors'))},
   uWAbs:{value:Math.max(prim('abs'),prim('obliques'),prim('deep_core'))},
   uWGlutes:{value:Math.max(prim('glutes'),prim('hip_abductors'))},
   uWQuads:{value:Math.max(prim('quads'),prim('adductors'))},
@@ -315,12 +317,20 @@ function attachClothedAthleteShader(characterRoot,gender,muscles){
       uniform float uWChest;
       uniform float uWBack;
       uniform float uWShoulders;
-      uniform float uWArms;
+      uniform float uWBiceps;
+      uniform float uWTriceps;
+      uniform float uWForearms;
       uniform float uWAbs;
       uniform float uWGlutes;
       uniform float uWQuads;
       uniform float uWHams;
-      uniform float uWCalves;`
+      uniform float uWCalves;
+
+      float distToSeg(vec3 p, vec3 a, vec3 b) {
+        vec3 ab = b - a;
+        float t = clamp(dot(p - a, ab) / max(1e-5, dot(ab, ab)), 0.0, 1.0);
+        return length(p - (a + ab * t));
+      }`
      )
      .replace(
       '#include <color_fragment>',
@@ -329,10 +339,10 @@ function attachClothedAthleteShader(characterRoot,gender,muscles){
       if (uIsFemale > 0.5 && uIsSkinMat > 0.5) {
         float axC = abs(vRestPos.x);
         float torsoMask = (1.0 - smoothstep(0.155, 0.178, axC))
-          * smoothstep(0.90, 0.94, vRestPos.y)
+          * smoothstep(0.89, 0.93, vRestPos.y)
           * (1.0 - smoothstep(1.22, 1.26, vRestPos.y));
         float neckMask = (1.0 - smoothstep(0.068, 0.088, axC))
-          * smoothstep(1.33, 1.355, vRestPos.y)
+          * smoothstep(1.32, 1.35, vRestPos.y)
           * (1.0 - smoothstep(1.395, 1.415, vRestPos.y))
           * smoothstep(0.01, 0.06, vRestPos.z);
         float clothCover = clamp(max(torsoMask, neckMask), 0.0, 1.0);
@@ -345,7 +355,7 @@ function attachClothedAthleteShader(characterRoot,gender,muscles){
       if (uIsFemale > 0.5 && uIsSkinMat > 0.5) {
         float axR = abs(vRestPos.x);
         float clothR = (1.0 - smoothstep(0.155, 0.178, axR))
-          * smoothstep(0.90, 0.94, vRestPos.y)
+          * smoothstep(0.89, 0.93, vRestPos.y)
           * (1.0 - smoothstep(1.22, 1.26, vRestPos.y));
         roughnessFactor = mix(roughnessFactor, 0.86, clothR);
       }`
@@ -354,63 +364,130 @@ function attachClothedAthleteShader(characterRoot,gender,muscles){
       '#include <emissivemap_fragment>',
       `#include <emissivemap_fragment>
       {
-        float ax = abs(vRestPos.x);
+        // Exact MakeHuman bone-calibrated rest-pose landmarks:
+        // Male: Hips y=0.94, Spine2 y=1.15, Arm (0.20,1.394,0.021), ForeArm (0.365,1.203,0.018), Hand (0.499,1.076,0.207)
+        //       UpLeg (0.109,0.935,-0.005), Knee (0.150,0.510,0.030), Ankle (0.197,0.072,0.018)
+        // Female: Hips y=0.904, Arm (0.161,1.351,0.021), ForeArm (0.328,1.169,0.027), Hand (0.444,1.042,0.171)
+        //       UpLeg (0.096,0.892,0.017), Knee (0.138,0.504,0.049), Ankle (0.167,0.090,0.026)
+        vec3 rp = vec3(abs(vRestPos.x), vRestPos.y, vRestPos.z);
+        float ax = rp.x;
+        float y = rp.y;
+        float z = rp.z;
         float yOff = uIsFemale * -0.042;
         float m = 0.0;
 
-        // Chest (Pectoralis Major)
+        // Splayed leg centerline X(y) and Z(y) interpolated directly from hip -> knee -> ankle bones
+        float kneeY = mix(0.510, 0.504, uIsFemale);
+        float hipY = mix(0.935, 0.892, uIsFemale);
+        float ankleY = mix(0.072, 0.090, uIsFemale);
+        float hipX = mix(0.109, 0.096, uIsFemale);
+        float kneeX = mix(0.150, 0.138, uIsFemale);
+        float ankleX = mix(0.197, 0.167, uIsFemale);
+        float tThigh = clamp((hipY - y) / max(0.01, hipY - kneeY), 0.0, 1.0);
+        float tShin  = clamp((kneeY - y) / max(0.01, kneeY - ankleY), 0.0, 1.0);
+        float legX = (y >= kneeY) ? mix(hipX, kneeX, tThigh) : mix(kneeX, ankleX, tShin);
+        float legZ = (y >= kneeY) ? mix(0.005, 0.035, tThigh) : mix(0.035, 0.022, tShin);
+
+        // 1. Chest (Pectoralis Major — strictly upper anterior ribcage y=1.25..1.41, NEVER low belly)
         if (uWChest > 0.01) {
-          vec3 d = vec3((ax - (0.092 - uIsFemale * 0.008)) / 0.096, (vRestPos.y - (1.265 + yOff)) / 0.082, (vRestPos.z - 0.130) / 0.090);
-          m = max(m, (1.0 - smoothstep(0.32, 1.0, length(d))) * smoothstep(0.02, 0.09, vRestPos.z) * uWChest);
+          float pecX = mix(0.088, 0.076, uIsFemale);
+          float pecY = 1.335 + yOff;
+          vec3 d = vec3((ax - pecX) / 0.088, (y - pecY) / 0.068, (z - 0.115) / 0.085);
+          float frontGate = smoothstep(0.055, 0.105, z) * smoothstep(1.235 + yOff, 1.275 + yOff, y) * (1.0 - smoothstep(1.405 + yOff, 1.44 + yOff, y));
+          m = max(m, (1.0 - smoothstep(0.35, 1.0, length(d))) * frontGate * uWChest);
         }
-        // Back (Lats / Traps / Erectors)
+
+        // 2. Back (Lats / Upper Back / Erectors — strictly posterior torso z < -0.025, NEVER chest/arms)
         if (uWBack > 0.01) {
-          vec3 d = vec3((ax - 0.095) / 0.125, (vRestPos.y - (1.22 + yOff)) / 0.20, (vRestPos.z + 0.085) / 0.10);
-          m = max(m, (1.0 - smoothstep(0.35, 1.0, length(d))) * smoothstep(0.02, -0.05, vRestPos.z) * uWBack);
+          vec3 d = vec3((ax - 0.085) / 0.115, (y - (1.27 + yOff)) / 0.175, (z + 0.085) / 0.085);
+          float backGate = smoothstep(-0.015, -0.055, z) * smoothstep(1.04 + yOff, 1.10 + yOff, y) * (1.0 - smoothstep(1.45 + yOff, 1.50 + yOff, y)) * (1.0 - smoothstep(0.185, 0.225, ax));
+          m = max(m, (1.0 - smoothstep(0.35, 1.0, length(d))) * backGate * uWBack);
         }
-        // Shoulders (Deltoids)
+
+        // 3. Shoulders (Deltoid caps right over LeftArm/RightArm joint, NEVER chest/neck)
         if (uWShoulders > 0.01) {
-          vec3 d = vec3((ax - (0.200 - uIsFemale * 0.028)) / 0.068, (vRestPos.y - (1.385 + yOff)) / 0.068, (vRestPos.z - 0.02) / 0.085);
-          m = max(m, (1.0 - smoothstep(0.34, 1.0, length(d))) * uWShoulders);
+          vec3 shC = vec3(mix(0.205, 0.168, uIsFemale), mix(1.395, 1.352, uIsFemale), 0.018);
+          vec3 d = (rp - shC) / vec3(0.062, 0.062, 0.072);
+          float shGate = smoothstep(mix(0.135, 0.110, uIsFemale), mix(0.165, 0.135, uIsFemale), ax);
+          m = max(m, (1.0 - smoothstep(0.35, 1.0, length(d))) * shGate * uWShoulders);
         }
-        // Arms (Biceps / Triceps)
-        if (uWArms > 0.01) {
-          vec3 d = vec3((ax - (0.295 - uIsFemale * 0.032)) / 0.095, (vRestPos.y - (1.27 + yOff)) / 0.088, vRestPos.z / 0.085);
-          m = max(m, (1.0 - smoothstep(0.36, 1.0, length(d))) * uWArms);
+
+        // 4. Upper Arms (Biceps anterior / Triceps posterior along exact Shoulder -> Elbow bone segment)
+        if (uWBiceps > 0.01 || uWTriceps > 0.01) {
+          vec3 shA = vec3(mix(0.215, 0.178, uIsFemale), mix(1.375, 1.332, uIsFemale), 0.020);
+          vec3 elB = vec3(mix(0.355, 0.318, uIsFemale), mix(1.215, 1.180, uIsFemale), 0.020);
+          float sd = distToSeg(rp, shA, elB);
+          float armTube = (1.0 - smoothstep(0.032, 0.068, sd)) * smoothstep(mix(0.205, 0.170, uIsFemale), mix(0.235, 0.195, uIsFemale), ax);
+          if (uWBiceps > 0.01) {
+            float ant = smoothstep(-0.005, 0.035, z);
+            m = max(m, armTube * ant * uWBiceps);
+          }
+          if (uWTriceps > 0.01) {
+            float post = smoothstep(0.025, -0.015, z);
+            m = max(m, armTube * post * uWTriceps);
+          }
         }
-        // Abs & Obliques
+
+        // 5. Forearms along exact Elbow -> Wrist bone segment
+        if (uWForearms > 0.01) {
+          vec3 elB = vec3(mix(0.365, 0.328, uIsFemale), mix(1.203, 1.169, uIsFemale), 0.020);
+          vec3 wrC = vec3(mix(0.485, 0.432, uIsFemale), mix(1.090, 1.055, uIsFemale), mix(0.185, 0.155, uIsFemale));
+          float sd = distToSeg(rp, elB, wrC);
+          float faTube = (1.0 - smoothstep(0.026, 0.056, sd)) * smoothstep(mix(0.350, 0.315, uIsFemale), mix(0.380, 0.340, uIsFemale), ax);
+          m = max(m, faTube * uWForearms);
+        }
+
+        // 6. Abs & Obliques (STRICTLY stomach above pelvis y=1.02..1.26, NEVER groin/crotch!)
         if (uWAbs > 0.01) {
-          vec3 d = vec3(ax / 0.115, (vRestPos.y - (1.07 + yOff)) / 0.135, (vRestPos.z - 0.115) / 0.090);
-          m = max(m, (1.0 - smoothstep(0.32, 1.0, length(d))) * smoothstep(0.02, 0.08, vRestPos.z) * uWAbs);
+          float absY = 1.145 + yOff;
+          vec3 d = vec3(ax / 0.118, (y - absY) / 0.115, (z - 0.110) / 0.078);
+          float absGate = smoothstep(1.015 + yOff, 1.055 + yOff, y)
+            * (1.0 - smoothstep(1.255 + yOff, 1.290 + yOff, y))
+            * smoothstep(0.045, 0.095, z)
+            * (1.0 - smoothstep(0.135, 0.170, ax));
+          m = max(m, (1.0 - smoothstep(0.34, 1.0, length(d))) * absGate * uWAbs);
         }
-        // Glutes
+
+        // 7. Glutes (strictly posterior buttocks y=0.80..0.98)
         if (uWGlutes > 0.01) {
-          vec3 d = vec3((ax - 0.085) / 0.105, (vRestPos.y - (0.87 + yOff)) / 0.115, (vRestPos.z + 0.095) / 0.095);
-          m = max(m, (1.0 - smoothstep(0.34, 1.0, length(d))) * smoothstep(0.02, -0.04, vRestPos.z) * uWGlutes);
+          vec3 d = vec3((ax - 0.085) / 0.100, (y - (0.88 + yOff * 0.7)) / 0.095, (z + 0.085) / 0.085);
+          float gluteGate = smoothstep(-0.015, -0.055, z) * smoothstep(0.76, 0.81, y) * (1.0 - smoothstep(0.98, 1.03, y));
+          m = max(m, (1.0 - smoothstep(0.34, 1.0, length(d))) * gluteGate * uWGlutes);
         }
-        // Quads
+
+        // 8. Quads (strictly anterior thigh along splayed leg centerline, y=0.54..0.88)
         if (uWQuads > 0.01) {
-          vec3 d = vec3((ax - 0.105) / 0.085, (vRestPos.y - (0.67 + yOff)) / 0.165, (vRestPos.z - 0.065) / 0.095);
-          m = max(m, (1.0 - smoothstep(0.34, 1.0, length(d))) * smoothstep(-0.01, 0.05, vRestPos.z) * uWQuads);
+          float qY = 0.71 + yOff * 0.5;
+          vec3 d = vec3((ax - legX) / 0.078, (y - qY) / 0.155, (z - (legZ + 0.055)) / 0.078);
+          float quadGate = smoothstep(kneeY + 0.03, kneeY + 0.07, y) * (1.0 - smoothstep(hipY - 0.04, hipY, y)) * smoothstep(legZ - 0.01, legZ + 0.035, z);
+          m = max(m, (1.0 - smoothstep(0.34, 1.0, length(d))) * quadGate * uWQuads);
         }
-        // Hamstrings
+
+        // 9. Hamstrings (strictly posterior thigh along splayed leg centerline, y=0.54..0.85)
         if (uWHams > 0.01) {
-          vec3 d = vec3((ax - 0.105) / 0.085, (vRestPos.y - (0.66 + yOff)) / 0.155, (vRestPos.z + 0.075) / 0.095);
-          m = max(m, (1.0 - smoothstep(0.34, 1.0, length(d))) * smoothstep(0.01, -0.05, vRestPos.z) * uWHams);
+          float hY = 0.70 + yOff * 0.5;
+          vec3 d = vec3((ax - legX) / 0.076, (y - hY) / 0.145, (z - (legZ - 0.065)) / 0.078);
+          float hamGate = smoothstep(kneeY + 0.03, kneeY + 0.07, y) * (1.0 - smoothstep(hipY - 0.06, hipY - 0.02, y)) * smoothstep(legZ + 0.005, legZ - 0.035, z);
+          m = max(m, (1.0 - smoothstep(0.34, 1.0, length(d))) * hamGate * uWHams);
         }
-        // Calves
+
+        // 10. Calves (STRICTLY lower leg below knee y=0.14..0.46 along splayed shin centerline, visible from back & side!)
         if (uWCalves > 0.01) {
-          vec3 d = vec3((ax - 0.098) / 0.068, (vRestPos.y - (0.31 + yOff * 0.5)) / 0.125, (vRestPos.z + 0.060) / 0.085);
-          m = max(m, (1.0 - smoothstep(0.34, 1.0, length(d))) * smoothstep(0.02, -0.03, vRestPos.z) * uWCalves);
+          float cY = 0.315;
+          vec3 d = vec3((ax - legX) / 0.066, (y - cY) / 0.135, (z - (legZ - 0.032)) / 0.075);
+          float calfGate = smoothstep(ankleY + 0.06, ankleY + 0.11, y)
+            * (1.0 - smoothstep(kneeY - 0.045, kneeY - 0.005, y))
+            * smoothstep(legZ + 0.040, legZ - 0.010, z);
+          m = max(m, (1.0 - smoothstep(0.32, 1.0, length(d))) * calfGate * uWCalves);
         }
 
         float w = clamp(m, 0.0, 1.0) * uMuscleActivation;
-        diffuseColor.rgb = mix(diffuseColor.rgb, uMuscleColor, w * 0.48);
-        totalEmissiveRadiance += uMuscleColor * (w * 0.34);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uMuscleColor, w * 0.46);
+        totalEmissiveRadiance += uMuscleColor * (w * 0.30);
       }`
      )
    }
-   mat.customProgramCacheKey=()=>'clothed-athlete-full-v2-'+gender+'-'+nm
+   mat.customProgramCacheKey=()=>'clothed-athlete-full-v3-'+gender+'-'+nm
    mat.needsUpdate=true
    return mat
   })
@@ -480,6 +557,14 @@ class ChestPressRigController{
   bone.updateMatrixWorld(true)
  }
 
+ /* Apply a rotation expressed in athlete-root space (+X=Left, +Y=Up, +Z=Forward), invariant to root.rotation! */
+ applyAthleteDelta(bone,qAthleteLocal){
+  if(!bone||!bone.parent)return
+  const rq=this.root.quaternion
+  const qWorld=rq.clone().multiply(qAthleteLocal).multiply(rq.clone().invert())
+  this.applyWorldDelta(bone,qWorld)
+ }
+
  aimBoneToDir(boneA,childB,targetDirWorld){
   if(!boneA||!childB)return
   boneA.getWorldPosition(this._vA)
@@ -487,30 +572,114 @@ class ChestPressRigController{
   const curDir=this._v1.subVectors(this._vB,this._vA)
   if(curDir.lengthSq()<1e-8)return
   curDir.normalize()
+  const dot=curDir.dot(targetDirWorld)
+  if(dot<-0.999){
+   // Safe 180-deg flip around orthogonal axis
+   const ortho=Math.abs(curDir.x)<0.8?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)
+   ortho.cross(curDir).normalize()
+   this.applyWorldDelta(boneA,this._q2.setFromAxisAngle(ortho,Math.PI))
+   return
+  }
   this.applyWorldDelta(boneA,this._q2.setFromUnitVectors(curDir,targetDirWorld))
  }
 
+ /* Twist-stabilized Two-Bone IK with strict anatomical bend clamp (never locks straight or flips backward) */
  solveTwoBoneIK(boneA,boneB,boneC,L1,L2,targetWorld,poleWorld){
   if(!boneA||!boneB||!boneC)return 999
   boneA.getWorldPosition(this._vA)
   const toT=this._v1.subVectors(targetWorld,this._vA)
   const dist=toT.length()
   if(dist<1e-4)return 0
-  // Natural joint limit: prevent backward hyperextension of elbows & knees (soft bend >= ~10 deg)
-  const clamped=Math.min((L1+L2)*0.985,Math.max(Math.abs(L1-L2)+0.025,dist))
+  // Enforce natural soft bend (>= 10 deg) and avoid degenerate collapsed joints
+  const minD=Math.abs(L1-L2)+0.04
+  const maxD=(L1+L2)*0.982
+  const clamped=Math.min(maxD,Math.max(minD,dist))
   const dir=this._v2.copy(toT).divideScalar(dist)
   const cosA=Math.max(-1,Math.min(1,(L1*L1+clamped*clamped-L2*L2)/(2*L1*clamped)))
   const sinA=Math.sqrt(Math.max(0,1-cosA*cosA))
   this._vPole.subVectors(poleWorld,this._vA)
   this._vPole.addScaledVector(dir,-this._vPole.dot(dir))
-  if(this._vPole.lengthSq()<1e-6)this._vPole.set(0,1,0)
-  else this._vPole.normalize()
+  if(this._vPole.lengthSq()<1e-6){
+   // Fallback pole perpendicular to dir
+   this._vPole.set(0,0,-1).applyQuaternion(this.root.quaternion)
+   this._vPole.addScaledVector(dir,-this._vPole.dot(dir))
+   if(this._vPole.lengthSq()<1e-6)this._vPole.set(0,1,0)
+  }
+  this._vPole.normalize()
   this._vTargetB.copy(this._vA).addScaledVector(dir,L1*cosA).addScaledVector(this._vPole,L1*sinA)
   this.aimBoneToDir(boneA,boneB,this._v3.subVectors(this._vTargetB,this._vA).normalize())
   boneB.getWorldPosition(this._vB)
-  this.aimBoneToDir(boneB,boneC,this._v3.subVectors(targetWorld,this._vB).normalize())
+  const effTarget=dist>maxD?this._vA.clone().addScaledVector(dir,maxD):targetWorld
+  this.aimBoneToDir(boneB,boneC,this._v3.subVectors(effTarget,this._vB).normalize())
   boneC.getWorldPosition(this._vC)
   return this._vC.distanceTo(targetWorld)*1000
+ }
+
+ /* Pose a single arm cleanly in athlete-local space from canonical neutral (straight down) — eliminates T-pose & behind-head twist */
+ poseArmCanonical(side,flexDeg,abdDeg,horizDeg,elbowDeg){
+  const sgn=side==='Left'?1:-1
+  const armB=this.bones[side+'Arm'], foreB=this.bones[side+'ForeArm'], handB=this.bones[side+'Hand']
+  if(!armB||!foreB||!handB)return
+  const rad=THREE.MathUtils.degToRad
+  // Start from canonical arm hanging straight down (0, -1, 0) in athlete-local space:
+  // flexion rotates arm forward (+Z) around -X; abduction lifts arm outward (+sgn*X) around +sgn*Z; horizontal adducts across chest
+  const qFlex=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-rad(flexDeg||0))
+  const qAbd=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),rad(sgn*(abdDeg||8)))
+  const qHoriz=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),rad(-sgn*(horizDeg||0)))
+  const qArm=qHoriz.multiply(qFlex).multiply(qAbd)
+
+  const upperLocal=new THREE.Vector3(0,-1,0).applyQuaternion(qArm).normalize()
+  // Anatomical forward-hinge bend direction for forearm (always folds anteriorly/inward, NEVER backward!)
+  const bendRefLocal=new THREE.Vector3(-sgn*0.18,0.12,1.0).applyQuaternion(qArm).normalize()
+  const elbowClamp=Math.max(8,Math.min(142,elbowDeg==null?14:elbowDeg))
+  const efRad=rad(elbowClamp)
+  // Construct orthogonal forward vector perpendicular to upperLocal
+  const fwdOrtho=bendRefLocal.clone().addScaledVector(upperLocal,-bendRefLocal.dot(upperLocal))
+  if(fwdOrtho.lengthSq()<1e-5)fwdOrtho.set(0,0,1)
+  fwdOrtho.normalize()
+  const foreLocal=upperLocal.clone().multiplyScalar(Math.cos(efRad)).addScaledVector(fwdOrtho,Math.sin(efRad)).normalize()
+
+  const upperWorld=upperLocal.clone().applyQuaternion(this.root.quaternion)
+  const foreWorld=foreLocal.clone().applyQuaternion(this.root.quaternion)
+  this.aimBoneToDir(armB,foreB,upperWorld)
+  this.aimBoneToDir(foreB,handB,foreWorld)
+ }
+
+ /* Pose a single leg cleanly in athlete-local space from canonical vertical standing (0, -1, 0) */
+ poseLegCanonical(side,thighFlexDeg,thighAbdDeg,kneeFlexDeg,ankleDorsiDeg,ankleRollDeg,ankleYawDeg){
+  const sgn=side==='Left'?1:-1
+  const upB=this.bones[side+'UpLeg'], legB=this.bones[side+'Leg'], footB=this.bones[side+'Foot'], toeB=this.bones[side+'ToeBase']
+  if(!upB||!legB||!footB)return
+  const rad=THREE.MathUtils.degToRad
+  const qTF=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-rad(thighFlexDeg||0))
+  const qTA=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),rad(sgn*(thighAbdDeg||2)))
+  const qThigh=qTF.multiply(qTA)
+
+  const thighLocal=new THREE.Vector3(0,-1,0).applyQuaternion(qThigh).normalize()
+  // Anatomical knee hinge ALWAYS bends posteriorly (-Z in thigh frame), NEVER backward/anteriorly!
+  const backRef=new THREE.Vector3(0,0,-1).applyQuaternion(qThigh).normalize()
+  const backOrtho=backRef.clone().addScaledVector(thighLocal,-backRef.dot(thighLocal))
+  if(backOrtho.lengthSq()<1e-5)backOrtho.set(0,0,-1)
+  backOrtho.normalize()
+  const kfClamp=Math.max(4,Math.min(142,kneeFlexDeg==null?6:kneeFlexDeg))
+  const kfRad=rad(kfClamp)
+  const shinLocal=thighLocal.clone().multiplyScalar(Math.cos(kfRad)).addScaledVector(backOrtho,Math.sin(kfRad)).normalize()
+
+  const thighWorld=thighLocal.clone().applyQuaternion(this.root.quaternion)
+  const shinWorld=shinLocal.clone().applyQuaternion(this.root.quaternion)
+  this.aimBoneToDir(upB,legB,thighWorld)
+  this.aimBoneToDir(legB,footB,shinWorld)
+
+  if(toeB){
+   // Point foot forward cleanly perpendicular to shin (plus ankle dorsiflexion / circles)
+   const footFwd=new THREE.Vector3(sgn*0.04,-0.22,0.97).normalize()
+   const qFoot=new THREE.Quaternion()
+    .setFromEuler(new THREE.Euler(rad(-(ankleDorsiDeg||0)),rad(ankleYawDeg||0),rad(ankleRollDeg||0),'YXZ'))
+   // Orient foot relative to shin bend when knee is bent, or flat to ground when standing
+   const qShinPitch=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),rad((kfClamp-(thighFlexDeg||0))*0.25))
+   const fLocal=footFwd.applyQuaternion(qFoot).applyQuaternion(qShinPitch).normalize()
+   this.aimBoneToDir(footB,toeB,fLocal.applyQuaternion(this.root.quaternion))
+  }
  }
 
  applyNaturalGrip(side,handleWorld,pressDirWorld){
@@ -535,10 +704,13 @@ class ChestPressRigController{
   if(hand)hand.updateMatrixWorld(true)
  }
 
- plantFootFlat(side){
+ plantFootFlat(side,yawRad){
   const foot=this.bones[side+'Foot'], toe=this.bones[side+'ToeBase']
   if(!foot||!toe)return
-  this.aimBoneToDir(foot,toe,this._v3.set(side==='Left'?0.08:-0.08,-0.18,0.98).normalize())
+  const v=new THREE.Vector3(side==='Left'?0.05:-0.05,-0.16,0.985).normalize()
+  if(yawRad)v.applyAxisAngle(new THREE.Vector3(0,1,0),yawRad)
+  else v.applyQuaternion(this.root.quaternion)
+  this.aimBoneToDir(foot,toe,v)
  }
 
  /* Verified 0.0 mm exact IK pose for chest-press.glb */
@@ -582,8 +754,8 @@ class ChestPressRigController{
   this.applyNaturalGrip('Right',rightHandleWorld,pressDir)
  }
 
- /* Retarget anatomical joint angles onto the 69-bone clothed MakeHuman athlete for ALL other exercises */
- applyAnatomicalAngles(ang,animCfg,u){
+ /* Retarget anatomical joint angles cleanly onto the 69-bone clothed athlete via canonical vector posing */
+ applyAnatomicalAngles(ang,animCfg,u,rootYawOverride){
   this.resetToRestPose()
   const b=this.bones
   if(!b.Hips)return
@@ -594,6 +766,8 @@ class ChestPressRigController{
   // Base root orientation & placement
   if(animCfg&&animCfg.rootRot){
    this.root.rotation.set(animCfg.rootRot[0]||0,animCfg.rootRot[1]||0,animCfg.rootRot[2]||0)
+  }else if(typeof rootYawOverride==='number'){
+   this.root.rotation.set(0,rootYawOverride,0)
   }
   const rp=(animCfg&&animCfg.rootPos)||[0,0,0]
   const dropY=(animCfg&&animCfg.rootDropY)?-animCfg.rootDropY*u:0
@@ -602,44 +776,36 @@ class ChestPressRigController{
   this.root.updateMatrixWorld(true)
 
   const g=(k,d)=>(ang[k]&&ang[k][d])||0
+  const hasK=(k,d)=>!!(ang[k]&&typeof ang[k][d]==='number')
   const spFlex=g('spine','flexion')+(g('spine_01','flexion')+g('spine_02','flexion')+g('spine_03','flexion')+g('spine_04','flexion')+g('spine_05','flexion'))
   const spRot=g('spine','rotation')+(g('spine_03','rotation')+g('spine_04','rotation'))
   const spSide=g('spine','side_bend')+(g('spine_02','side_bend')+g('spine_03','side_bend'))
 
-  this.applyWorldDelta(b.Hips,qX(g('pelvis','flexion')).multiply(qY(g('pelvis','rotation'))).multiply(qZ(g('pelvis','side_bend'))))
-  this.applyWorldDelta(b.Spine,qX(spFlex*0.33).multiply(qY(spRot*0.33)).multiply(qZ(spSide*0.33)))
-  this.applyWorldDelta(b.Spine1,qX(spFlex*0.34).multiply(qY(spRot*0.34)).multiply(qZ(spSide*0.34)))
-  this.applyWorldDelta(b.Spine2,qX(spFlex*0.33).multiply(qY(spRot*0.33)).multiply(qZ(spSide*0.33)))
-  this.applyWorldDelta(b.Neck,qX(g('neck','flexion')*0.5))
-  this.applyWorldDelta(b.Head,qX(g('head','flexion')))
+  this.applyAthleteDelta(b.Hips,qX(g('pelvis','flexion')).multiply(qY(g('pelvis','rotation'))).multiply(qZ(g('pelvis','side_bend'))))
+  this.applyAthleteDelta(b.Spine,qX(spFlex*0.33).multiply(qY(spRot*0.33)).multiply(qZ(spSide*0.33)))
+  this.applyAthleteDelta(b.Spine1,qX(spFlex*0.34).multiply(qY(spRot*0.34)).multiply(qZ(spSide*0.34)))
+  this.applyAthleteDelta(b.Spine2,qX(spFlex*0.33).multiply(qY(spRot*0.33)).multiply(qZ(spSide*0.33)))
+  this.applyAthleteDelta(b.Neck,qX(g('neck','flexion')*0.5))
+  this.applyAthleteDelta(b.Head,qX(g('head','flexion')))
 
-  // Legs
-  for(const [side,suf,sgn] of [['Left','_l',1],['Right','_r',-1]]){
-   const tf=g('thigh'+suf,'flexion')||g('thigh','flexion')
-   const ta=g('thigh'+suf,'abduction')||g('thigh','abduction')
-   const sf=g('shin'+suf,'flexion')||g('shin','flexion')
-   const df=g('foot'+suf,'dorsiflexion')||g('foot','dorsiflexion')
-   if(b[side+'UpLeg'])this.applyWorldDelta(b[side+'UpLeg'],qX(-tf).multiply(qZ(sgn*ta)))
-   if(b[side+'Leg'])this.applyWorldDelta(b[side+'Leg'],qX(sf))
-   if(b[side+'Foot'])this.applyWorldDelta(b[side+'Foot'],qX(-df))
+  // Legs — canonical vector posing (vertical neutral, strict posterior knee flexion)
+  for(const [side,suf] of [['Left','_l'],['Right','_r']]){
+   const tf=hasK('thigh'+suf,'flexion')?g('thigh'+suf,'flexion'):g('thigh','flexion')
+   const ta=hasK('thigh'+suf,'abduction')?g('thigh'+suf,'abduction'):(hasK('thigh','abduction')?g('thigh','abduction'):3)
+   const sf=hasK('shin'+suf,'flexion')?g('shin'+suf,'flexion'):(hasK('shin','flexion')?g('shin','flexion'):6)
+   const df=hasK('foot'+suf,'dorsiflexion')?g('foot'+suf,'dorsiflexion'):g('foot','dorsiflexion')
+   const fr=hasK('foot'+suf,'roll')?g('foot'+suf,'roll'):g('foot','roll')
+   const fy=hasK('foot'+suf,'yaw')?g('foot'+suf,'yaw'):g('foot','yaw')
+   this.poseLegCanonical(side,tf,ta,sf,df,fr,fy)
   }
 
-  // Arms: MakeHuman T-pose starts arms horizontal (abduction ~90°), so map anatomical angles cleanly
-  for(const [side,suf,sgn] of [['Left','_l',1],['Right','_r',-1]]){
-   const af=g('upper_arm'+suf,'flexion')||g('upper_arm','flexion')
-   const aa=g('upper_arm'+suf,'abduction')||g('upper_arm','abduction')
-   const ah=g('upper_arm'+suf,'horizontal')||g('upper_arm','horizontal')
-   const ef=g('forearm'+suf,'flexion')||g('forearm','flexion')
-   const armB=b[side+'Arm'], foreB=b[side+'ForeArm']
-   if(armB){
-    // Rest pose has arms abducted ~45° down; lift/lower via Z, swing forward via X/Y
-    const abDelta=(aa-38)
-    const q=qX(-af).multiply(qZ(sgn*abDelta)).multiply(qY(-sgn*ah))
-    this.applyWorldDelta(armB,q)
-   }
-   if(foreB){
-    this.applyWorldDelta(foreB,qX(-ef))
-   }
+  // Arms — canonical vector posing (arms start hanging naturally at sides, NEVER T-pose!)
+  for(const [side,suf] of [['Left','_l'],['Right','_r']]){
+   const af=hasK('upper_arm'+suf,'flexion')?g('upper_arm'+suf,'flexion'):g('upper_arm','flexion')
+   const aa=hasK('upper_arm'+suf,'abduction')?g('upper_arm'+suf,'abduction'):(hasK('upper_arm','abduction')?g('upper_arm','abduction'):8)
+   const ah=hasK('upper_arm'+suf,'horizontal')?g('upper_arm'+suf,'horizontal'):g('upper_arm','horizontal')
+   const ef=hasK('forearm'+suf,'flexion')?g('forearm'+suf,'flexion'):(hasK('forearm','flexion')?g('forearm','flexion'):14)
+   this.poseArmCanonical(side,af,aa,ah,ef)
   }
  }
 }
@@ -941,7 +1107,7 @@ class ThreeAssetStage{
   if(this.disposed||seq!==this._swapSeq)return
   if(ok){
    if(typeof attachAthleteToMachine==='function'){
-    this.attachment=attachAthleteToMachine(this.rigController,this.machineRoot,this.spec.exerciseConfig||this.spec)
+    this.attachment=attachAthleteToMachine(this.rigController,this.machineRoot,this.spec.exerciseConfig||this.spec,this.secondaryMachineRoot)
    }
    this._setLoader(false)
    this._updateFrame((this.cycleTime%this.cycleDuration)/this.cycleDuration,0)
@@ -1049,10 +1215,16 @@ class ThreeAssetStage{
 
   // Mount secondary bench/support when paired with a machine (e.g., Smith Machine + Bench)
   const FREE_WEIGHT_IDS=new Set(['dumbbells','olympic-barbell','ez-curl-bar','trap-bar','kettlebells','bumper-plates','iron-plates','medicine-ball','slam-ball'])
-  if(!this.secondaryMachineRoot&&spec.secondaryAssetId&&!FREE_WEIGHT_IDS.has(spec.secondaryAssetId)&&window.GYM3D){
+  const needSmithBench=(this.gym3dId==='smith-machine')&&(/bench|press/.test((spec.title||'').toLowerCase())&&!/shoulder|overhead|standing/.test((spec.title||'').toLowerCase()))
+  const secId=spec.secondaryAssetId||(needSmithBench?'flat-utility-bench':null)
+  if(!this.secondaryMachineRoot&&secId&&!FREE_WEIGHT_IDS.has(secId)&&window.GYM3D){
    try{
-    this.secondaryMachineRoot=GYM3D.build(spec.secondaryAssetId,{})
+    this.secondaryMachineRoot=GYM3D.build(secId,{})
     if(this.secondaryMachineRoot){
+     if(this.gym3dId==='smith-machine'){
+      // Center flat/incline bench directly under the Smith Machine bar at z=+0.23
+      this.secondaryMachineRoot.position.set(0,0,0.42)
+     }
      this.scene.add(this.secondaryMachineRoot)
     }
    }catch(e){}
@@ -1081,7 +1253,7 @@ class ThreeAssetStage{
 
   // 4. Compute Box3 contact anchors & attach athlete cleanly to the loaded machine
   if(typeof attachAthleteToMachine==='function'){
-   this.attachment=attachAthleteToMachine(this.rigController,this.machineRoot,spec.exerciseConfig||spec)
+   this.attachment=attachAthleteToMachine(this.rigController,this.machineRoot,spec.exerciseConfig||spec,this.secondaryMachineRoot)
   }
 
   this._setLoader(false)
@@ -1093,18 +1265,59 @@ class ThreeAssetStage{
 
  _updateHandProps(){
   if(!this.handProps||!this.characterRoot||!this.rigController)return
-  const bL=this.rigController.bones.LeftHand
-  const bR=this.rigController.bones.RightHand
+  const b=this.rigController.bones
+  const bL=b.LeftHand, bR=b.RightHand
   if(!bL||!bR)return
   bL.getWorldPosition(this._vL)
   bR.getWorldPosition(this._vR)
 
   if(this.handProps.kind==='dual'){
-   this.handProps.left.position.copy(this._vL)
-   this.handProps.right.position.copy(this._vR)
+   // Place dumbbell centers neatly inside closed palms oriented across the grip
+   const fL=b.LeftForeArm, fR=b.RightForeArm
+   const pL=this._vL.clone(), pR=this._vR.clone()
+   if(fL){
+    const eL=new THREE.Vector3(); fL.getWorldPosition(eL)
+    const dirL=pL.clone().sub(eL).normalize()
+    pL.addScaledVector(dirL,0.045)
+   }
+   if(fR){
+    const eR=new THREE.Vector3(); fR.getWorldPosition(eR)
+    const dirR=pR.clone().sub(eR).normalize()
+    pR.addScaledVector(dirR,0.045)
+   }
+   this.handProps.left.position.copy(pL)
+   this.handProps.right.position.copy(pR)
    bL.getWorldQuaternion(this.handProps.left.quaternion)
    bR.getWorldQuaternion(this.handProps.right.quaternion)
-  }else if(this.handProps.mesh){
+   return
+  }
+
+  if(this.handProps.mesh){
+   const titleLow=(this.spec&&this.spec.title||'').toLowerCase()
+   const isBackSquat=/squat/.test(titleLow)&&!/front|goblet|zercher|overhead|split|hack|sissy/.test(titleLow)&&this.spec&&this.spec.equipSpec&&this.spec.equipSpec.handProp==='barbell'
+   if(isBackSquat&&b.Neck&&b.LeftArm&&b.RightArm){
+    // Rest Olympic barbell cleanly across upper traps behind the neck!
+    const pNeck=new THREE.Vector3(), pShL=new THREE.Vector3(), pShR=new THREE.Vector3()
+    b.Neck.getWorldPosition(pNeck)
+    b.LeftArm.getWorldPosition(pShL)
+    b.RightArm.getWorldPosition(pShR)
+    const backDir=new THREE.Vector3(0,0,-1).applyQuaternion(this.rigController.root.quaternion)
+    this._vMid.copy(pNeck).addScaledVector(backDir,0.085)
+    this._vMid.y-=0.035
+    this.handProps.mesh.position.copy(this._vMid)
+    this._vDir.subVectors(pShL,pShR).normalize()
+    this._qSpan.setFromUnitVectors(this._xAxis,this._vDir)
+    this.handProps.mesh.quaternion.copy(this._qSpan)
+    // Lock hands directly onto the barbell outside the shoulders via two-bone IK!
+    const gripHalf=0.38
+    const lGrip=this._vMid.clone().addScaledVector(this._vDir,gripHalf)
+    const rGrip=this._vMid.clone().addScaledVector(this._vDir,-gripHalf)
+    const poleL=pShL.clone().add(new THREE.Vector3(0.25,-0.32,-0.25).applyQuaternion(this.rigController.root.quaternion))
+    const poleR=pShR.clone().add(new THREE.Vector3(-0.25,-0.32,-0.25).applyQuaternion(this.rigController.root.quaternion))
+    this.rigController.solveTwoBoneIK(b.LeftArm,b.LeftForeArm,b.LeftHand,this.rigController.lengths.lUpperArm,this.rigController.lengths.lForeArm,lGrip,poleL)
+    this.rigController.solveTwoBoneIK(b.RightArm,b.RightForeArm,b.RightHand,this.rigController.lengths.rUpperArm,this.rigController.lengths.rForeArm,rGrip,poleR)
+    return
+   }
    this._vMid.addVectors(this._vL,this._vR).multiplyScalar(0.5)
    this.handProps.mesh.position.copy(this._vMid)
    this._vDir.subVectors(this._vL,this._vR)
@@ -1128,6 +1341,7 @@ class ThreeAssetStage{
    const tempoState=updateExerciseFrame(this.rigController,this.machineRoot,phase01,delta||0.016,{
     sceneSpec:spec,
     attachment:this.attachment,
+    secondaryMachine:this.secondaryMachineRoot,
     machineMixer:this.machineMixer,
     machineAction:this.machineAction,
     handleLeftSocket:this.handleLeftSocket,
