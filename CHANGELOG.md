@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.63
+
+- **A three-dot menu on each saved workout**: modify, use today, make a copy, move up or down, and delete.
+
 ## 0.61
 
 - **Progress Report**, a new item on Home. A table shows where each exercise started, where it is now and the change. Each workout has its own charts: drag across one to see every weight on that day.

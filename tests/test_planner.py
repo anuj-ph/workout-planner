@@ -23,6 +23,17 @@ with sync_playwright() as p:
     say('Save workout')
     assert page.locator('.wo-name').inner_text() == 'Push day'
 
+    # The three-dot menu: modify, copy, reorder, delete, and use today without losing logged sets
+    def opt(w, what): page.get_by_label('Options for ' + w, exact=True).click(); page.locator('.modal button', has_text=what).first.click()
+    names = lambda: page.locator('.wo-name').all_inner_texts()
+    opt('Push day', 'Modify workout'); assert js('screen') == 'editTemplate' and page.locator('#woTitleInput').input_value() == 'Push day'; js("go('templates')")
+    opt('Push day', 'Make a copy'); opt('Push day', 'Make a copy'); assert names() == ['Push day', 'Push day copy 2', 'Push day copy']
+    opt('Push day copy', 'Move up'); assert names()[1] == 'Push day copy'
+    for n in ('Push day copy', 'Push day copy 2'): opt(n, 'Delete workout'); page.locator('.modal .danger-btn').click()
+    assert names() == ['Push day']; opt('Push day', 'Use today'); assert js('screen') == 'log' and js("current().title") == 'Push day'
+    js("()=>{current().items[0].log[0]={r:5,w:5,done:true};go('templates')}"); opt('Push day', 'Use today'); say('Keep it'); assert js("count(plans[key(new Date())])") == 1
+    js("()=>{delete plans[key(new Date())];persistAll()}")
+
     # Log it: the plan fills the empty boxes, typing overrides it, the next set follows
     js("go('log')"); page.locator('.wp-row').first.click()
     assert page.locator('.wp-count').inner_text() == '4 Exercises'
