@@ -6,7 +6,9 @@ android {
         applicationId 'dev.anujph.workoutplanner'
         minSdk 26
         targetSdk 36
-        versionCode 18
-        versionName '1.3.0'
+        // The version follows the build number: build 51 is version 0.51, build 239 is 2.39
+        def build = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+        versionCode build
+        versionName "${build.intdiv(100)}.${String.format('%02d', build % 100)}"
     }
 }

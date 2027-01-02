@@ -311,6 +311,15 @@ public class MainActivity extends Activity {
 
     private final class AssetBridge {
         @JavascriptInterface
+        public String appVersion() {
+            try {
+                return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+            } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+                return "";
+            }
+        }
+
+        @JavascriptInterface
         public String inspect(String relPath) {
             JSONObject out = new JSONObject();
             String safe = sanitizeAssetPath(relPath);

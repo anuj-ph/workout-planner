@@ -32,7 +32,7 @@ With JDK 17 and Android SDK 36: `gradle :app:assembleDebug :app:bundleRelease`.
 
 Every release is its own pull request:
 
-1. Branch, raise `versionName` and `versionCode` in `app/build.gradle`, and add the version to `CHANGELOG.md`.
+1. Branch, and add the version to `CHANGELOG.md`. The version follows the build number (build 51 is 0.51, build 239 is 2.39), so use the number the build of `main` will get.
 2. Open a pull request titled `Version X: what changed`. The checks run and a test APK is posted under Releases.
 3. Squash and merge. The release is published from `main`, and the test APKs are deleted.
 
