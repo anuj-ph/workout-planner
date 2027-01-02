@@ -452,7 +452,7 @@ class ThreeAssetStage{
  constructor(container,exerciseSpec,opts={}){
   this.container=container
   this.spec=exerciseSpec // a CATALOG entry
-  this.profile=getGuideProfile(exerciseSpec.id)
+  this.profile=getGuideProfile(exerciseSpec.id)||{cam:exerciseSpec.cam}
   this.speed=opts.speed||1
   this.paused=!!opts.paused
   this.onManualOrbit=typeof opts.onManualOrbit==='function'?opts.onManualOrbit:null
@@ -707,6 +707,9 @@ class ThreeAssetStage{
    this.machineMixer=new THREE.AnimationMixer(this.machineRoot)
    this.machineAction=this.machineMixer.clipAction(clip)
    this.machineAction.play()
+  }else if(gear.kind==='move'){
+   this.machineRoot=buildMoveGear(this.spec.id)
+   this.disposables.push(...this.machineRoot.userData.trash)
   }else if(gear.kind==='gym3d'){
    this.machineRoot=this._standOnFloor(GYM3D.build(gear.id,gear.opts||{}))
   }else if(gear.kind==='mat'){
@@ -899,4 +902,10 @@ class ThreeAssetStage{
    this.renderer=null
   }
  }
+}
+
+/* What the 3D stage needs to play a move from the movement engine. */
+function moveSpec(id,name){
+ const m=makeMove(id)
+ return {id,name,equipment:'',seconds:m.sec,phases:m.phases.map(p=>p[1]),primary:m.pri,secondary:m.secd,cam:m.cam,gear:{kind:'move'},steps:m.how,one:m.one}
 }

@@ -142,6 +142,9 @@
  function updateRopeVAccessory(accessory, apexWorld, leftHandWorld, rightHandWorld) {
   if (!accessory || !accessory.userData || accessory.userData.kind !== 'rope_v') return
   const u = accessory.userData
+  // The tail and its stopper come out below each hand.
+  const past = (h, by) => h.clone().addScaledVector(h.clone().sub(apexWorld).normalize(), by)
+  leftHandWorld = past(leftHandWorld, 0.066); rightHandWorld = past(rightHandWorld, 0.066)
   if (u.apexRing) u.apexRing.position.copy(apexWorld)
   _orientCylinderBetween(u.leftSeg, apexWorld, leftHandWorld)
   _orientCylinderBetween(u.rightSeg, apexWorld, rightHandWorld)
