@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.64
+
+- **A three-dot menu on each saved workout**: modify, use today, make a copy, move up or down, and delete.
+- **Progress Report, choose the starting point**: the time before, 1 week, 1, 3 or 6 months, 1 year, the first log, or any date. Each starting number shows its date.
+- **Calendar squares**: each day trained is a coloured square, one shade for each workout.
+
 ## 0.61
 
 - **Progress Report**, a new item on Home. A table shows where each exercise started, where it is now and the change. Each workout has its own charts: drag across one to see every weight on that day.

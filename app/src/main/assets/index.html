@@ -292,10 +292,17 @@ label{margin:10px 0;flex:1;min-width:0}
 .cal-scroll h2{font-size:17px;font-weight:600;text-align:center;margin:26px 0 12px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:15.5px}
 .cal-grid i{font-style:normal;font-size:12.5px;font-weight:600;color:var(--muted);padding-bottom:6px}
-.cal-grid span,.cal-grid button{position:relative;height:50px;min-height:0;width:100%;padding:0;display:flex;align-items:center;justify-content:center;background:none;color:var(--ink);font-size:15.5px;font-weight:400;border-radius:12px}
+.cal-grid{gap:5px}
+.cal-grid span,.cal-grid button{aspect-ratio:1;min-height:44px;min-width:0;width:100%;padding:0;display:flex;align-items:center;justify-content:center;background:none;color:var(--ink);font-size:15.5px;font-weight:400;border-radius:9px}
 .cal-grid button{font-weight:700}
-.cal-grid button::after{content:'';position:absolute;bottom:6px;width:6px;height:6px;border-radius:50%;background:#1fae54}
-.cal-grid .now{box-shadow:inset 0 0 0 1.5px var(--muted)}
+.k1{--k:#157336;--kt:#fff}.k2{--k:#c1fa76;--kt:#14231a}.k3{--k:#192b23;--kt:#c1fa76}.k0{--k:transparent;--kt:var(--ink)}
+@media (prefers-color-scheme: dark){.k3{--k:#d8e6dc;--kt:#14231a}}
+.cal-grid button,.cal-key i{background:var(--k);color:var(--kt)}
+.cal-grid .k0,.cal-key .k0{box-shadow:inset 0 0 0 2px #157336}
+.cal-grid .now{outline:2px solid var(--muted);outline-offset:1px}
+.cal-key{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 18px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border);flex-shrink:0}
+.cal-key span{display:flex;align-items:center;gap:7px}
+.cal-key i{width:16px;height:16px;border-radius:4px;flex-shrink:0}
 :root{--s0:#257de0;--s1:#008a17;--s2:#f2a600;--s3:#ee7fac}
 @media (prefers-color-scheme: dark){:root{--s0:#338ced;--s1:#008f3c;--s2:#c98f00;--s3:#e45fa0}}
 .s0{--c:var(--s0)}.s1{--c:var(--s1)}.s2{--c:var(--s2)}.s3{--c:var(--s3)}
@@ -303,7 +310,16 @@ label{margin:10px 0;flex:1;min-width:0}
 .rp-tabs::-webkit-scrollbar{display:none}
 .rp-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 4px}
 .rp-top h2{font-size:20px;min-width:0;overflow-wrap:anywhere}
-.rp-top select{width:auto;min-height:48px;margin:0;flex-shrink:0;font-size:14px}
+.rp-from{background:var(--surface-soft);color:var(--ink);border-radius:13px;min-height:50px;padding:5px 13px;text-align:left;flex-shrink:0;font-size:14.5px;font-weight:700;line-height:1.25}
+.rp-from small,.rp-from span{display:block}
+.rp-from small{font-size:11.5px;font-weight:500;color:var(--muted)}
+.rp-table td small{display:block;font-size:11.5px;color:var(--muted);line-height:1.1}
+.rp-table .rp-start{background:none;color:var(--ink);font-size:14px;font-weight:600;min-height:44px;padding:0;white-space:nowrap}
+.rp-pick{width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding:0 16px}
+.rp-pick small{color:var(--muted);font-weight:500}
+.rp-pick[aria-pressed=true]{background:#192b23;color:#c1fa76}
+.rp-pick[aria-pressed=true] small{color:#c1fa76}
+.rp-date{display:block;margin-top:8px}
 .rp-say{font-size:15px;line-height:1.5;margin:4px 0 14px}
 .rp-note{color:var(--muted);font-size:13.5px;line-height:1.5;margin:12px 0 14px}
 .rp-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 12px 10px;margin:14px 0}
@@ -370,7 +386,9 @@ label{margin:10px 0;flex:1;min-width:0}
 /* Create/Modify Workout list rows */
 .clean-sheet{background:var(--surface);margin:0 -16px;min-height:calc(100dvh - 80px)}
 .wo-list{display:flex;flex-direction:column}
-.wo-row{width:100%;display:flex;align-items:flex-start;gap:16px;padding:14px 18px;background:var(--surface);border-radius:0;border-bottom:1px solid var(--border-soft);text-align:left;min-height:94px}
+.wo-line{display:flex;align-items:center;background:var(--surface);border-bottom:1px solid var(--border-soft)}
+.wo-more{width:48px;height:56px;margin-right:6px;padding:0;background:none;color:var(--ink-2);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wo-row{flex:1;min-width:0;display:flex;align-items:flex-start;gap:16px;padding:14px 4px 14px 18px;background:none;border-radius:0;text-align:left;min-height:94px}
 .wo-row:active{background:var(--surface-muted);opacity:1}
 .wo-thumb{width:72px;height:72px;border-radius:14px;background:#f2f4f7;flex-shrink:0;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
 .wo-info{flex:1;min-width:0;padding-top:4px}
@@ -1626,9 +1644,40 @@ function renderTemplates(){
   row.onclick=()=>{editingTemplateId=tpl.id;go('editTemplate')}
   row.innerHTML='<span class="wo-thumb">'+exThumb(tpl.items[0]&&tpl.items[0].name)+'</span>'
    +'<span class="wo-info"><span class="wo-name">'+escapeText(tpl.title)+'</span><span class="wo-meta">'+tpl.items.length+' exercise'+(tpl.items.length===1?'':'s')+' · '+totalSets+' sets</span></span>'
-  list.append(row)
+  const line=document.createElement('div'),more=document.createElement('button')
+  line.className='wo-line'
+  more.type='button';more.className='wo-more';more.innerHTML=ICONS.more
+  more.setAttribute('aria-label','Options for '+tpl.title)
+  more.onclick=()=>openTemplateMenu(tpl)
+  line.append(row,more)
+  list.append(line)
  })
  sheet.append(list)
+}
+
+/* The three-dot menu beside each saved workout. */
+function openTemplateMenu(tpl){
+ const at=templates.indexOf(tpl),again=()=>{const y=scrollY;save();scrollTo(0,y)}
+ const shift=by=>()=>{templates.splice(at,1);templates.splice(at+by,0,tpl);again()}
+ const use=()=>{day=new Date();applyTemplateToSelectedDay(tpl.id);go('log')}
+ openSheet(tpl.title,'',[
+  ['Modify workout',()=>{editingTemplateId=tpl.id;go('editTemplate')}],
+  ['Use today',()=>{
+   const p=plans[key(new Date())],n=p?count(p):0
+   if(!n){use();return}
+   openSheet('Replace today’s workout?',p.title+' has '+plural(n,'logged set')+' today. '+(n===1?'It':'They')+' will be deleted.',[['Replace',use,'danger-btn'],['Keep it']])
+  }],
+  ['Make a copy',()=>{
+   const names=new Set(templates.map(t=>t.title.toLowerCase()))
+   let n=1,title
+   do{const end=n>1?' copy '+n:' copy';title=tpl.title.slice(0,50-end.length)+end;n++}while(names.has(title.toLowerCase()))
+   templates.splice(at+1,0,{...JSON.parse(JSON.stringify(tpl)),id:'tpl-'+Date.now(),title});again()
+  }],
+  at>0&&['Move up',shift(-1)],
+  at<templates.length-1&&['Move down',shift(1)],
+  ['Delete workout',()=>openSheet('Delete '+tpl.title+'?','Workouts you have already logged stay in your history.',[
+   ['Delete',()=>{templates.splice(templates.indexOf(tpl),1);again()},'danger-btn'],['Keep it']]),'danger-btn']
+ ])
 }
 
 function openTemplateSwitcherModal(){

@@ -1,6 +1,36 @@
 /* The Progress Report: where each exercise started, where it is now, and a chart for each workout. */
 
-let reportTab='',reportRange='all'
+let reportTab='',reportFrom=localStorage.getItem('reportFrom')||'first'
+/* What "Starting" means. Time counts back from the latest workout, so a break doesn't empty the report. */
+const STARTS=[['last','The time before'],['7d','1 week before'],['1m','1 month before'],['3m','3 months before'],['6m','6 months before'],['12m','1 year before'],['first','My first log']]
+function startDay(){
+ if(/^\d{4}-/.test(reportFrom))return parseDate(reportFrom)
+ const last=parseDate(loggedDays()[0]||key(new Date())),n=parseInt(reportFrom)
+ return reportFrom.endsWith('d')?move(last,-n):reportFrom.endsWith('m')?new Date(last.getFullYear(),last.getMonth()-n,Math.min(last.getDate(),new Date(last.getFullYear(),last.getMonth()-n+1,0).getDate()),12):null
+}
+const startText=()=>/^\d{4}-/.test(reportFrom)?shortDay(startDay()):(STARTS.find(s=>s[0]===reportFrom)||STARTS[6])[1]
+/* Keeps the logs from the starting point on: the last one on or before that day, or else the first after it. */
+function fromStart(s){
+ if(reportFrom==='last')return {...s,pts:s.pts.slice(-2)}
+ const d=startDay();if(!d)return s
+ const before=s.pts.filter(p=>p.t<=+d).length
+ return {...s,pts:s.pts.slice(Math.max(0,before-1))}
+}
+function chooseStart(){
+ const last=loggedDays()[0],box=document.createElement('div')
+ const set=v=>{reportFrom=v;try{localStorage.setItem('reportFrom',v)}catch(_){}popModal();renderReport()}
+ STARTS.forEach(([v,t])=>{
+  const b=document.createElement('button')
+  b.type='button';b.className='soft-btn rp-pick';b.setAttribute('aria-pressed',v===reportFrom?'true':'false')
+  const old=reportFrom;reportFrom=v;const d=v==='last'||v==='first'?null:startDay();reportFrom=old
+  b.innerHTML='<span>'+t+'</span>'+(d?'<small>'+escapeText(shortDay(d))+'</small>':'')
+  b.onclick=()=>set(v);box.append(b)
+ })
+ box.insertAdjacentHTML('beforeend','<label class="rp-date">Or pick a date<input type="date" max="'+isoDay(new Date())+'" value="'+(/^\d{4}-/.test(reportFrom)?isoDay(startDay()):'')+'"></label>')
+ const date=box.querySelector('input')
+ date.onchange=()=>{if(date.value)set(key(parseDate(date.value)))}
+ openSheet('Compare with',last?'Counted back from your latest workout, '+shortDay(parseDate(last))+'.':'',box)
+}
 /* The heaviest set of each day, or the most reps, seconds or minutes when no weight is used. Oldest first. */
 function exerciseSeries(name){
  const days=exerciseHistory(name),loaded=canWeigh(name)&&days.some(d=>d.sets.some(s=>s.w!=null))
@@ -39,20 +69,17 @@ function renderReport(){
   return
  }
  const open=groups.find(g=>g.id===reportTab)
- const months=RANGES.find(r=>r[0]===reportRange)[2],now=new Date()
- const from=months?+new Date(now.getFullYear(),now.getMonth()-months,now.getDate()):0
- const inRange=s=>({...s,pts:s.pts.filter(p=>p.t>=from)})
+ const inRange=fromStart
  main.innerHTML=head
   +'<div class="rp-tabs" role="tablist"><button type="button" role="tab" class="chip'+(open?'':' active')+'" aria-selected="'+!open+'" data-g="">All</button>'+groups.map(g=>'<button type="button" role="tab" class="chip'+(g===open?' active':'')+'" aria-selected="'+(g===open)+'" data-g="'+escapeText(g.id)+'">'+escapeText(g.title)+'</button>').join('')+'</div>'
-  +'<div class="rp-top"><h2>'+(open?escapeText(open.title):'Current progress')+'</h2><select aria-label="Period">'+RANGES.map(([v,t])=>'<option value="'+v+'"'+(v===reportRange?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'
+  +'<div class="rp-top"><h2>'+(open?escapeText(open.title):'Current progress')+'</h2><button type="button" id="rpFrom" class="rp-from" aria-label="Compare with: '+escapeText(startText())+'"><small>Compare with</small><span>'+escapeText(startText())+' <b aria-hidden="true">▾</b></span></button></div>'
   +'<div id="rpBody"></div>'
  main.querySelectorAll('[data-g]').forEach(b=>{b.onclick=()=>{const x=b.parentElement.scrollLeft;reportTab=b.dataset.g;scrollTo(0,0);renderReport();main.querySelector('.rp-tabs').scrollLeft=x}})
- main.querySelector('select').onchange=e=>{reportRange=e.target.value;renderReport()}
+ document.getElementById('rpFrom').onclick=chooseStart
  const box=document.getElementById('rpBody')
  if(open){
   const all=open.names.map(exerciseSeries),units=[...new Set(all.map(s=>s.unit))].sort((a,b)=>(b==='kg')-(a==='kg'))
   const seen=all.map(inRange).filter(s=>s.pts.length)
-  if(!seen.length){box.innerHTML='<p class="sheet-text">Nothing logged in this period.</p>';return}
   box.insertAdjacentHTML('beforeend','<p class="rp-say">'+escapeText(reportSummary(seen))+'</p>')
   // Four lines to a chart at most. An exercise keeps its chart and colour whatever the period.
   units.forEach(u=>{
@@ -72,7 +99,7 @@ function renderReport(){
   groups.forEach(g=>g.names.forEach(n=>{if(!taken.has(n)){taken.add(n);const s=inRange(exerciseSeries(n));if(s.pts.length)rows.push(s)}}))
   const w=inRange(body)
   box.append(progressTable([...(w.pts.length||!body.pts.length?[w]:[]),...rows]))
-  const notes=groups.filter(g=>+g.last>=from).slice(0,4).map(g=>'Latest '+g.title+': '+shortDay(g.last)+'.')
+  const notes=groups.slice(0,4).map(g=>'Latest '+g.title+': '+shortDay(g.last)+'.')
   if(w.pts.length)notes.push('Body weight: '+shortDay(w.pts[w.pts.length-1].t)+'.')
   box.insertAdjacentHTML('beforeend','<p class="rp-note">'+escapeText(notes.join(' '))+'</p><button type="button" class="soft-btn" id="rpWeigh" style="width:100%">Log body weight</button>')
   box.querySelector('#rpWeigh').onclick=openWeighIn
@@ -87,10 +114,10 @@ function renderReport(){
 /* Only what the logs say: how many went up, the biggest gain, and anything under its best last time. */
 function reportSummary(list){
  const two=list.filter(s=>s.pts.length>1),first=Math.min(...list.map(s=>s.pts[0].t))
- if(!two.length)return 'One session so far. Log it again to see what changes.'
+ if(!two.length)return list.some(s=>exerciseSeries(s.name).pts.length>1)?'Nothing newer than that starting point. Choose an earlier one.':'One session so far. Log it again to see what changes.'
  const gain=s=>s.pts[s.pts.length-1].v-s.pts[0].v
  const up=two.filter(s=>gain(s)>0).length,down=two.filter(s=>gain(s)<0).length,same=two.length-up-down
- let text='Since '+shortDay(first)+': '+[up&&plural(up,'exercise')+' up',same&&same+' the same',down&&down+' down'].filter(Boolean).join(', ')+'.'
+ let text=(reportFrom==='last'?'Compared with the time before: ':'Since '+shortDay(startDay()||first)+': ')+[up&&plural(up,'exercise')+' up',same&&same+' the same',down&&down+' down'].filter(Boolean).join(', ')+'.'
  const kgs=two.filter(s=>s.unit==='kg'&&s.pts[0].v&&gain(s)>0).sort((a,b)=>gain(b)/b.pts[0].v-gain(a)/a.pts[0].v)[0]
  if(kgs)text+=' Biggest gain: '+kgs.name+', '+kg(kgs.pts[0].v)+' to '+kg(kgs.pts[kgs.pts.length-1].v)+' kg.'
  const under=two.map(s=>({s,last:s.pts[s.pts.length-1],best:Math.max(...s.pts.map(p=>p.v))})).filter(x=>x.last.v<x.best&&x.s.unit==='kg')
@@ -102,8 +129,9 @@ function progressTable(list){
  const t=document.createElement('table')
  t.className='rp-table'
  const val=(s,p)=>p?oneDp(p.v)+' '+s.unit:'–'
- t.innerHTML='<thead><tr><th scope="col">Exercise</th><th scope="col">Starting</th><th scope="col">Latest</th><th scope="col">Change</th></tr></thead><tbody>'
-  +list.map((s,i)=>'<tr data-i="'+i+'"><th scope="row"><button type="button">'+escapeText(s.name)+'</button></th><td>'+val(s,s.pts[0])+'</td><td>'+val(s,s.pts[s.pts.length-1])+'</td><td>'+changeText(s)+'</td></tr>').join('')+'</tbody>'
+ t.innerHTML='<thead><tr><th scope="col">Exercise</th><th scope="col"><button type="button" class="rp-start" aria-label="Starting point: '+escapeText(startText())+'. Change">Starting <b aria-hidden="true">▾</b></button></th><th scope="col">Latest</th><th scope="col">Change</th></tr></thead><tbody>'
+  +list.map((s,i)=>'<tr data-i="'+i+'"><th scope="row"><button type="button">'+escapeText(s.name)+'</button></th><td>'+val(s,s.pts[0])+(s.pts.length?'<small>'+escapeText(fmt(new Date(s.pts[0].t),{day:'numeric',month:'short'}))+'</small>':'')+'</td><td>'+val(s,s.pts[s.pts.length-1])+'</td><td>'+changeText(s)+'</td></tr>').join('')+'</tbody>'
+ t.querySelector('.rp-start').onclick=chooseStart
  t.querySelectorAll('[data-i]').forEach(r=>{const s=list[r.dataset.i];r.onclick=()=>s.body?openWeighIn():openExercise(s.name,{tab:'progress'})})
  return t
 }
