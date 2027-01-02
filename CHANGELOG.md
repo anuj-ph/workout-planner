@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.53
+
+- **Weights.** Plan and log kilograms for every set. An empty box uses the weight in your plan, or last time's.
+- **New workout page**, with a picture, the exercise list and a Log Workout button.
+- **New logging screen**: a clock, last time's numbers beside each set, a note for each exercise, and add, remove or reorder as you go. Ticking a set starts the rest timer.
+- **A page for each exercise.** My Progress has a weight and one-rep-max chart, goal, personal best and every past log. Instructions has the 3D guide and steps.
+- **2,519 exercises** with search, and filters for muscle group and equipment. 30 have a 3D guide; the others link to a YouTube search.
+- Some guided exercises are renamed to match the new list. Saved workouts, favourites and older backups are updated to the new names.
+- The CSV export has one line for each set, with its weight.
+
 ## 0.51
 
 From now on the version number follows the build number: build 51 is version 0.51. It is newer than 1.3.0.

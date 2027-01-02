@@ -2,62 +2,127 @@
 import json
 from common import *
 with sync_playwright() as p:
-    page = open_app(p, 360, 800)
+    page = open_app(p, 360, 800, locale='en-AU')
     page.set_default_timeout(4000)
     say = lambda s: page.get_by_text(s, exact=True).first.click()
+    js = page.evaluate
 
-    # Build a workout from the library, plus a custom exercise
+    # Build a workout from the library, with a weight, plus his own exercise
     say('My Workouts'); page.locator('.wo-empty .primary').click()
     page.fill('#woTitleInput', 'Push day')
     page.click('#browseLibBtn')
-    for n in ('Chest Press', "Child's Pose", 'Treadmill Walk'):
+    for n in ('Machine Chest Press', "Child's Pose", 'Treadmill Walking'):
+        page.fill('#pSearch', n)
         page.get_by_label('Select ' + n, exact=True).click()
     page.click('#pDone')
-    page.click('#addCustomBtn')
-    page.locator('article section').last.locator('input').first.fill('Farmer Walk')
+    page.click('#browseLibBtn'); page.fill('#pSearch', 'Garden Walk'); page.locator('.own-btn').click()
+    rows = page.locator('article section')
     assert page.locator('[data-unit]').all_inner_texts() == ['Reps', 'Seconds', 'Minutes', 'Reps']
+    assert [rows.nth(i).locator('[data-kg]').is_visible() for i in range(4)] == [True, False, False, True]
+    rows.nth(0).locator('input').nth(3).fill('42.5')
     say('Save workout')
     assert page.locator('.wo-name').inner_text() == 'Push day'
 
-    # Use it today and log a set
-    page.evaluate("go('log')")
-    page.locator('button', has_text='Push day').first.click()
-    assert '2 × 30 sec' in page.locator('.ex-meta').nth(1).inner_text()
-    assert '1 × 10 min' in page.locator('.ex-meta').nth(2).inner_text()
-    page.locator('.sets button').first.click()
-    page.reload(); page.evaluate("go('log')")
-    assert page.locator('.sets .done').count() == 1
+    # Log it: the plan fills the empty boxes, typing overrides it, the next set follows
+    js("go('log')"); page.locator('.wp-row').first.click()
+    assert page.locator('.wp-count').inner_text() == '4 Exercises'
+    say('Log Workout')
+    first = page.locator('.tr-ex').first
+    kg = lambda j: first.locator('[data-f=w]').nth(j)
+    reps = lambda j: first.locator('[data-f=r]').nth(j)
+    assert kg(0).get_attribute('placeholder') == '42.5' and first.locator('.tr-prev').first.inner_text() == '–'
+    first.locator('.tr-tick').nth(0).click()
+    assert kg(0).input_value() == '42.5' and reps(0).input_value() == '10' and page.locator('#restBar').is_visible()
+    kg(1).fill('45,5'); reps(1).fill('8'); first.locator('.tr-tick').nth(1).click()
+    first.locator('.tr-add').click()
+    assert first.locator('.tr-set').count() == 4
+    first.locator('.tr-note').click(); page.fill('textarea', 'Seat 4'); say('Save note')
+    page.reload(); js("go('train')")
+    assert page.locator('.tr-set.done').count() == 2 and kg(1).input_value() == '45.5' and first.locator('.tr-note').inner_text() == 'Seat 4'
+    page.locator('.tr-add').nth(3).scroll_into_view_if_needed()
+    own = page.locator('.tr-ex').nth(3); own.locator('.tr-tick').first.click()
+    assert js("current().items[3].log[0]") == {'r': 10, 'w': None, 'done': True}, 'no weight is not zero weight'
+    page.locator('.tr-finish').click(); assert 'not ticked' in page.locator('.modal').inner_text()
+    page.locator('.modal .primary').click()
+    assert js("screen") == 'log' and '3 of 10 sets done' in page.locator('.wp-done').inner_text()
 
-    # A custom exercise says it has no guide instead of showing the wrong one
-    page.locator('.ex-meta').nth(3).click()
-    assert 'no 3D guide' in page.locator('.modal').inner_text()
-    assert page.evaluate('handleAndroidBack()') is True and page.locator('.modal').count() == 0
+    # Editing keeps what was logged
+    js("openWorkoutMenu()"); say('Edit workout'); say('Save workout')
+    assert js("count(current())") == 3 and js("current().items[0].note") == 'Seat 4'
 
-    # Editing keeps the logged set
-    say('Edit'); say('Save workout')
-    assert page.locator('.sets .done').count() == 1
-    page.evaluate("go('history')")
-    assert 'Push day' in page.locator('.card').inner_text()
+    # Next week: last time's numbers come back, set by set, when the plan names no weight
+    js("""()=>{const d=new Date();plans[key(move(d,-7))]=JSON.parse(JSON.stringify(plans[key(d)]));const x=plans[key(move(d,-7))].items[0]
+      x.log=[{r:10,w:36,done:true},{r:9,w:43,done:true},null,null];x.sets=4;delete plans[key(d)];templates[0].items[0].weight=null;applyTemplateToSelectedDay(templates[0].id);startLogging()}""")
+    assert first.locator('.tr-prev').all_inner_texts()[:3] == ['36kg x 10reps', '43kg x 9reps', '–']
+    assert [kg(j).get_attribute('placeholder') for j in range(3)] == ['36', '43', '43']
+    assert first.locator('.tr-note').inner_text() == 'Seat 4'
+    first.locator('.tr-tick').nth(1).click()
 
-    # Backup round trip, then an old v1.2.1 backup with exercise names from the former library
-    before = page.evaluate('buildBackupPayload()')
-    page.evaluate("t=>applyImportedBackup(parseAndValidateBackup(t),'replace')", before)
-    assert json.loads(page.evaluate('buildBackupPayload()'))['data'] == json.loads(before)['data']
-    old = json.dumps({'app': 'Workout Trainer', 'schemaVersion': 1, 'data': {'templates': [], 'favourites': ['Leg Press'], 'plans': {
-        '2026-12-31': {'title': 'Old', 'items': [
+    # Progress page: best, estimated 1RM, goal, added log
+    first.locator('.tr-open').click()
+    assert '9 x 43 kg' in page.locator('.pg-stats').inner_text() and page.locator('.pg-chart circle').count() == 2
+    page.locator('.pg-seg button', has_text='1RM').click()
+    assert '55.9 kg' in page.locator('.pg-stats').inner_text()
+    page.locator('.pg-seg button', has_text='Weight').click()
+    page.locator('.pg-stats button').click(); page.locator('.modal input').fill('60'); say('Save goal')
+    assert '60 kg' in page.locator('.pg-stats').inner_text()
+    say('Add Log'); page.locator('.modal [data-f=w]').fill('50'); page.locator('.modal [data-f=r]').fill('5'); page.locator('.modal').get_by_text('Save', exact=True).click()
+    assert '5 x 50 kg' in page.locator('.pg-stats').inner_text() and page.locator('.pg-day').count() == 2
+    assert js('handleAndroidBack()') is True and page.locator('.ex-page').count() == 0
+    page.wait_for_timeout(100)
+    assert page.locator('.tr-set.done').count() == 2, 'the added set shows on the logging screen'
+
+    # Order, adding, discarding
+    page.get_by_label('Change the order').click(); page.get_by_label('Move Garden Walk up').click(); say('Done'); page.wait_for_timeout(100)
+    assert page.locator('.tr-open strong').nth(2).inner_text() == 'Garden Walk'
+    say('+ Add Exercises'); page.fill('#pSearch', 'goblet squat'); page.locator('.az-check-btn').first.click(); page.click('#pDone')
+    assert page.locator('.tr-ex').count() == 5
+    say('Discard Workout'); page.locator('.modal .danger-btn').click()
+    assert js("count(current())") == 0 and js("current().items.length") == 5
+
+    # An exercise without a guide says so instead of showing the wrong one
+    js("openExercise('Garden Walk')"); assert 'your own exercise' in page.locator('.ex-body').inner_text(); js("popModal()")
+    js("openExercise('Barbell Back Squat')"); assert 'no 3D guide' in page.locator('.ex-body').inner_text(); js("popModal()")
+
+    # Backup round trip, then a backup from before weights, with older names
+    js("units['garden walk']='min';persistAll()")
+    before = js('buildBackupPayload()')
+    js("t=>applyImportedBackup(parseAndValidateBackup(t),'replace')", before)
+    assert json.loads(js('buildBackupPayload()'))['data'] == json.loads(before)['data']
+    old = json.dumps({'app': 'Workout Trainer', 'schemaVersion': 1, 'data': {'templates': [], 'favourites': ['Leg Press', 'Bench Press'], 'plans': {
+        '2025-12-31': {'title': 'Old', 'items': [
             {'name': 'Barbell Back Squat', 'sets': 3, 'reps': 8, 'icon': 'squat', 'checked': [0, 1]},
-            {'name': 'Seated Chest Press Machine', 'sets': 3, 'reps': 10, 'icon': 'bench', 'checked': [0]}]}}}})
-    page.evaluate("t=>{applyImportedBackup(parseAndValidateBackup(t),'merge');openDay('2026-12-31')}", old)
-    assert page.locator('.sets .done').count() == 3
-    assert page.locator('.ex-icon img').count() == 1, 'old names should still find their guide'
-    assert 'Barbell Back Squat,3,8,reps,2' in page.evaluate('buildLogsCSV()')
+            {'name': 'Bench Press', 'sets': 3, 'reps': 10, 'checked': [0]}]}}}})
+    js("t=>{applyImportedBackup(parseAndValidateBackup(t),'merge');openDay('2025-12-31')}", old)
+    assert js("count(current())") == 3 and js("current().items[1].name") == js("favourites[1]") == 'Smith Machine Bench Press'
+    assert '2025-12-31,Old,Barbell Back Squat,1,,8,reps,yes,' in js('buildLogsCSV()')
+    # The same upgrade when the app itself is updated; a new "Bench Press" is then left alone
+    js("t=>{localStorage.clear();const d=JSON.parse(t).data;localStorage.plans=JSON.stringify(d.plans);localStorage.favourites=JSON.stringify(d.favourites)}", old)
+    page.reload(); assert js("plans['2025-12-31'].items[1].name") == 'Smith Machine Bench Press' and js("count(plans['2025-12-31'])") == 3
+    js("plans['2025-12-31'].items.push(exercise('Bench Press'));persistAll()"); page.reload()
+    assert js("plans['2025-12-31'].items[2].name") == 'Bench Press' and js("findExercise('Bench Press')") is None
+
+    # Every exercise on his list can be found by name, and no guide or name is lost
+    import csv, re
+    listed = {r['simplified_name'] for r in csv.DictReader(open(ROOT / 'tools/exercises/names.csv', encoding='utf-8-sig'))}
+    listed = {re.sub(r'\b(Crunch|Fly|Punch)e$', r'\1', n) for n in listed}  # spelling slips in the list
+    lost = js("names=>names.filter(n=>!findEntry(n))", sorted(listed))
+    assert not lost, lost
+    assert js("LIBRARY.every(x=>findEntry(x.name)===x&&MUSCLE_GROUPS.includes(x.group)&&UNIT_LABEL[x.unit])")
 
     # Library search and filters
-    page.evaluate("favTab='all';screen='favourites';render()")
-    page.fill('#libSearch', 'hamstring')
-    assert page.locator('.az-row').count() >= 3
-    page.click('#libClear'); page.locator('#libFilter button', has_text='Cardio').click()
-    assert page.locator('.az-row').count() == 4
-    assert page.evaluate("[...document.images].every(i=>!i.complete||i.naturalWidth>0)")
+    js("go('favourites');favTab='all';render()")
+    assert page.locator('.az-letter').first.inner_text() == 'Shown in 3D'
+    page.fill('#libSearch', 'pushup'); assert 'Push-Up' in page.locator('.az-title').first.inner_text()
+    page.fill('#libSearch', 'squat barbell'); assert page.locator('.az-row').count() >= 10
+    page.fill('#libSearch', 'hip adductor machine'); assert page.locator('.az-title').count() >= 1
+    page.click('#libClear'); page.locator('#libMuscle button', has_text='3D guides').click()
+    assert page.locator('.az-row').count() == 30
+    page.locator('#libKit button', has_text='Cable').click(); assert 5 <= page.locator('.az-row').count() <= 9
+    js("go('history')"); assert 'Old' in page.locator('.card').first.inner_text()
+    assert js("[...document.images].every(i=>!i.complete||i.naturalWidth>0)")
+    for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history'):
+        js("s=>{day=parseDate('2025-12-31');go(s)}", s)
+        assert js("document.documentElement.scrollWidth<=innerWidth"), s + ' is wider than the screen'
     assert not page.errors, page.errors
     print('Passed')

@@ -23,5 +23,5 @@ def open_app(p, width=412, height=915, **kw):
     return page
 
 def open_guide(page, name):
-    page.evaluate("n=>{closeAllModals();openGuideModal({name:n,paused:true})}", name)
+    page.evaluate("n=>{closeAllModals();openExercise(n,{paused:true})}", name)
     page.wait_for_function("activeThreeStage&&activeThreeStage.characterRoot&&document.querySelector('.three-loader').hidden", timeout=40000)
