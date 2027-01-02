@@ -9,6 +9,7 @@ The app is a WebView around the files in `app/src/main/assets`. All network acce
 - `index.html`: styles, data, planning, library and backup
 - `workout.js`: the workout page, logging, and the progress page of an exercise
 - `library.js`: the 30 exercises with a guide of their own, and the lookup over the full list
+- `families.js`: repeated names, the common list and the progression ladders (written by `tools/exercises/build_families.js`; edit `families_data.js`)
 - `recipes.js`: works out from each name which movement, grip, position and equipment to show
 - `guide_moves.js` and `moves_*.js`: the movement engine and about 110 kinds of movement
 - `exercises.js`: the rest of the list. Generated, so don't edit it: see below

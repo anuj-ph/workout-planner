@@ -46,11 +46,17 @@ function guideFor(x){
 /* Every exercise: the 30 above, then the rest of the list from exercises.js. */
 const LIBRARY=CATALOG.map(x=>({name:x.name,group:x.group,equipment:x.equipment,muscle:x.muscle,aliases:x.aliases,guide:x,own:true,
  unit:x.tab==='Cardio'?'min':(x.tab==='Stretches'?'sec':'reps')}))
+const SAME={}
+SAME_RAW.split('\n').forEach(line=>{const [main,...rest]=line.split('|');rest.forEach(n=>{SAME[n]=main})})
+const REPEATS={}
 LIST_RAW.split('\n').forEach(line=>{
  const [name,g,e,u,...aliases]=line.split('|')
+ // The same exercise under another name: kept as a second name, so searches and old logs still find it.
+ if(SAME[name]){(REPEATS[SAME[name]]=REPEATS[SAME[name]]||[]).push(name,...aliases);return}
  LIBRARY.push({name,group:LIST_GROUPS[g],equipment:LIST_EQUIPMENT[e],muscle:LIST_GROUPS[g],aliases,unit:LIST_UNITS[u],
   get guide(){return this._guide===undefined?(this._guide=guideFor(this)):this._guide}})
 })
+LIBRARY.forEach(x=>{if(REPEATS[x.name])x.aliases=[...x.aliases,...REPEATS[x.name]]})
 const squash=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')
 const LIBRARY_BY_NAME=new Map()
 LIBRARY.forEach(x=>[...x.aliases,x.own&&x.guide.id].filter(Boolean).forEach(n=>LIBRARY_BY_NAME.set(squash(n),x)))
@@ -63,6 +69,8 @@ LIBRARY.forEach(x=>{
  x.hay=words+' '+words.replace(/-/g,'')+' '+words.replace(/-/g,' ')
 })
 LIBRARY.slice().sort((a,b)=>/^[a-z]/i.test(a.name)-/^[a-z]/i.test(b.name)||a.name.localeCompare(b.name)).forEach((x,i)=>{x.sort=i})
+COMMON_RAW.split('|').forEach(n=>{findEntry(n).common=true})
+HIDDEN_RAW.split('|').forEach(n=>{findEntry(n).hidden=true})
 const MUSCLE_GROUPS=['Chest','Back','Shoulders','Biceps','Triceps','Forearms','Legs & Glutes','Calves & Shins','Abs & Core','Full Body','Cardio','Stretches','Neck','Other']
 const EQUIPMENT_TYPES=LIST_EQUIPMENT.filter(Boolean)
 /* The library entry for a typed or saved name, or null for his own exercise. */
@@ -77,3 +85,30 @@ function thumbName(x){
 }
 /* Its 3D guide, if it has one. */
 function findExercise(name){const x=findEntry(name);return x&&x.guide}
+
+/* ---------- Variations and progressions ---------- */
+/* The kinds of movement the machine guides belong to, so their variations are found too. */
+const KIND={cable_hip_abduction:'hipside|out',child_s_pose:'stretch|child',seated_hamstring_stretch:'stretch|hamstring',calf_stretch_against_wall:'stretch|calf',wall_chest_stretch_90_degrees:'stretch|chest',triceps_stretch:'stretch|triceps',side_neck_stretch:'stretch|neck',seated_chest_press_machine:'press',lying_incline_chest_press_machine:'press|incline',standing_cable_flys:'fly',machine_seated_shoulder_press:'ohp',standing_low_pulley_deltoid_raise:'raise|side',cable_face_pull_with_rope_attachment:'facepull',lat_pulldown_wide_grip:'pulldown',seated_row:'row',t_bar_row:'row',seated_biceps_curl_machine:'curl',triceps_extension_machine:'ext|over',cable_tricep_pushdown:'ext|push',smith_machine_bench_press:'press',leg_press:'squat',leg_extensions:'legext',seated_leg_curl:'legcurl',lying_hamstring_curl:'legcurl',cable_pull_through:'deadlift|rdl',ab_crunch_machine:'crunch',bike:'bike',cross_trainer_elliptical:'elliptical',rowing:'rowing',treadmill:'run'}
+const KIN={onearmrow:'row',invrow:'row',facepull:'raise|rear',concentration:'curl',preacher:'curl',cablecrunch:'crunch',nordic:'legcurl',hamslide:'legcurl',slrdl:'deadlift|rdl',morning:'deadlift|rdl',walk:'run',arnold:'ohp',pistol:'squat',jerk:'clean',pullapart:'raise|rear',lyingrotate:'rotate',seatedknee:'crunch',hangraise:'legraise',revplank:'plank',sled:'sled'}
+/* Which exercises are versions of each other: the same movement, whatever the grip, equipment or position. */
+function kindOf(x){
+ if(x._kind!==undefined)return x._kind
+ const r=x.own?{id:x.guide.id}:recipeFor(x)
+ if(!r)return x._kind=''
+ const cut=r.id.indexOf('|'),fam=cut<0?r.id:r.id.slice(0,cut),o=cut<0?{}:JSON.parse(r.id.slice(cut+1))
+ if(cut<0)return x._kind=KIND[fam]||fam
+ const part=fam==='press'?(o.post==='incline'||o.post==='decline'||o.post==='floor'?o.post:''):fam==='raise'?(o.dir||'side'):fam==='ext'?(o.style==='skull'?'skull':o.style||'over')
+  :fam==='deadlift'?(o.style==='rdl'||o.style==='stiff'?'rdl':''):fam==='lunge'?(o.dir==='bulgarian'||o.dir==='split'?'split':o.dir==='side'?'side':''):fam==='clean'?(o.kind||''):fam==='stretch'||fam==='roll'?({heelup:'hamstring',lyingham:'hamstring',seatfold:'hamstring',neckiso:'neck'}[o.kind]||o.kind||'roller'):fam==='landmine'?(o.style||'press'):fam==='jump'?(o.style||''):fam==='hipside'?(o.way||'out'):''
+ return x._kind=KIN[fam]||fam+(part?'|'+part:'')
+}
+/* Versions of an exercise, the everyday ones first and then those most like it. */
+function variationsOf(x){
+ const k=kindOf(x);if(!k)return []
+ const words=new Set(x.name.toLowerCase().split(/[^a-z]+/)),like=y=>y.name.toLowerCase().split(/[^a-z]+/).filter(w=>w.length>2&&words.has(w)).length
+ return LIBRARY.filter(y=>y!==x&&!y.hidden&&kindOf(y)===k).map(y=>[(y.common?10:0)+like(y)-(!y.own&&recipeFor(y).near?2:0),y]).sort((a,b)=>b[0]-a[0]||a[1].name.length-b[1].name.length).map(y=>y[1])
+}
+/* The easier-to-harder ladder an exercise is on: {name, at, steps, i}, or null. */
+function ladderOf(x){
+ const l=x&&LADDERS.find(l=>l.steps.includes(x.name))
+ return l?{...l,i:l.steps.indexOf(x.name)}:null
+}
