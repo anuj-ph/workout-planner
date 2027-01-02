@@ -30,4 +30,10 @@ After changing a pose, run `python tests/make_thumbs.py`. To rebuild the athlete
 
 With JDK 17 and Android SDK 36: `gradle :app:assembleDebug :app:bundleRelease`.
 
-Merging to `main` runs the tests, builds the app and publishes a GitHub release named after `versionName` in `app/build.gradle`. Each build has a throwaway signature, so uninstall the old version before installing a new one.
+Every release is its own pull request:
+
+1. Branch, raise `versionName` and `versionCode` in `app/build.gradle`, and add the version to `CHANGELOG.md`.
+2. Open a pull request titled `Version X: what changed`. The checks run and a test APK is posted under Releases.
+3. Squash and merge. The release is published from `main`, and the test APKs are deleted.
+
+Each build has a throwaway signature, so uninstall the old version before installing a new one.
