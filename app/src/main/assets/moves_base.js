@@ -102,13 +102,13 @@
 
  global.MOVE_FAMILIES = F
  global.MoveBase = { F, clone, mirror, put, both, feet, S0, HANG, ONHIP, stand, KNEEL, SQ, P3, lift, lower, altern, hold, reachHold, path, cycle, POST, post, HOLD, withHold, holdGear, START, oneArm, isBar, loadGear, pull, underfoot, twoPosts, kit, word, handsAt, palms, squatAt }
- const FULL_REACH = { pullup: 0.662, pulldown: 0.648, hangraise: 0.64, lever: 0.64, arnold: 0.625, ohp: 0.622, rollout: 0.63, handstand: 0.53 }
+ const FULL_REACH = { pullup: 0.662, 'pullup|under': 0.606, 'pullup|neutral': 0.606, pulldown: 0.648, hangraise: 0.592, lever: 0.64, arnold: 0.625, ohp: 0.622, rollout: 0.63, handstand: 0.53 }
  const HANGS = ['deadlift', 'swing', 'slrdl', 'clean']
  global.makeMove = id => {
   const cut = id.indexOf('|'), opts = JSON.parse(id.slice(cut + 1)), m = F[id.slice(0, cut)](opts)
   if (opts.rails && m.gear.some(g => g.t === 'barbell')) m.gear = [...m.gear, { t: 'rails' }]
   // How far the hand is from the wrist, seen from the shoulder, differs with the grip: this straightens the elbow for each.
-  const fam = id.slice(0, cut), fl = opts.behind ? 0.652 : opts.wall ? 0.515 : FULL_REACH[fam + '|' + (opts.grip || '')] || FULL_REACH[fam]
+  const fam = id.slice(0, cut), fl = opts.behind && fam !== 'shrug' ? 0.652 : opts.wall ? 0.515 : FULL_REACH[fam + '|' + (opts.grip || '')] || FULL_REACH[fam]
   if (fl) m.keys.forEach(([, S]) => { for (const k of ['l', 'r']) if (S[k] && S[k].at && S[k].ref !== 'world') S[k].fl = fl })
   if (HANGS.includes(fam)) m.keys.forEach(([, S]) => { for (const k of ['l', 'r']) if (S[k] && S[k].at && S[k].ref === 'world') S[k].ws = 1 })
   m.oneBar = !!(opts.one && m.gear.some(g => ['barbell', 'ezbar', 'emptybar'].includes(g.t)))

@@ -142,14 +142,27 @@ with sync_playwright() as p:
 
     # Library search and filters
     js("go('favourites');favTab='all';render()")
-    assert page.locator('.az-letter').first.inner_text() == '0–9'
+    heads = page.locator('.az-letter').all_inner_texts(); assert heads[:2] == ['Recent exercises', '0–9'], heads[:3]
     page.locator('.show-all').click(); assert '2,' in page.locator('#libCount').inner_text(); page.locator('.show-all').click()
     page.fill('#libSearch', 'pushup'); assert 'Push-Up' in page.locator('.az-title').first.inner_text()
     page.fill('#libSearch', 'squat barbell'); assert page.locator('.az-row').count() >= 10
     page.fill('#libSearch', 'hip adductor machine'); assert page.locator('.az-title').count() >= 1
-    page.click('#libClear'); page.locator('#libMuscle button', has_text='Chest').click(); neck = page.locator('.az-row').count()
+    page.click('#libClear'); page.click('#libFilter'); page.locator('#libMuscle button', has_text='Chest').click(); neck = page.locator('.az-row').count()
     page.locator('#libKit button', has_text='Band').click(); assert neck >= 10 and page.locator('.az-row').count() < neck
-    js("go('history')"); assert 'Old' in ' '.join(page.locator('.card').all_inner_texts())
+    page.fill('#libSearch', 'row'); assert not page.locator('#libPanel').is_visible() and page.locator('#libFilter').inner_text() == 'Filters · 2'
+
+    # With the keyboard up, at least five results show in the picker; ticks show on both rows of one exercise
+    js("closeAllModals();openExercisePicker(()=>{})"); page.set_viewport_size({'width': 360, 'height': 480}); page.fill('#pSearch', 'row')
+    assert js("[...document.querySelectorAll('#pList .az-row')].filter(r=>r.getBoundingClientRect().bottom<=innerHeight).length") >= 5
+    page.click('#pClear'); page.locator('#pList .az-check-btn').first.click(); assert page.locator('#pDone').inner_text() == 'Add 1'
+    page.set_viewport_size({'width': 360, 'height': 800}); js('closeAllModals()')
+
+    # History: sets and best set; the calendar opens a day and Back returns to the list
+    js("go('history')"); row = page.locator('.hs-row', has_text='Old'); assert '2 x Barbell Back Squat' in row.inner_text() and '8reps' in row.inner_text()
+    assert '3 x Barbell Row' in page.locator('.hs-row', has_text='8 Nov').inner_text() and '45kg x 10reps' in page.locator('.hs-row', has_text='8 Nov').inner_text()
+    page.click('#hsCal'); assert page.locator('.cal-grid button').count() == page.locator('.hs-row').count()
+    page.get_by_label('8 November, T').click(); assert js('screen') == 'log' and js('key(day)') == '2026-11-8'
+    assert js('handleAndroidBack()') and js('screen') == 'history'
     assert js("[...document.images].every(i=>!i.complete||i.naturalWidth>0)")
     for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history'):
         js("s=>{day=parseDate('2025-12-31');go(s)}", s)
