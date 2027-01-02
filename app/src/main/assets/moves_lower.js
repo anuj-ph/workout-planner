@@ -114,7 +114,7 @@
   return { ...lift(A, B, ['Curl in', 'Squeeze', 'Slide out slowly']), one: o.one ? 1 : 0, gear: [{ t: 'mat', z: -0.25 }, on === 'swiss' ? { t: 'swissball', r: 0.28 } : on === 'trx' ? { t: 'lines', from: [[0.05, 2.2, 0.6], [-0.05, 2.2, 0.6]], to: ['LeftFoot', 'RightFoot'], kind: 'rubber', r: 0.007 } : { t: 'sliders' }], cam: [1.15, 0.18], how: [['Set up', 'Lie on your back with your heels ' + (on === 'swiss' ? 'on a stability ball' : on === 'trx' ? 'in the straps' : 'on sliders') + ' and lift your hips.'], ['Curl', 'Bend your knees and pull your heels towards you, keeping your hips high.'], ['Return', 'Straighten your legs slowly without dropping your hips.']], pri: ['hamstrings'], secd: ['glutes', 'calves'] }
  }
 
- const FOUR = () => put(S0, { hip: [0, 0.49, -0.18], pitch: 88, nk: [-16, 0, 0], L: { a: [0, 180, 90], ref: 'world', h: [0, 0, -1], pt: 86 }, R: { a: [0, 180, 90], ref: 'world', h: [0, 0, -1], pt: 86 }, ...palms(0.2, 0.02, 0.3) })
+ const FOUR = () => put(S0, { hip: [0, 0.49, -0.18], pitch: 82, nk: [-16, 0, 0], L: { a: [0, 180, 90], ref: 'world', h: [0, 0, -1], pt: 86 }, R: { a: [0, 180, 90], ref: 'world', h: [0, 0, -1], pt: 86 }, ...palms(0.2, 0.02, 0.3) })
  global.MoveBase.FOUR = FOUR
 
  F.kickback = o => { // quad, hyd, straight, band; standing with cable or band
@@ -166,7 +166,22 @@
  const split = arms => put(S0, { hip: [0, 0.76, 0], L: { f: [0.1, 0, 0.34], ty: 4, hl: 0, k: [0.03, 0.05, 0.5] }, R: { f: [-0.1, 0, -0.4], ty: 6, hl: 45, k: [0.02, -0.2, 0.5] }, ...both(arms) })
  const lg = (o, g) => { const r = loadGear({ ...o, gear: g }); if (g === 'kettlebells') r.over = 1; return r }
 
- F.clean = o => { // kind snatch; gear; hang; squat; then press/jerk/split; pull shrug/high; one
+ /* Kettlebells swing back between the legs, then roll over the hand into the rack or overhead. */
+ const kbClean = o => {
+  const sn = o.kind === 'snatch', one = o.one, x = one ? 0.03 : 0.1, W = feet(0.24, 0, 14, { k: [0.14, 0.05, 0.5] }), up = { at: [0.24, 0.5, 0], e: [0.5, 0, -0.1], g: [-1, 0, 0] }, rack = HOLD.rackkb.arms
+  const mk = (S, rest) => { if (one) S.r = { a: [30, 86, 14], h: [0, 0, 1], loose: [-1, 0, 0], ref: 'world' }; return { ...S, rest } }
+  const back = o.dead ? mk(put(S0, { hip: [0, 0.6, -0.27], pitch: 54, nk: [-18, 0, 0], ...W, ...handsAt(one ? 0.02 : 0.12, 0.3, 0.06) }), 0) : mk(put(S0, { hip: [0, 0.78, -0.26], pitch: 62, nk: [-16, 0, 0], ...W, ...handsAt(x, 0.56, -0.14) }), 0)
+  const hips = mk(put(S0, { hip: [0, 0.915, 0.01], pitch: 2, ...W, ...handsAt(one ? 0.12 : 0.17, 0.94, 0.22, [0.4, 0, -0.5]) }), 0), high = mk(put(S0, { hip: [0, 0.915, 0], pitch: -2, ...W, ...handsAt(0.2, sn ? 1.5 : 1.2, 0.27, [0.5, sn ? 0.1 : -0.1, -0.4]) }), sn ? 0.35 : 0.3)
+  const end = mk(put(squatAt(0.1, 0.24, 14), both(sn ? up : rack)), 1), stood = mk(put(squatAt(0, 0.24, 14), both(sn ? up : rack)), 1), setup = ['Set up', (one ? 'Put the kettlebell' : 'Put the kettlebells') + ' on the floor ' + (o.dead ? 'between your feet' : 'a foot in front of you') + '. Hinge with a flat back and grip the handle' + (one ? '.' : 's.')]
+  const g = [{ t: 'kettlebells', ...(one ? { hands: ['Left'] } : {}) }], base = { one: one ? 1 : 0, gear: g, cam: [0.85, 0.14], pri: ['glutes', 'hamstrings', 'shoulders'], secd: ['traps', 'forearm_flexors', 'abs'] }
+  const drive = [o.dead ? 'Drive' : 'Swing', o.dead ? 'Push the floor away and snap your hips straight. Your arm stays loose and close to your body.' : 'Hike it back between your legs, then snap your hips straight to send it up. Your arm stays loose and close to your body.']
+  if (o.pull) { const top = mk(put(S0, { hip: [0, 0.915, 0], pitch: -2, ...W, ...handsAt(0.2, 1.26, 0.25, [0.6, 0.35, -0.1]) }), 0); return { ...base, ...path([[0, back], [0.3, hips], [0.46, top], [0.52, top], [0.72, hips], [1, back]], [[0, 'Snap your hips'], [0.3, 'Pull high'], [0.52, 'Let it fall']], 2.6), how: [setup, drive, ['Pull', 'As it floats, pull your elbow back and high so the bell comes to chest height, then let it fall back into the swing.']] } }
+  const lists = [[0, back], [0.16, hips], [0.25, high], [0.33, end], [0.4, stood]], ph = [[0, o.dead ? 'Drive up' : 'Snap your hips'], [0.2, sn ? 'Punch through' : 'Roll to the rack']]
+  if (o.then) { const over = mk(put(stood, both(up)), 1), dip = mk(put(squatAt(0.24, 0.24, 14, 4), both(rack)), 1), c = mk(o.then === 'split' ? split(up) : put(squatAt(0, 0.24, 14), both(up)), 1); lists.push([0.46, stood], [0.52, o.then === 'press' ? stood : dip], [0.62, c], [0.67, c], [0.74, over], [0.78, over], [0.85, stood], [0.9, high], [0.94, hips], [1, back]); ph.push([0.46, o.then === 'press' ? 'Press overhead' : 'Jerk overhead'], [0.78, 'Lower']) } else { lists.push([0.58, stood], [0.72, high], [0.82, hips], [1, back]); ph.push([0.58, 'Lower']) }
+  return { ...base, ...path(lists, ph, o.then ? 7.5 : 4.4), how: [setup, drive, [sn ? 'Punch' : 'Rack', (sn ? 'As it passes your chest, punch your hand up through the handle so the bell rolls softly onto your forearm with your arm straight overhead.' : 'Guide your hand round the bell so it rolls softly onto your forearm at shoulder height, elbow tucked in.') + (o.then === 'press' ? ' Then press it overhead.' : o.then ? ' Then dip and drive it overhead.' : '') + ' Let it fall back down the same way. If it bangs your wrist, practise with a lighter bell.']] }
+ }
+ F.clean = o => { // kind snatch; gear; hang; squat; then press/jerk/split; pull shrug/high; one; dead
+  if (o.gear === 'kettlebells') return kbClean(o)
   const sn = o.kind === 'snatch', g = o.gear || 'barbell', bar = isBar({ gear: g }), X = o.one ? 0.05 : sn && bar ? 0.5 : bar ? 0.26 : 0.2, low = bar ? 0.226 : 0.22, F0 = feet(0.14, 0, 10, { k: [0.12, 0.05, 0.5] })
   const start = o.hang ? put(S0, { hip: [0, 0.82, -0.18], pitch: 46, nk: [-12, 0, 0], ...F0, ...handsAt(X, 0.54, 0.11) }) : put(S0, { hip: [0, sn && bar ? 0.53 : 0.58, -0.28], pitch: sn && bar ? 62 : 56, nk: [-16, 0, 0], ...F0, ...handsAt(X, low, 0.1) })
   const thigh = put(S0, { hip: [0, 0.85, -0.05], pitch: 22, ...F0, ...handsAt(X, 0.74, 0.14) }), ext = put(S0, { hip: [0, 0.985, 0.02], pitch: -5, sh: [0, 16], ...feet(0.14, 0, 10, { hl: 34 }), ...handsAt(X, 1.04, 0.16, [0.6, 0.3, -0.1]) })
