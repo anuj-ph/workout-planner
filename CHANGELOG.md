@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.53
+## 0.54
 
 - **Weights.** Plan and log kilograms for every set. An empty box uses the weight in your plan, or last time's.
 - **New workout page**, with a picture, the exercise list and a Log Workout button.

@@ -22,7 +22,7 @@ const oneRepMax=s=>s.r>1?s.w*(1+s.r/30):s.w
 const oneDp=n=>String(Math.round(n*10)/10)
 const isToday=()=>key(day)===key(new Date())
 const plural=(n,w)=>n+' '+w+(n===1?'':'s')
-function setText(name,s){return s.r+(unitOf(name)==='reps'?'':' '+UNIT_SHORT[unitOf(name)])+(s.w==null?'':' x '+kg(s.w)+' kg')}
+function setText(name,s){return s.r+(s.w!=null&&unitOf(name)==='reps'?'':' '+UNIT_SHORT[unitOf(name)])+(s.w==null?'':' x '+kg(s.w)+' kg')}
 function amountText(item){return item.sets+' × '+item.reps+' '+UNIT_SHORT[unitOf(item.name)]+(item.weight==null?'':' · '+kg(item.weight)+' kg')}
 
 /* Every day this exercise was done, oldest first. */

@@ -186,9 +186,9 @@ body[data-screen=log],body[data-screen=train]{background:var(--surface)}
 .no-guide .primary{max-width:300px}
 .pg-ctrl{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 0 10px}
 .pg-seg{display:flex;background:var(--surface-2);border-radius:999px;padding:4px}
-.pg-seg button{background:none;border-radius:999px;padding:0 16px;min-height:44px;color:var(--muted)}
+.pg-seg button{background:none;border-radius:999px;padding:0 13px;min-height:44px;color:var(--muted)}
 .pg-seg [aria-pressed=true]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow-card)}
-select{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:none;border:none;min-height:48px;text-align:right;max-width:150px}
+select{font:inherit;font-size:14px;font-weight:600;color:var(--ink);background:none;border:none;min-height:48px;min-width:0;max-width:150px}
 select option{background:var(--surface);color:var(--ink)}
 .pg-chart svg{width:100%;display:block;cursor:pointer}
 .pg-chart text{font-size:12px;fill:var(--muted)}
@@ -478,7 +478,7 @@ const templates=loadJSON('templates',[])
 const favourites=loadJSON('favourites',[])
 const goals=loadJSON('goals',{})
 const units=loadJSON('units',{})
-/* Data saved before version 0.53: older guide names, and ticks without weights. */
+/* Data saved before version 0.54: older guide names, and ticks without weights. */
 function upgradeData(d){
  const name=n=>Object.hasOwn(RENAMED,n)?RENAMED[n]:n
  const item=x=>{
