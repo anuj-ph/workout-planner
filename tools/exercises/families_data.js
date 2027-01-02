@@ -77,6 +77,14 @@ exports.HIDDEN = [
  "Runner's 5;Side to Side;Single-Arm Against Wall;Spell Caster;Tap Backs;Upper Body Freeze;Snake Move;Snakes;The Straddle;Return Push from Stance;Spiral Whips;Tabata Protocol (20s/10s);Car Drivers;Freestyle Blitz (All-Out);Single-Leg Drill (Left);Single-Leg Drill (Right)",
  'Total Shoulder Rotation ROM Test;Elbow Flexion and Extension ROM;Knee Flexion and Extension ROM;Seated Hip Internal/External Rotation ROM;Seated Thoracic Rotation ROM;Side-Lying External Rotation Endurance Test;Side-Lying Neck Endurance Test;Wall Posterior Shoulder Flexibility Test;Push-Up Position Hand Tap Test;Neck Foam Roll;Lower Back Foam Roll;Ground and Pound (Mount);Double Time;River Dance;No Money'
 ]
+/* The library shows exercises that have their own demonstration, the everyday list, every ladder step, and these.
+   The rest are left out of lists and search; saved workouts that use them still work. */
+exports.EXTRA = [
+ 'Barbell Hack Squat;Hack Squat;Pendulum Squat;Weighted Sissy Squat;Single-Leg Leg Extension;Donkey Calf Raise;Calf Press;Barbell Seated Calf Raise;Machine Glute Kickback;Lateral Step-Up;Single-Leg Step-Down;Single-Leg 45° Leg Press;Band Pull-Through;Single-Leg Back Extension;Machine Back Extension',
+ 'Machine Bench Press;Decline Machine Chest Press;Smith Machine Close-Grip Bench Press;Pin Press;Svend Press;Chest-Supported T-Bar Row;Machine Pullover;Hammer Strength High Row;Suspension Face Pull;Suspension Chest Fly;Suspension Biceps Curl;Suspension Triceps Extension',
+ 'Reverse Machine Fly;Cuban Press;Bradford/Rocky Press;Incline Dumbbell Front Raise;Leaning Single-Arm Dumbbell Lateral Raise;Cable Y-Raise;Machine Preacher Curl;Cable Preacher Curl;Lying Cable Curl;Tate Press;Cross-Body Cable Triceps Extension;Seated Dip Machine;Barbell Wrist Curl Behind the Back',
+ 'Torso Rotation Machine;Cable Reverse Crunch;Press Sit-Up;Stir the Pot;Pseudo Planche Push-Up;Sumo Deadlift High Pull;Lateral Bound;Lateral Box Jump',
+]
 /* The everyday list the library and picker open on. */
 exports.COMMON = [
  'Barbell Bench Press;Dumbbell Bench Press;Barbell Incline Bench Press;Dumbbell Incline Bench Press;Decline Barbell Bench Press;Machine Chest Press;Incline Machine Chest Press;Smith Machine Bench Press;Smith Machine Incline Bench Press;Cable Standing Chest Fly;Cable Crossover;Low-to-High Cable Fly;High-to-Low Cable Fly;Dumbbell Chest Fly;Incline Dumbbell Fly;Pec Deck;Cable Chest Press;Band Chest Press;Push-Up;Incline Push-Up;Knee Push-Up;Decline Push-Up;Wide Push-Up;Wall Push-Up;Archer Push-Up;Single-Arm Push-Up;Chest Dip;Dumbbell Floor Press;Barbell Floor Press;Suspended Push-Up;Plyo Push-Up;Landmine Press;Push-Up Plus',

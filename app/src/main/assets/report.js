@@ -177,3 +177,31 @@ function openWeighIn(){
   bodyWeight[day1()]=v;done()
  }
 }
+
+/* ---------- Personal bests: the best set ever of each exercise, the newest best first ---------- */
+function personalBests(){
+ const names=new Set()
+ loggedDays().forEach(k=>plans[k].items.forEach(x=>{const e=findEntry(x.name);if(doneSets(x).length&&!(e&&e.group==='Stretches'))names.add(e?e.name:x.name)}))
+ return [...names].map(name=>{
+  const days=exerciseHistory(name),best=bestSet(days.flatMap(d=>d.sets))
+  return {name,best,date:days.find(d=>d.sets.some(s=>s.r===best.r&&(s.w||0)===(best.w||0))).date}
+ }).sort((a,b)=>b.date-a.date)
+}
+function bestRow(b,dated){
+ const u=unitOf(b.name),el=document.createElement('button')
+ el.type='button';el.className='pb-row'
+ el.innerHTML='<span class="wp-thumb">'+exThumb(b.name)+'</span><span class="pb-name"><strong>'+escapeText(b.name)+'</strong>'+(dated?'<small>'+escapeText(shortDay(b.date))+'</small>':'')+'</span>'
+  +'<span class="pb-val"><strong>'+b.best.r+(b.best.w!=null?' x '+kg(b.best.w)+' <i>kg</i>':' <i>'+UNIT_SHORT[u]+'</i>')+'</strong><small>'+(b.best.w!=null?'Weight':u==='reps'?'Reps':'Time')+'</small></span>'
+ el.onclick=()=>openExercise(b.name,{tab:'progress'})
+ return el
+}
+function addHomeBests(){
+ const all=personalBests(),box=document.getElementById('homeBests')
+ if(!all.length)return
+ box.innerHTML='<div class="pb-head"><h2>Personal Bests</h2>'+(all.length>3?'<button type="button" onclick="go(\'bests\')">See All</button>':'')+'</div>'
+ all.slice(0,3).forEach(b=>box.append(bestRow(b)))
+}
+function renderBests(){
+ main.innerHTML='<div class="hs-head"><button type="button" aria-label="Back" onclick="go(\'home\')">'+ICONS.back+'</button><h1>Personal Bests</h1></div><div style="height:14px"></div>'
+ personalBests().forEach(b=>main.append(bestRow(b,true)))
+}

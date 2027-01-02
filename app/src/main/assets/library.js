@@ -84,7 +84,9 @@ LIBRARY.forEach(x=>{
 })
 LIBRARY.slice().sort((a,b)=>/^[a-z]/i.test(a.name)-/^[a-z]/i.test(b.name)||a.name.localeCompare(b.name)).forEach((x,i)=>{x.sort=i})
 COMMON_RAW.split('|').forEach(n=>{findEntry(n).common=true})
+/* Left out of lists and search. They still resolve, so a saved workout that uses one keeps its page and history. */
 HIDDEN_RAW.split('|').forEach(n=>{findEntry(n).hidden=true})
+const SHOWN=LIBRARY.filter(x=>!x.hidden).length
 const MUSCLE_GROUPS=['Chest','Back','Shoulders','Biceps','Triceps','Forearms','Legs & Glutes','Calves & Shins','Abs & Core','Full Body','Cardio','Stretches','Neck','Other']
 const EQUIPMENT_TYPES=LIST_EQUIPMENT.filter(Boolean)
 /* The library entry for a typed or saved name, or null for his own exercise. */

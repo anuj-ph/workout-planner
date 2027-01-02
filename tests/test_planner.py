@@ -143,7 +143,10 @@ with sync_playwright() as p:
     # Library search and filters
     js("go('favourites');favTab='all';render()")
     heads = page.locator('.az-letter').all_inner_texts(); assert heads[:2] == ['Recent exercises', '0–9'], heads[:3]
-    page.locator('.show-all').click(); assert '2,' in page.locator('#libCount').inner_text(); page.locator('.show-all').click()
+    page.locator('.show-all').click(); assert '1,313 ' in page.locator('#libCount').inner_text(); page.locator('.show-all').click()
+    page.fill('#libSearch', 'squat with chains'); assert page.locator('.az-row').count() == 0, 'left out of the list'
+    js("()=>{plans['2026-1-1']={title:'C',items:[exercise('Squat with Chains')]}}"); page.fill('#libSearch', 'squat with chain'); assert page.locator('.az-row').count() == 1, 'but still found once used'
+    assert js("LADDERS.every(l=>l.steps.every(n=>!findEntry(n).hidden))") and js("LIBRARY.every(x=>!(x.common&&x.hidden))")
     page.fill('#libSearch', 'pushup'); assert 'Push-Up' in page.locator('.az-title').first.inner_text()
     page.fill('#libSearch', 'squat barbell'); assert page.locator('.az-row').count() >= 10
     page.fill('#libSearch', 'hip adductor machine'); assert page.locator('.az-title').count() >= 1
@@ -172,11 +175,12 @@ with sync_playwright() as p:
     page.click('#rpWeigh'); page.locator('[data-w]').fill('87,8'); page.locator('.modal .primary').click(); assert cells('Body weight') == ['91 kg', '87.8 kg', '−3.2 kg']
     page.locator('[data-g="upper body"]').click(); assert page.locator('.rp-card').count() == 2 and 'Machine Chest Press (36 of 43 kg)' in page.locator('.rp-say').inner_text()
     page.locator('.rp-plot svg').first.focus(); page.keyboard.press('ArrowLeft'); assert page.locator('.rp-key').first.locator('strong').all_inner_texts() == ['29', '29']
+    js("go('home')"); assert page.locator('.pb-row').count() == 3 and '10 x 43 kg' in page.locator('.pb-row', has_text='Machine Chest Press').inner_text() and '14 reps' in page.locator('.pb-row').first.inner_text()
     saved = js('buildBackupPayload()'); js("()=>{setAll(bodyWeight,{});persistAll()}"); js("t=>applyImportedBackup(parseAndValidateBackup(t),'merge')", saved); page.reload()
     assert sorted(js('bodyWeight').values()) == [87.8, 91]
     js("()=>{plans['2025-12-31']={title:'Old',items:[exercise('Push-Up')]};persistAll()}")
     assert js("[...document.images].every(i=>!i.complete||i.naturalWidth>0)")
-    for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history', 'report'):
+    for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history', 'report', 'bests'):
         js("s=>{day=parseDate('2025-12-31');go(s)}", s)
         assert js("document.documentElement.scrollWidth<=innerWidth"), s + ' is wider than the screen'
     assert not page.errors, page.errors

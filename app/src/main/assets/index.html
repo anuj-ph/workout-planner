@@ -326,6 +326,16 @@ label{margin:10px 0;flex:1;min-width:0}
 .rp-table thead th{font-weight:600;height:42px;font-size:14px}
 .rp-table th:first-child{text-align:left;padding-left:0;white-space:normal}
 .rp-table tbody button{background:none;color:var(--ink);padding:8px 0;min-height:50px;text-align:left;font-size:15px;font-weight:400;line-height:1.3;border-radius:0}
+.pb-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 6px;min-height:48px}
+.pb-head h2{font-size:20px}
+.pb-head button{background:none;color:var(--accent-link);font-size:15px;font-weight:700;min-height:48px;padding:0 6px}
+.pb-row{display:flex;align-items:center;gap:13px;width:100%;padding:11px 14px 11px 11px;margin-bottom:10px;background:var(--surface-2);color:var(--ink);border-radius:18px;text-align:left}
+.pb-name{flex:1;min-width:0;line-height:1.3}
+.pb-name strong{font-size:15.5px}
+.pb-row small{display:block;color:var(--muted);font-size:13px;font-weight:500;margin-top:2px}
+.pb-val{text-align:right;flex-shrink:0}
+.pb-val strong{font-size:17px}
+.pb-val i{font-style:normal;font-weight:500;color:var(--muted);font-size:14px}
 .ctrl-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-shrink:0}
 .ctrl-lbl{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);flex-shrink:0;width:42px}
 .ctrl-row .chips{flex:1;min-width:0}
@@ -652,7 +662,7 @@ window.handleAndroidBack=()=>goBack()
 
 /* Opens one day. Back from it returns to History or the report when it was opened there. */
 let logFrom='home',historyY=0
-function openDay(k){const from=['history','report'].includes(screen)?screen:'home';historyY=scrollY;day=parseDate(k);go('log');logFrom=from}
+function openDay(k){const from=['history','report','bests'].includes(screen)?screen:'home';historyY=scrollY;day=parseDate(k);go('log');logFrom=from}
 function isFav(k){return favourites.includes(k)}
 function toggleFav(k,rerender=true){
  const idx=favourites.indexOf(k)
@@ -827,17 +837,18 @@ function queryCatalog(opts){
  const q=(opts.query||'').trim().toLowerCase(),words=q.split(/\s+/).filter(Boolean)
  // "Adductor" should find "adduction", and "curls" should find "curl".
  const stems=words.map(w=>w.length>4?w.replace(/(ors?|ions?|ing|s)$/,''):w)
+ const used=q?new Set([...Object.values(plans),...templates].flatMap(p=>p.items.map(x=>findEntry(x.name)))):null
  const found=LIBRARY.filter(x=>
   (!opts.favOnly||isFav(x.name))
   &&(opts.muscle==='All'||x.group===opts.muscle)
   &&(opts.kit==='All'||x.kit===opts.kit)
   &&stems.every(w=>x.hay.includes(w))
-  // Browsing shows the everyday ones unless he asks for all. Searching always looks through everything.
-  &&(q||opts.favOnly||(opts.all?!x.hidden:x.common)))
+  // Browsing shows the everyday ones unless he asks for all. Searching looks through every one shown, and any he already uses.
+  &&(opts.favOnly||(q?!x.hidden||used.has(x):opts.all?!x.hidden:x.common)))
  if(!q)return found.sort((a,b)=>a.sort-b.sort)
  const score=x=>{
   const n=x.name.toLowerCase()
-  return (n===q?0:words.every(w=>(' '+n.replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+w+' '))?1:n.startsWith(q)?1.4:words.every(w=>(' '+n).includes(' '+w))?2:words.every(w=>n.includes(w))?3:4)-(x.common?.5:0)+(x.hidden?2:0)
+  return (n===q?0:words.every(w=>(' '+n.replace(/[^a-z0-9]+/g,' ')+' ').includes(' '+w+' '))?1:n.startsWith(q)?1.4:words.every(w=>(' '+n).includes(' '+w))?2:words.every(w=>n.includes(w))?3:4)-(x.common?.5:0)
  }
  return found.map(x=>[score(x),x]).sort((a,b)=>a[0]-b[0]||a[1].name.length-b[1].name.length).map(x=>x[1])
 }
@@ -1531,7 +1542,7 @@ function renderHome(){
    +'</button>'
    +'<button type="button" class="menu-item" onclick="go(\'favourites\')">'
     +'<span class="menu-icon">'+ICONS.fav+'</span>'
-    +'<span class="menu-text"><span class="menu-title">Exercises</span><span class="menu-sub">'+LIBRARY.length.toLocaleString()+' exercises, nearly all in 3D'+(favourites.length?' · '+favourites.length+' favourite'+(favourites.length===1?'':'s'):'')+'</span></span>'
+    +'<span class="menu-text"><span class="menu-title">Exercises</span><span class="menu-sub">'+SHOWN.toLocaleString()+' exercises, nearly all in 3D'+(favourites.length?' · '+favourites.length+' favourite'+(favourites.length===1?'':'s'):'')+'</span></span>'
     +'<span class="menu-chevron" aria-hidden="true">›</span>'
    +'</button>'
    +'<button type="button" class="menu-item" onclick="go(\'history\')">'
@@ -1545,7 +1556,9 @@ function renderHome(){
     +'<span class="menu-chevron" aria-hidden="true">›</span>'
    +'</button>'
   +'</div>'
+  +'<section id="homeBests"></section>'
   +'<div class="home-footer"><span>Workout Trainer · v'+APP_VERSION+'</span><button type="button" class="credits-link" onclick="openCreditsModal()">Credits</button></div>'
+ addHomeBests()
 }
 
 function openCreditsModal(){
@@ -1599,7 +1612,7 @@ function renderTemplates(){
 
  const sheet=document.getElementById('woSheet')
  if(!templates.length){
-  sheet.innerHTML='<div class="wo-empty">'+emptyHistoryArt+'<h2>No workouts yet</h2><p>Tap the + button in the top right to build your own workout from '+LIBRARY.length.toLocaleString()+' exercises.</p><button type="button" class="primary" style="max-width:240px;margin:auto" onclick="editingTemplateId=null;go(\'editTemplate\')">+ Create workout</button></div>'
+  sheet.innerHTML='<div class="wo-empty">'+emptyHistoryArt+'<h2>No workouts yet</h2><p>Tap the + button in the top right to build your own workout from '+SHOWN.toLocaleString()+' exercises.</p><button type="button" class="primary" style="max-width:240px;margin:auto" onclick="editingTemplateId=null;go(\'editTemplate\')">+ Create workout</button></div>'
   return
  }
 
@@ -1869,6 +1882,7 @@ function render(){
  else if(screen==='favourites')renderFavourites()
  else if(screen==='history')renderHistory()
  else if(screen==='report')renderReport()
+ else if(screen==='bests')renderBests()
 }
 
 persistAll()
