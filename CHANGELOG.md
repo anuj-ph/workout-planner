@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.57
+
+- **3D for nearly every exercise.** 2,475 of the 2,519 now have a demonstration with steps and the muscles they work, up from 30. The other 44, such as swimming strokes and names that do not describe a movement, still link to a YouTube search.
+- **Honest about near matches.** About a third show the closest movement instead of an exact one, for example a BOSU or chain version. Those pages say so.
+- **New grips.** Fingers close round the real bar, handle or rope and the thumb wraps over, in every guide.
+- **More equipment**: Smith machine, bands, kettlebells, landmine, trap bar, straps, rings, sled, tyre, dip bars, foam roller and more.
+- **Pictures in every list** for the exercises shown in 3D.
+- The exercise list now runs from A to Z.
+
 ## 0.54
 
 - **Weights.** Plan and log kilograms for every set. An empty box uses the weight in your plan, or last time's.

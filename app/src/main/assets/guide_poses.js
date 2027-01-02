@@ -69,14 +69,15 @@
       for (const q of pts) { const d = q.clone().sub(c); next.addScaledVector(d, d.dot(axis)) }
       axis = next.normalize()
      }
-     store[key] = { mesh, c, axis }
+     const off = pts.map(q => { const d = q.clone().sub(c); return d.addScaledVector(axis, -d.dot(axis)).length() }).sort((m, n) => m - n)
+     store[key] = { mesh, c, axis, radius: off[Math.floor(off.length * 0.6)] }
     }
    }
   }
   const g = store[key]
   if (!g) return null
   g.mesh.updateWorldMatrix(true, false)
-  return { key, memo: machine, point: g.c.clone().applyMatrix4(g.mesh.matrixWorld), axis: g.axis.clone().transformDirection(g.mesh.matrixWorld) }
+  return { key, memo: machine, radius: g.radius, point: g.c.clone().applyMatrix4(g.mesh.matrixWorld), axis: g.axis.clone().transformDirection(g.mesh.matrixWorld) }
  }
  /* Largest control value, going from lo towards hi, that his arms can still reach. */
  function reachable(machine, key, lo, hi, distanceAt, limit) {
@@ -96,7 +97,7 @@
  let facing = null
  function dir(x, y, z) { return V(x, y, z).applyQuaternion(facing) }
  /* Hips at a point, whole body pitched (negative leans back) and turned. */
- function body(a, x, y, z, pitch, yaw) {
+ function body(a, x, y, z, pitch, yaw, roll) {
   a.resetToRestPose()
   if (!a._soleRest) {
    a._soleRest = {}
@@ -109,7 +110,7 @@
   }
   facing = rot(V(0, 1, 0), yaw || 0)
   a.root.rotation.order = 'YXZ'
-  a.root.rotation.set(rad(pitch || 0), rad(yaw || 0), 0)
+  a.root.rotation.set(rad(pitch || 0), rad(yaw || 0), rad(roll || 0))
   a.root.updateMatrixWorld(true)
   a.root.position.add(V(x, y, z).sub(pos(a.bones.Hips)))
   a.root.updateMatrixWorld(true)
@@ -191,7 +192,7 @@
   const world = new THREE.Quaternion().setFromRotationMatrix(
    new THREE.Matrix4().makeBasis(across, along, normal).multiply(local.invert()))
   const wrist = contact.clone().addScaledVector(palm, -sink)
-   .sub(mid.position.clone().multiplyScalar(0.8).applyQuaternion(world))
+   .sub(mid.position.clone().multiplyScalar(0.86).applyQuaternion(world))
   a.solveTwoBoneIK(b[side + 'Arm'], fore, hand, a.lengths.lUpperArm, a.lengths.lForeArm, wrist, pole)
   rollUpperArm(a, side)
   const miss = pos(hand).distanceTo(wrist) * 1000
@@ -203,7 +204,69 @@
   a.applyWorldDelta(fore, new THREE.Quaternion().setFromAxisAngle(axis, wrapped * 0.55))
   hand.quaternion.copy(hand.parent.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(world))
   hand.updateMatrixWorld(true)
-  return { miss, palm }
+  // Where the bar now sits in the hand, even if the arm could not quite reach it.
+  return { miss, palm, centre: contact.clone().add(pos(hand).sub(wrist)) }
+ }
+ /* Close each finger round a bar: every bone turns until it lies against the bar's surface,
+    and the thumb comes round the other way to sit over the fingers.
+    The result only depends on the bar's thickness, so it is worked out once. */
+ const FINGERS = ['Index', 'Middle', 'Ring', 'Pinky']
+ const fingerBones = side => FINGERS.concat('Thumb').flatMap(f => [1, 2, 3].map(j => side + 'Hand' + f + j))
+ function closeOnBar(a, side, centre, across, along, palm, radius) {
+  const b = a.bones, key = side + Math.round(radius * 1000), store = a._grips || (a._grips = {})
+  if (!store[key]) {
+   const R = radius + 0.0085
+   for (const f of FINGERS) {
+    let last = 0
+    for (const [j, most] of [[1, 100], [2, 112], [3, 78]]) {
+     const bone = b[side + 'Hand' + f + j], tip = b[side + 'Hand' + f + (j + 1)]
+     const c = centre.clone().sub(pos(bone)), u = c.dot(along), v = c.dot(palm), D = Math.hypot(u, v)
+     let angle = Math.atan2(v, u) - Math.asin(Math.min(1, R / D))
+     while (angle < last - 1) angle += Math.PI * 2
+     angle = Math.max(last + rad(j === 1 ? 0 : 6), Math.min(last + rad(most), angle))
+     a.aimBoneToDir(bone, tip, along.clone().multiplyScalar(Math.cos(angle)).addScaledVector(palm, Math.sin(angle)))
+     last = angle
+    }
+   }
+   closeThumb(a, side, centre, across, along, palm, radius)
+   store[key] = Object.fromEntries(fingerBones(side).map(n => [n, b[n].quaternion.clone()]))
+  }
+  for (const n in store[key]) b[n].quaternion.copy(store[key][n])
+  b[side + 'Hand'].updateMatrixWorld(true)
+ }
+ function closeThumb(a, side, centre, across, along, palm, radius) {
+  const b = a.bones, T = [1, 2, 3, 4].map(j => b[side + 'HandThumb' + j])
+  const at = o => { const d = pos(o).sub(centre); return V(d.dot(across), d.dot(along), d.dot(palm)) }
+  const index = at(b[side + 'HandIndex2']).x, middle = at(b[side + 'HandMiddle2']).x
+  const out = radius + 0.026, goal = V(lerp(index, middle, 0.35), -0.42 * out, 0.9 * out)
+  const len = [0, 1, 2].map(i => at(T[i + 1]).distanceTo(at(T[i])))
+  const root = at(T[0]), rest = [0, 1, 2].map(i => at(T[i + 1]).sub(at(T[i])).normalize())
+  const clear = radius + 0.0125
+  const cost = d => {
+   const q = root.clone(); let e = 0
+   d.forEach((v, i) => {
+    for (const t of [0.5, 1]) {
+     const k = q.clone().addScaledVector(v, len[i] * t), gap = clear - Math.hypot(k.y, k.z)
+     if (gap > 0 && Math.abs(k.x) < 0.07) e += gap * gap * 9
+    }
+    q.addScaledVector(v, len[i])
+    const turn = i ? v.angleTo(d[i - 1]) : v.angleTo(rest[0]), most = [0.9, 0.95, 1.1][i]
+    e += 4e-6 * turn * turn + (turn > most ? (turn - most) ** 2 * 2e-3 : 0)
+   })
+   return e + q.distanceToSquared(goal)
+  }
+  const d = rest.map(v => v.clone()); let best = cost(d), step = 0.3
+  for (let k = 0; k < 90 && step > 0.004; k++) {
+   let better = false
+   for (let i = 0; i < 3; i++) for (const ax of [V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)]) for (const s of [step, -step]) {
+    const was = d.map(v => v.clone())
+    for (let n = i; n < 3; n++) d[n].applyAxisAngle(ax, s)
+    const now = cost(d)
+    if (now < best) { best = now; better = true } else was.forEach((v, n) => d[n].copy(v))
+   }
+   if (!better) step *= 0.6
+  }
+  d.forEach((v, i) => a.aimBoneToDir(T[i], T[i + 1], across.clone().multiplyScalar(v.x).addScaledVector(along, v.y).addScaledVector(palm, v.z)))
  }
  function curl(a, side, across, along, palm, amount) {
   const b = a.bones, flex = along.clone().cross(palm)
@@ -230,23 +293,26 @@
    if (!(grip.key in store)) store[grip.key] = across.dot(dir(thumb.x * s, thumb.y, thumb.z)) < 0 ? -1 : 1
    across.multiplyScalar(store[grip.key])
   }
-  const pole = shoulderAt(a, side).add(dir(elbow.x * s, elbow.y, elbow.z))
+  const pole = elbow.isVector3World ? elbow : shoulderAt(a, side).add(dir(elbow.x * s, elbow.y, elbow.z))
   const tip = cock ? dir(cock.x * s, cock.y, cock.z) : V(0, 0, 0)
   a.solveTwoBoneIK(b[side + 'Arm'], b[side + 'ForeArm'], b[side + 'Hand'], a.lengths.lUpperArm, a.lengths.lForeArm, grip.point, pole)
+  const R = radius != null ? radius : Math.min(0.024, Math.max(0.011, grip.radius || 0.014))
   let out, along
   for (let k = 0; k < 2; k++) {
    along = pos(b[side + 'Hand']).sub(pos(b[side + 'ForeArm'])).normalize().add(tip)
    along.addScaledVector(across, -along.dot(across)).normalize()
-   out = setHand(a, side, across, along, grip.point, pole, 0.016 + (radius == null ? 0.014 : radius))
+   out = setHand(a, side, across, along, grip.point, pole, 0.0135 + R)
   }
-  curl(a, side, across, along, out.palm, 1)
+  closeOnBar(a, side, out.centre, across, along, out.palm, R)
+  a._held = a._held || {}
+  a._held[side] = { at: out.centre, axis: across.clone(), along: along.clone(), palm: out.palm }
   return out.miss
  }
  /* Open hand resting on a surface. fingers and palm are world directions. */
  function rest(a, side, point, fingers, palm, elbow, amount) {
   const s = sgn(side), along = fingers.clone().addScaledVector(palm, -fingers.dot(palm)).normalize()
   const across = along.clone().cross(palm.clone().multiplyScalar(-s)).normalize()
-  const pole = shoulderAt(a, side).add(dir(elbow.x * s, elbow.y, elbow.z))
+  const pole = elbow.isVector3World ? elbow : shoulderAt(a, side).add(dir(elbow.x * s, elbow.y, elbow.z))
   const out = setHand(a, side, across, along, point, pole, 0.02)
   curl(a, side, across, along, out.palm, amount == null ? 0.12 : amount)
   return out.miss
@@ -360,7 +426,7 @@
    const hx = lerp(0.07, 0.25, st.u), hy = lerp(1.45, 1.56, st.u), hz = z - lerp(0.49, 0.17, st.u)
    const L = V(-hx, hy, hz), R = V(hx, hy, hz)
    const line = ropeTo(m, ctx, prof.hole, V(0, hy + 0.02, hz - lerp(0.19, 0.16, st.u)), L, R)
-   return worst(st, f.concat(bothHands(s => hold(a, s, { point: s === 'Left' ? L : R, axis: line[s] }, null, V(0.5, 0.06, 0.02)))))
+   return worst(st, f.concat(bothHands(s => hold(a, s, { point: s === 'Left' ? L : R, axis: line[s] }, null, V(0.5, 0.06, 0.02), V(0, 0.5, 2)))))
   },
 
   lat_pulldown_wide_grip(a, m, p) {
@@ -680,6 +746,7 @@
   }
  }
  global.GUIDE_POSES = POSES
+ global.GuideKit = { V, rad, lerp, ease, rot, pos, sgn, SIDES, body, spine, neck, shoulder, shoulderAt, foot, orientFoot, hold, rest, curl, facing: () => facing, meshBox }
  global.poseGuide = (id, rig, machine, phase, ctx) =>
-  POSES[id](rig, machine, ((phase % 1) + 1) % 1, ctx || {}, global.getGuideProfile(id) || {})
+  (POSES[id] || global.poseMove)(rig, machine, ((phase % 1) + 1) % 1, ctx || {}, global.getGuideProfile(id) || {}, id)
 })(typeof window !== 'undefined' ? window : globalThis)

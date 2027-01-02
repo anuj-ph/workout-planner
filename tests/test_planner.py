@@ -82,7 +82,12 @@ with sync_playwright() as p:
 
     # An exercise without a guide says so instead of showing the wrong one
     js("openExercise('Garden Walk')"); assert 'your own exercise' in page.locator('.ex-body').inner_text(); js("popModal()")
-    js("openExercise('Barbell Back Squat')"); assert 'no 3D guide' in page.locator('.ex-body').inner_text(); js("popModal()")
+    js("openExercise('Backstroke Swim')"); assert 'no 3D guide' in page.locator('.ex-body').inner_text(); js("popModal()")
+    # A listed exercise shows its movement, its steps and the muscles it works; a near match says so
+    js("openExercise('Barbell Back Squat')"); page.wait_for_function("activeThreeStage&&activeThreeStage._framePoints", timeout=60000)
+    how = page.locator('.ex-body').inner_text(); assert 'Quads' in how and 'barbell across your upper back' in how and 'closest movement' not in how; js("popModal()")
+    js("openExercise('BOSU Squat')"); assert 'closest movement' in page.locator('.ex-body').inner_text(); js("popModal()")
+    missing = js("LIBRARY.filter(x=>!x.guide).length"); assert missing < 50, missing
 
     # Backup round trip, then a backup from before weights, with older names
     js("units['garden walk']='min';persistAll()")
@@ -100,7 +105,7 @@ with sync_playwright() as p:
     js("t=>{localStorage.clear();const d=JSON.parse(t).data;localStorage.plans=JSON.stringify(d.plans);localStorage.favourites=JSON.stringify(d.favourites)}", old)
     page.reload(); assert js("plans['2025-12-31'].items[1].name") == 'Smith Machine Bench Press' and js("count(plans['2025-12-31'])") == 3
     js("plans['2025-12-31'].items.push(exercise('Bench Press'));persistAll()"); page.reload()
-    assert js("plans['2025-12-31'].items[2].name") == 'Bench Press' and js("findExercise('Bench Press')") is None
+    assert js("plans['2025-12-31'].items[2].name") == 'Bench Press' and js("findExercise('Bench Press').id").startswith('press|')
 
     # Every exercise on his list can be found by name, and no guide or name is lost
     import csv, re
@@ -110,15 +115,17 @@ with sync_playwright() as p:
     assert not lost, lost
     assert js("LIBRARY.every(x=>findEntry(x.name)===x&&MUSCLE_GROUPS.includes(x.group)&&UNIT_LABEL[x.unit])")
 
+    have = {f.stem for f in (ASSETS / 'thumbs').glob('*.webp')}; gone = [n for n in js("[...new Set(LIBRARY.map(thumbName))].filter(Boolean)") if n not in have]
+    assert not gone, gone
+
     # Library search and filters
     js("go('favourites');favTab='all';render()")
-    assert page.locator('.az-letter').first.inner_text() == 'Shown in 3D'
+    assert page.locator('.az-letter').first.inner_text() == '0–9'
     page.fill('#libSearch', 'pushup'); assert 'Push-Up' in page.locator('.az-title').first.inner_text()
     page.fill('#libSearch', 'squat barbell'); assert page.locator('.az-row').count() >= 10
     page.fill('#libSearch', 'hip adductor machine'); assert page.locator('.az-title').count() >= 1
-    page.click('#libClear'); page.locator('#libMuscle button', has_text='3D guides').click()
-    assert page.locator('.az-row').count() == 30
-    page.locator('#libKit button', has_text='Cable').click(); assert 5 <= page.locator('.az-row').count() <= 9
+    page.click('#libClear'); page.locator('#libMuscle button', has_text='Neck').click(); neck = page.locator('.az-row').count()
+    page.locator('#libKit button', has_text='Band').click(); assert neck >= 10 and page.locator('.az-row').count() < neck
     js("go('history')"); assert 'Old' in page.locator('.card').first.inner_text()
     assert js("[...document.images].every(i=>!i.complete||i.naturalWidth>0)")
     for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history'):

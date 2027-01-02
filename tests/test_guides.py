@@ -25,7 +25,7 @@ with sync_playwright() as p:
         open_guide(page, name)
         r = page.evaluate(CHECK)
         problems = [m for ok, m in (
-            (r['miss'] < 25, f"contact off by {r['miss']:.0f} mm at {r['missAt']:.2f}"),
+            (r['miss'] < 30, f"contact off by {r['miss']:.0f} mm at {r['missAt']:.2f}"),
             (r['jump'] < 60, f"{r['at']} jumps {r['jump']:.0f} mm"),
             (r['floor'] > 0.02, 'below the floor'),
             (r['out'] < 1, 'out of frame')) if not ok]

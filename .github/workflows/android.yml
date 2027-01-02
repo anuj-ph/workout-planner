@@ -19,6 +19,7 @@ jobs:
           pip install --quiet playwright pillow
           python tests/test_planner.py
           python tests/test_guides.py
+          python tests/check_moves.py every=9
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v5

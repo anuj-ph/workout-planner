@@ -368,9 +368,9 @@ function drawInstructions(body,name,entry,opts){
  const info=(k,v)=>v?'<h3>'+k+'</h3><p>'+escapeText(v)+'</p>':''
  const text=document.createElement('div')
  text.className='ex-text'
- const facts=info('Equipment',entry&&entry.equipment)+info('Works',entry&&entry.muscle)
+ const facts=info('Equipment',entry&&entry.equipment)+info('Works',entry&&(guide&&guide.gear.kind==='move'?[...new Set([...guide.primary,...guide.secondary].map(m=>MUSCLE_NAMES[m]))].filter(Boolean).join(', '):entry.muscle))
  if(guide){
-  text.innerHTML=facts+'<h3>Instructions</h3>'+guide.steps.map(([t,d])=>'<p><strong>'+escapeText(t)+':</strong> '+escapeText(d)+'</p>').join('')
+  text.innerHTML=(guide.near?'<p class="near-note">This shows the closest movement we have. Your version may use different equipment or a different position.</p>':'')+facts+'<h3>Instructions</h3>'+guide.steps.map(([t,d])=>'<p><strong>'+escapeText(t)+':</strong> '+escapeText(d)+'</p>').join('')
   const stage=document.createElement('div')
   body.append(stage,text)
   return mountGuide(stage,guide,opts)
