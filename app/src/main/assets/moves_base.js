@@ -101,7 +101,8 @@
  global.MOVE_FAMILIES = F
  global.MoveBase = { F, clone, mirror, put, both, feet, S0, HANG, ONHIP, stand, KNEEL, SQ, P3, lift, lower, altern, hold, reachHold, path, cycle, POST, post, HOLD, withHold, holdGear, START, oneArm, isBar, loadGear, pull, underfoot, twoPosts, kit, word, handsAt, palms, squatAt }
  global.makeMove = id => {
-  const cut = id.indexOf('|'), m = F[id.slice(0, cut)](JSON.parse(id.slice(cut + 1)))
+  const cut = id.indexOf('|'), opts = JSON.parse(id.slice(cut + 1)), m = F[id.slice(0, cut)](opts)
+  if (opts.rails && m.gear.some(g => g.t === 'barbell')) m.gear = [...m.gear, { t: 'rails' }]
   m.cam = m.cam || [0.7, 0.16]; m.sec = m.sec || 4.8; m.secd = (m.secd || []).filter(x => !m.pri.includes(x))
   m.phaseAt = p => { let i = 0; m.phases.forEach(([t], n) => { if (p >= t) i = n }); return i }
   return m

@@ -33,6 +33,7 @@
   const flipFoot = l => { if (l && l.f) l.f[0] = -l.f[0]; return l }
   ;[o.L, o.R] = [flipFoot(o.R), flipFoot(o.L)]
   ;[o.l, o.r] = [o.r, o.l]
+  if (o.pin) { const fx = v => v && [-v[0], v[1], v[2]]; [o.pin.l, o.pin.r] = [fx(o.pin.r), fx(o.pin.l)] }
   for (const k of ['l', 'r']) if (o[k] && o[k].ref === 'world' && o[k].at) o[k].at[0] = -o[k].at[0]
   o.hip[0] = -o.hip[0]; o.yaw = -(o.yaw || 0); o.roll = -(o.roll || 0)
   if (o.sp) { o.sp[1] = -o.sp[1]; o.sp[2] = -o.sp[2] }
@@ -51,6 +52,16 @@
   const d = leg.hl > 0 ? 0.115 : -0.055, ankle = V(0, 0, d).addScaledVector(up, 0.072).addScaledVector(toe, -d)
   for (const v of [toe, up, ankle]) v.applyQuaternion(turn).applyQuaternion(F)
   return { toe, up, ankle: ankle.add(V(...leg.f)) }
+ }
+ /* Keep a free leg out of the floor: raise the ankle just enough, bending the knee the way it already points. */
+ function floorLeg(a, side) {
+  const b = a.bones, v = new THREE.Vector3(), y = n => b[side + n].getWorldPosition(v).y
+  const deep = Math.max(0.018 - y('ToeBase'), 0.045 - y('Foot')); if (deep <= 0) return
+  const foot = b[side + 'Foot'], q = foot.getWorldQuaternion(new THREE.Quaternion()), at = foot.getWorldPosition(new THREE.Vector3()); at.y += deep
+  const hip = b[side + 'UpLeg'].getWorldPosition(new THREE.Vector3()), knee = b[side + 'Leg'].getWorldPosition(new THREE.Vector3())
+  const pole = knee.clone().add(knee.clone().sub(hip.clone().add(at).multiplyScalar(0.5)).multiplyScalar(4)).add(new THREE.Vector3(0, 0.1, 0))
+  a.solveTwoBoneIK(b[side + 'UpLeg'], b[side + 'Leg'], foot, a.lengths.lThigh, a.lengths.lShin, at, pole)
+  foot.quaternion.copy(b[side + 'Leg'].getWorldQuaternion(new THREE.Quaternion()).invert().multiply(q)); foot.updateMatrixWorld(true)
  }
  function applyLeg(a, side, leg, kit) {
   const { V, rad, sgn } = kit, s = sgn(side), b = a.bones
@@ -133,6 +144,8 @@
    SIDES.forEach((s, i) => { const v = (i ? S.shr : S.shl) || S.sh; if (v) kit.shoulder(a, s, v[0], v[1]) })
   }
   place()
+  // Propped on one elbow: lift or lower the body until the upper arm stands on the floor.
+  if (S.prop) { hip[1] += S.prop * (a.lengths.lUpperArm + 0.05 - kit.shoulderAt(a, 'Right').y); place() }
   const arms = { Left: S.l, Right: S.r }
   // Hands fixed to something solid: move the body so they land there.
   if (S.pin) {
@@ -149,7 +162,7 @@
      // Turn about the hands until the legs are straight down to the feet.
      const ankle = S.L.f ? footPlan('Left', S.L, kit).ankle : S.R.f ? footPlan('Right', S.R, kit).ankle : V(...S.pin.feet), hand = S.pin.l || S.pin.r
      const ry = hip[1] - hand[1], rz = hip[2] - hand[2], want = S.pin.leg || 0.855
-     const gap = d => { const c = Math.cos(d), q = Math.sin(d); return Math.hypot(hand[1] + ry * c - rz * q - ankle.y, hand[2] + ry * q + rz * c - ankle.z) - want }
+     const gap = d => { if (S.pin.knee) return hand[1] + ry * Math.cos(d) - rz * Math.sin(d) - S.pin.knee * Math.cos(kit.rad(pitch) + d) - 0.06; const c = Math.cos(d), q = Math.sin(d); return Math.hypot(hand[1] + ry * c - rz * q - ankle.y, hand[2] + ry * q + rz * c - ankle.z) - want }
      let best = 0, score = 9
      for (let d = -45; d <= 45; d += 0.5) { const e = Math.abs(gap(kit.rad(d))) + Math.abs(d) * 0.0004; if (e < score) { score = e; best = d } }
      pitch += best
@@ -159,6 +172,7 @@
   }
   const miss = []
   miss.push(applyLeg(a, 'Left', S.L, kit), applyLeg(a, 'Right', S.R, kit))
+  SIDES.forEach((s, i) => { if (!(i ? S.R : S.L).f) floorLeg(a, s) })
   const Qt = chestFrame(a), held = {}
   a._held = {}
   SIDES.forEach((s, i) => {
@@ -166,6 +180,8 @@
    if (!arm) return
    const plan = armPlan(a, s, arm, kit, Qt), pinned = S.pin && (i ? S.pin.r : S.pin.l)
    if (pinned) { const w = i ? S.pin.rw : S.pin.lw; if (w === undefined) plan.at.set(...pinned); else plan.at.lerp(V(...pinned), w) }
+   // A hand travelling to or from the floor lifts on the way instead of sweeping through it.
+   if (arm.from) { const low = Math.max(0, 1 - plan.at.y / 0.3); plan.at.y = Math.max(0.03, plan.at.y + 0.16 * low * Math.sin(Math.PI * arm.t)) }
    if (arm.from) arm = { ...(arm.t < 0.5 ? arm.from : arm.to), soft: 1 }
    if (arm.open) {
     const palm = plan.w(arm.open, arm.ow ? kit.facing() : null).normalize(), fingers = plan.w(arm.d || [0, 0, 1], arm.ow ? kit.facing() : null)
@@ -230,6 +246,16 @@
   /* Loads in the hands */
   barbell: (P, o) => { const g = P.gym(() => GYM3D.buildLoadedBarbell(o.plates || [15])); centre(g, 'x'); return f => bar(g, f) },
   emptybar: (P, o) => { const g = P.gym(() => GYM3D.build('olympic-barbell', { detail: 'low' })); centre(g, 'all'); return f => bar(g, f) },
+  /* Smith machine: fixed uprights with a carriage that slides with the bar. */
+  rails: P => {
+   const posts = [-1, 1].flatMap(s => { const r = P.rod(0.016, 2.25, 'steel'); r.position.set(s * 0.58, 1.13, 0); return [r, P.box(0.07, 2.3, 0.07, 'dark', s * 0.58, 1.15, 0), P.box(0.08, 0.06, 1.1, 'dark', s * 0.58, 0.03, 0)] })
+   const top = P.box(1.24, 0.07, 0.07, 'dark', 0, 2.3, 0), cars = [-1, 1].map(s => [P.box(0.06, 0.13, 0.075, 'grey', s * 0.58, 1, 0), P.box(0.03, 0.045, 1, 'grey', s * 0.58, 1, 0)])
+   let z0 = null
+   return f => {
+    const m = mid(f.held); if (z0 === null) { z0 = m.z - 0.1; posts.forEach((o, i) => { o.position.z = z0 - (i % 3 === 1 ? 0.07 : 0) }); top.position.z = z0 - 0.07 }
+    cars.forEach(([c, arm]) => { c.position.y = m.y; c.position.z = z0; arm.position.y = m.y; arm.position.z = (z0 + m.z) / 2; arm.scale.z = Math.abs(m.z - z0) + 0.03 })
+   }
+  },
   ezbar: (P) => { const g = P.gym(() => GYM3D.buildLoadedEzBar()); centre(g, 'x'); return f => bar(g, f) },
   shortbar: (P, o) => { const g = new THREE.Group(); P.group.add(g); const r = P.rod(0.0145, o.len || 0.5, 'steel', g); r.rotation.z = Math.PI / 2; return f => bar(g, f) },
   dowel: (P, o) => { const g = new THREE.Group(); P.group.add(g); const r = P.rod(0.0145, o.len || 1.3, o.kind || 'wood', g); r.rotation.z = Math.PI / 2; return f => bar(g, f) },
