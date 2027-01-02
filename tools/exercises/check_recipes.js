@@ -4,7 +4,7 @@ global.window = globalThis
 ;(0, eval)(['exercises.js', 'library.js'].map(f => fs.readFileSync(A + f, 'utf8')).join('\n').replace(/^const /gm, 'var '))
 ;(0, eval)(fs.readFileSync(A + 'recipes.js', 'utf8'))
 const by = {}, none = []; let near = 0
-LIBRARY.filter(x => !x.guide).forEach(x => { const r = recipeFor(x); if (!r) none.push(x.name); else { near += r.near; (by[r.id] = by[r.id] || []).push(x.name + (r.near ? ' ~' : '')) } })
+LIBRARY.filter(x => !x.own).forEach(x => { const r = recipeFor(x); if (!r) none.push(x.name); else { near += r.near; (by[r.id] = by[r.id] || []).push(x.name + (r.near ? ' ~' : '')) } })
 const ids = Object.keys(by).sort()
 if (process.argv.includes('-i')) process.stdout.write(JSON.stringify(ids.filter(i => i.includes('|')).map(i => [i, by[i]])))
 else {

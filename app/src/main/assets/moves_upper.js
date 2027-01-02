@@ -221,7 +221,7 @@
  }
 
  F.invrow = o => {
-  const H = o.trx ? 1.0 : 0.95, w = o.trx ? 0.18 : 0.3, g = o.grip === 'under' ? [1, 0, 0] : o.trx ? [0, 1, 0] : [-1, 0, 0], legs = feet(0.1, 0.86, 6, { hl: -58, k: [0.02, 0.5, 0.1] })
+  const H = o.trx ? 1.0 : 0.95, w = o.trx ? 0.18 : 0.3, g = o.grip === 'under' ? [1, 0, 0] : o.trx ? [0, 1, 0] : [-1, 0, 0], legs = feet(0.1, o.trx ? 0.8 : 0.86, 6, { hl: -58, k: [0.02, 0.5, 0.1] })
   const A = put(S0, { hip: [0, 0.4, 0.45], pitch: -72, nk: [6, 0, 0], ...legs, ...both({ at: [w, -0.28, 0.43], e: [0.4, -0.3, 0], g }), pin: { l: [w, H, 0], r: [-w, H, 0], feet: [0, 0, 0], free: 1 }, sh: [8, 0] }), B = put(A, { pitch: -56, ...both({ at: [w, -0.2, 0.15], e: [0.25, -0.3, -0.5], g }), sh: [-12, 0] })
   return { ...lift(A, B, ['Pull up', 'Squeeze', 'Lower slowly']), gear: [o.trx ? { t: 'lines', from: [[0.05, 2.3, 0], [-0.05, 2.3, 0]], handle: 'D', kind: 'rubber', r: 0.007 } : { t: 'pullupbar', h: H }], cam: [1.2, 0.14], how: [['Set up', 'Hang under ' + (o.trx ? 'the straps' : 'a bar at about waist height') + ' with your body in a straight line and your heels on the floor.'], ['Pull', 'Bring your chest to your hands, squeezing your shoulder blades together.'], ['Lower', 'Straighten your arms slowly. Keep your hips from sagging.']], pri: ['upper_back', 'lats'], secd: ['biceps', 'shoulders'] }
  }
@@ -232,6 +232,10 @@
  Object.assign(global.MoveBase, { plank, PALM })
 
  F.pushup = o => { // w, up (hands raised), feetUp, knees, grip bar/para, pike, style, trx, load, leg
+  if (o.wall) {
+   const w = o.w || 0.25, S = (d, y, p, e) => put(global.MoveBase.stand(0.1), { hip: [0, 0.9, 0], pitch: p, nk: [-6, 0, 0], ...feet(0.1, -0.35, 4, { hl: 6, k: [0.02, 0, 0.4] }), pin: { l: [w, 1.3, 0.5], r: [-w, 1.3, 0.5], feet: [0, 0, 0] }, ...both({ at: [w, y, d], e, open: [0, 0, 1], ow: 1, d: [0, 1, 0], cl: 0.06 }) }), A = S(0.52, 0.07, 14, [0.35, -0.4, -0.1]), B = S(0.24, 0.17, 29, [0.4, -0.35, -0.3]), sc = o.style === 'scap'
+   return { ...(sc ? lower(put(A, { sh: [14, 0] }), put(A, { sh: [-12, 0] }), ['Sink between your shoulders', 'Pause', 'Push away']) : lower(A, B, ['Lower', 'Pause', 'Push back'])), gear: [{ t: 'wall', z: 0.52 }], cam: [1.9, 0.12], how: [['Set up', 'Stand an arm’s length from a wall with your palms flat on it at chest height.'], ['Lower', sc ? 'Keep your elbows straight and let your chest sink towards the wall.' : 'Bend your elbows and bring your chest towards the wall with your body straight.'], ['Push', sc ? 'Push the wall away and spread your shoulder blades.' : 'Push back until your arms are straight.']], pri: ['chest'], secd: ['triceps', 'shoulders'] }
+  }
   const w = o.w || 0.27, hy = o.up || 0.02, fy = o.feetUp || 0, H = (y, z, e) => o.grip ? { at: [w, y, z], e, g: o.grip === 'bar' ? [-1, 0, 0] : [0, 1, 0] } : PALM(y, z, e, [o.diamond ? -0.6 : 0, 0, 1])
   const A = put(plank({ w, hy, fy }), both(H(o.pike ? 0.52 : -0.06, o.pike ? 0.1 : 0.53, [0.4, -0.3, 0]))), B = put(A, { ...both(H(o.pike ? 0.2 : fy ? 0.0 : -0.13, o.pike ? 0.12 : 0.2, [w < 0.2 ? 0.1 : 0.35, -0.45, -0.3])), sh: [-2, 0] })
   for (const S of [A, B]) {
@@ -263,7 +267,7 @@
   if (o.bench) {
    const legs = o.feetUp ? feet(0.1, 1.05, 4, { hl: -60, k: [0.02, 0.5, 0.1] }) : o.bent ? feet(0.14, 0.6, 6) : feet(0.12, 0.92, 4, { hl: -50, k: [0.02, 0.5, 0.1] }); if (o.feetUp) legs.L.f[1] = legs.R.f[1] = 0.42
    const S = (y, z, e) => put(S0, { hip: [0, 0.5, 0.16], pitch: -4, ...legs, pin: { l: [0.24, 0.44, 0], r: [-0.24, 0.44, 0], free: 1 }, ...both({ at: [0.24, y, z], e, open: [0, -1, 0], d: [0, 0, 1], cl: 0.2, soft: 1 }) })
-   return { ...lower(S(-0.5, -0.16, [0.1, 0, -0.5]), S(-0.24, -0.2, [0.06, 0.05, -0.6]), ['Lower', 'Pause', 'Push up']), gear: [{ t: 'box', w: 1.1, h: 0.42, d: 0.3, z: -0.08, kind: 'pad' }, ...(o.feetUp ? [{ t: 'box', w: 0.8, h: 0.42, d: 0.3, z: 1.05, kind: 'pad' }] : [])], cam: [1.1, 0.16], how: [['Set up', 'Sit on the edge of a bench, hands beside your hips, then slide your hips off the front.'], ['Lower', 'Bend your elbows straight back until your upper arms are close to level.'], ['Push', 'Push up until your arms are straight. Stop if the front of your shoulders hurts.']], pri: ['triceps'], secd: ['chest', 'shoulders'] }
+   return { ...lower(S(-0.5, -0.16, [0.1, 0, -0.5]), S(-0.24, -0.2, [0.06, 0.05, -0.6]), ['Lower', 'Pause', 'Push up']), gear: [...(o.load ? [{ t: 'lapweight', thigh: 1 }] : []), { t: 'box', w: 1.1, h: 0.42, d: 0.3, z: -0.08, kind: 'pad' }, ...(o.feetUp ? [{ t: 'box', w: 0.8, h: 0.42, d: 0.3, z: 1.05, kind: 'pad' }] : [])], cam: [1.1, 0.16], how: [['Set up', 'Sit on the edge of a bench, hands beside your hips, then slide your hips off the front.'], ['Lower', 'Bend your elbows straight back until your upper arms are close to level.'], ['Push', 'Push up until your arms are straight. Stop if the front of your shoulders hurts.']], pri: ['triceps'], secd: ['chest', 'shoulders'] }
   }
   const x = o.rings ? 0.26 : 0.29, h = 1.18, arm = (y, z, e) => both({ at: [x, y, z], e, g: [0, 0, 1], rad: 0.018 }), leg = b => ({ a: [10, 0, b], ref: 'world', pt: 30 })
   const A = put(S0, { hip: [0, 1.25, 0], pitch: 8, L: leg(70), R: leg(76), pin: { l: [x, h, 0], r: [-x, h, 0] }, ...arm(-0.53, 0.06, [0.1, 0, -0.5]), sh: [0, -4] }), B = put(A, { pitch: 26, nk: [-10, 0, 0], ...arm(-0.24, 0.07, [0.12, 0, -0.6]), sh: [0, 8] })

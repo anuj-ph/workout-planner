@@ -1,4 +1,4 @@
-/* The 30 guided exercises: names, muscles, steps, and the machine each guide builds.
+/* The 30 exercises with a guide of their own: names, muscles, steps, and the machine each guide builds.
    Poses live in guide_poses.js under the same id. */
 const CATALOG=[
  {"id": "seated_chest_press_machine", "name": "Machine Chest Press", "tab": "Strength", "group": "Chest", "muscle": "Chest, Anterior Delts, Triceps", "primary": ["chest"], "secondary": ["shoulders", "triceps"], "equipment": "Seated Chest Press Machine", "aliases": ["Leverage Chest Press", "Seated Chest Press Machine", "Chest Press Machine"], "seconds": 4.8, "phases": ["Press forward", "Squeeze", "Return slowly"], "gear": {"kind": "glb", "path": "3d/machines/chest-press.glb", "clip": "Presses"}, "steps": [["Set up", "Adjust seat height so handles align with mid-chest. Plant both feet flat and rest head and upper back against the pad."], ["Move", "Press both handles forward smoothly until elbows are softly extended, pause briefly, then return under control."], ["Breathe", "Exhale steadily as you press forward; inhale smoothly as the handles return."], ["Avoid", "Do not lock out elbows aggressively, shrug shoulders toward ears, or lift upper back off the pad."]]},
@@ -35,27 +35,45 @@ const CATALOG=[
 /* Names the guides had before version 0.54, for saved workouts and older backups. */
 const RENAMED={"Chest Press": "Machine Chest Press", "Incline Chest Press": "Incline Machine Chest Press", "Cable Fly": "Cable Standing Chest Fly", "Overhead Press": "Machine Shoulder Press", "Lateral Raise": "Single-Arm Cable Lateral Raise", "Face Pull": "Cable Rope Face Pull", "Lat Pulldown": "Wide-Grip Lat Pulldown", "Seated Row": "Seated Machine Row", "T-Bar Row": "Landmine T-Bar Row", "Biceps Curl": "Machine Biceps Curl", "Triceps Extension": "Machine Triceps Extension", "Triceps Pushdown": "Cable Rope Pushdown", "Bench Press": "Smith Machine Bench Press", "Leg Extension": "Machine Leg Extension", "Ab Crunch": "Machine Ab Crunch", "Seated Hamstring Stretch": "Seated Floor Hamstring Stretch", "Calf Stretch (Wall)": "Calf Stretch Hands Against Wall", "Chest Stretch (Wall)": "Wall Chest Stretch", "Triceps Stretch": "Overhead Triceps Stretch", "Side Neck Stretch": "Neck Side Stretch", "Elliptical": "Elliptical Trainer", "Treadmill Walk": "Treadmill Walking"}
 
-/* Every exercise: the guided ones, then the rest of the list from exercises.js. */
-const LIBRARY=CATALOG.map(x=>({name:x.name,group:x.group,equipment:x.equipment,muscle:x.muscle,aliases:x.aliases,guide:x,
+const MUSCLE_NAMES={chest:'Chest',shoulders:'Shoulders',triceps:'Triceps',biceps:'Biceps',forearm_flexors:'Forearms',forearm_extensors:'Forearms',lats:'Lats',upper_back:'Upper back',lower_back:'Lower back',traps:'Traps',rotator_cuff:'Rotator cuff',quads:'Quads',hamstrings:'Hamstrings',glutes:'Glutes',calves:'Calves',tibialis:'Shins',hip_flexors:'Hip flexors',hip_abductors:'Outer hips',adductors:'Inner thighs',abs:'Abs',obliques:'Obliques',deep_core:'Deep core',neck:'Neck'}
+/* The demonstration for a listed exercise, found from its name. near = the closest movement, not an exact match. */
+function guideFor(x){
+ const r=recipeFor(x);if(!r)return null
+ const own=CATALOG.find(c=>c.id===r.id),g=own?{...own,name:x.name}:moveSpec(r.id,x.name)
+ g.near=r.near
+ return g
+}
+/* Every exercise: the 30 above, then the rest of the list from exercises.js. */
+const LIBRARY=CATALOG.map(x=>({name:x.name,group:x.group,equipment:x.equipment,muscle:x.muscle,aliases:x.aliases,guide:x,own:true,
  unit:x.tab==='Cardio'?'min':(x.tab==='Stretches'?'sec':'reps')}))
 LIST_RAW.split('\n').forEach(line=>{
  const [name,g,e,u,...aliases]=line.split('|')
- LIBRARY.push({name,group:LIST_GROUPS[g],equipment:LIST_EQUIPMENT[e],muscle:LIST_GROUPS[g],aliases,guide:null,unit:LIST_UNITS[u]})
+ LIBRARY.push({name,group:LIST_GROUPS[g],equipment:LIST_EQUIPMENT[e],muscle:LIST_GROUPS[g],aliases,unit:LIST_UNITS[u],
+  get guide(){return this._guide===undefined?(this._guide=guideFor(this)):this._guide}})
 })
 const squash=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')
 const LIBRARY_BY_NAME=new Map()
-LIBRARY.forEach(x=>[...x.aliases,x.guide&&x.guide.id].filter(Boolean).forEach(n=>LIBRARY_BY_NAME.set(squash(n),x)))
+LIBRARY.forEach(x=>[...x.aliases,x.own&&x.guide.id].filter(Boolean).forEach(n=>LIBRARY_BY_NAME.set(squash(n),x)))
 LIBRARY.forEach(x=>LIBRARY_BY_NAME.set(squash(x.name),x))
 /* Which equipment filter a guided exercise belongs under. */
 const KIT=[[/cable/i,'Cable'],[/smith/i,'Smith machine'],[/landmine/i,'Landmine'],[/wall|mat|^bodyweight/i,''],[/./,'Machine']]
 LIBRARY.forEach(x=>{
- x.kit=x.guide?KIT.find(k=>k[0].test(x.equipment))[1]:x.equipment
+ x.kit=x.own?KIT.find(k=>k[0].test(x.equipment))[1]:x.equipment
  const words=[x.name,...x.aliases,x.muscle,x.group,x.equipment].join(' ').toLowerCase()
  x.hay=words+' '+words.replace(/-/g,'')+' '+words.replace(/-/g,' ')
 })
+LIBRARY.slice().sort((a,b)=>/^[a-z]/i.test(a.name)-/^[a-z]/i.test(b.name)||a.name.localeCompare(b.name)).forEach((x,i)=>{x.sort=i})
 const MUSCLE_GROUPS=['Chest','Back','Shoulders','Biceps','Triceps','Forearms','Legs & Glutes','Calves & Shins','Abs & Core','Full Body','Cardio','Stretches','Neck','Other']
 const EQUIPMENT_TYPES=LIST_EQUIPMENT.filter(Boolean)
 /* The library entry for a typed or saved name, or null for his own exercise. */
 function findEntry(name){return LIBRARY_BY_NAME.get(squash(name))||null}
+/* Name of the small picture for an exercise. Exercises shown by the same movement share one. */
+function thumbName(x){
+ const r=x.own?x.guide:recipeFor(x)
+ if(!r)return null
+ if(!r.id.includes('|'))return r.id
+ let h=2166136261;for(const c of r.id)h=Math.imul(h^c.charCodeAt(0),16777619)
+ return 'm'+(h>>>0).toString(36)
+}
 /* Its 3D guide, if it has one. */
 function findExercise(name){const x=findEntry(name);return x&&x.guide}

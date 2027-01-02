@@ -252,7 +252,7 @@
    const top = P.box(1.24, 0.07, 0.07, 'dark', 0, 2.3, 0), cars = [-1, 1].map(s => [P.box(0.06, 0.13, 0.075, 'grey', s * 0.58, 1, 0), P.box(0.03, 0.045, 1, 'grey', s * 0.58, 1, 0)])
    let z0 = null
    return f => {
-    const m = mid(f.held); if (z0 === null) { z0 = m.z - 0.1; posts.forEach((o, i) => { o.position.z = z0 - (i % 3 === 1 ? 0.07 : 0) }); top.position.z = z0 - 0.07 }
+    const m = f.one ? f.held.Left.at : mid(f.held); if (z0 === null) { z0 = m.z - 0.1; posts.forEach((o, i) => { o.position.z = z0 - (i % 3 === 1 ? 0.07 : 0) }); top.position.z = z0 - 0.07 }
     cars.forEach(([c, arm]) => { c.position.y = m.y; c.position.z = z0; arm.position.y = m.y; arm.position.z = (z0 + m.z) / 2; arm.scale.z = Math.abs(m.z - z0) + 0.03 })
    }
   },
@@ -371,7 +371,7 @@
   matx: P => { const m = P.box(1.85, 0.02, 0.66, 'dark', 0, 0.006, 0); return null },
   beltplate: P => { const g = P.gym(() => GYM3D.buildSinglePlate()), l = P.line(0.006, 'steel'); return f => { const h = f.a.bones.Hips.getWorldPosition(V3(0, 0, 0)).add(f.w([0, -0.05, 0.13])), b = h.clone().add(V3(0, -0.32, 0.03)); g.scale.setScalar(0.7); g.position.copy(b).add(V3(0, -0.3, 0)); between(l, h, b) } },
   backplate: P => { const g = P.gym(() => GYM3D.buildSinglePlate()); return f => { const b = f.a.bones.Spine2.getWorldPosition(V3(0, 0, 0)).add(f.w([0, 0.1, -0.15])); basis(g, f.w([1, 0, 0]), f.w([0, 1, 0])); g.position.copy(b).add(f.w([0, -0.225, 0])) } },
-  lapweight: P => { const g = P.gym(() => GYM3D.buildSingleDumbbell()); g.scale.setScalar(1.2); return f => { const q = f.a.root.quaternion, h = f.a.bones.Hips.getWorldPosition(V3(0, 0, 0)).add(V3(0, 0.02, 0.2).applyQuaternion(q)); g.position.copy(h); basis(g, V3(1, 0, 0).applyQuaternion(q), V3(0, 0, 1).applyQuaternion(q)) } },
+  lapweight: (P, o) => { const g = P.gym(() => GYM3D.buildSingleDumbbell()); g.scale.setScalar(1.2); return f => { if (o.thigh) { const n = ['LeftUpLeg', 'LeftLeg', 'RightUpLeg', 'RightLeg'].map(k => f.a.bones[k].getWorldPosition(V3(0, 0, 0))); g.position.copy(n[0]).add(n[1]).add(n[2]).add(n[3]).multiplyScalar(0.25); g.position.y += 0.14; return } const q = f.a.root.quaternion, h = f.a.bones.Hips.getWorldPosition(V3(0, 0, 0)).add(V3(0, 0.02, 0.2).applyQuaternion(q)); g.position.copy(h); basis(g, V3(1, 0, 0).applyQuaternion(q), V3(0, 0, 1).applyQuaternion(q)) } },
   kneepads: (P, o) => { const L = ['Left', 'Right'].map(s => [s, P.box(0.05, 0.16, 0.2, 'pad', 0, 0, 0)]), R = ['Left', 'Right'].map(() => P.line(0.02, 'steel')); return f => L.forEach(([s, g], i) => { const k = f.a.bones[s + 'Leg'].getWorldPosition(V3(0, 0, 0)), x = (s === 'Left' ? 1 : -1) * (o.inner ? -0.085 : 0.095); g.position.copy(k).add(V3(x, 0, -0.05)); between(R[i], g.position, V3(s === 'Left' ? 0.12 : -0.12, 0.2, 0.1)) }) },
   captain: P => { P.box(0.36, 0.75, 0.07, 'pad', 0, 1.42, -0.2); for (const x of [-0.27, 0.27]) { P.box(0.1, 0.05, 0.42, 'pad', x, 1.16, 0.03); P.box(0.06, 1.2, 0.06, 'dark', x, 0.6, -0.24); P.box(0.06, 0.05, 1.0, 'dark', x, 0.025, 0); const h = P.rod(0.0145, 0.16, 'rubber'); h.position.set(x, 1.27, 0.2) } return null },
   romanchair: P => { const g = P.box(0.42, 0.24, 0.09, 'pad', 0, 0.83, 0.12); g.rotation.x = 0.72; P.box(0.07, 0.8, 0.07, 'steel', 0, 0.4, 0.16); for (const x of [-0.15, 0.15]) { const k = P.rod(0.045, 0.16, 'pad'); k.rotation.z = Math.PI / 2; k.position.set(x, 0.42, -0.72) } P.box(0.07, 0.07, 1.2, 'steel', 0, 0.05, -0.35); P.box(0.07, 0.4, 0.07, 'steel', 0, 0.22, -0.76); const t = P.box(0.5, 0.03, 0.3, 'dark', 0, 0.24, -0.72); t.rotation.x = 0.75; return null },
@@ -392,7 +392,7 @@
   g.traverse(m => { if (m.isMesh && (how === 'all' ? /^sleeve-left collar/ : /^plate-/).test(m.name)) b.expandByObject(m) })
   const c = b.getCenter(V3(0, 0, 0)); g.children.forEach(o => { o.position.y -= c.y; o.position.z -= c.z })
  }
- function bar(g, f) { const L = f.held.Left, R = f.held.Right; if (!L || !R) return; g.position.copy(mid(f.held)); basis(g, L.at.clone().sub(R.at), V3(0, 1, 0)) }
+ function bar(g, f) { if (f.one) { const H = f.held.Left; if (H) { g.position.copy(H.at); basis(g, H.axis, V3(0, 1, 0)) } return } const L = f.held.Left, R = f.held.Right; if (!L || !R) return; g.position.copy(mid(f.held)); basis(g, L.at.clone().sub(R.at), V3(0, 1, 0)) }
 
  /* ---------- Playing a move ---------- */
  const moves = {}
@@ -404,13 +404,14 @@
   let i = 0
   while (i < k.length - 2 && p >= k[i + 1][0]) i++
   let [t0, A] = k[i], [t1, B] = k[i + 1]
+  if (a && A.pin && B.pin && !A.pin.feet !== !B.pin.feet) { A = unpin(A, a); B = unpin(B, a) }
   if (a && !A.pin !== !B.pin) { if (A.pin) A = unpin(A, a); else B = unpin(B, a) }
   const t = Math.max(0, Math.min(1, (p - t0) / Math.max(1e-6, t1 - t0)))
   return mixState(A, B, mv.linear ? t : K().ease(t))
  }
  global.poseMove = (a, machine, p, ctx, prof, id) => {
   const mv = buildMove(id), S = stateAt(mv, p, a), out = poseState(a, S)
-  const w = v => V3(...v).applyQuaternion(out.Qt), f = { held: out.held, a, S, Qt: out.Qt, w, p }
+  const w = v => V3(...v).applyQuaternion(out.Qt), f = { held: out.held, a, S, Qt: out.Qt, w, p, one: mv.oneBar }
   ;(machine && machine.userData.updaters || []).forEach(u => u(f))
   const e = mv.effort ? mv.effort(p) : 0.5 - 0.5 * Math.cos(p * Math.PI * 2)
   return { contactErrorsMm: { worst: Math.max(0, ...out.miss), list: out.miss }, activation: 0.35 + 0.6 * e, phaseIndex: mv.phaseAt(p) }
