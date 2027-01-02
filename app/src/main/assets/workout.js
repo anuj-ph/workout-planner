@@ -157,23 +157,26 @@ function renderHistory(){
  }).join('')
  main.querySelectorAll('.hs-row').forEach(b=>{b.onclick=()=>openDay(b.dataset.day)})
 }
-/* Months from the first workout to now, with a dot on each day trained. Opens at the latest. */
+/* Months from the first workout to now, with a coloured square on each day trained. Opens at the latest. */
 function openCalendar(){
  const days=loggedDays(),has=new Map(days.map(k=>[key(parseDate(k)),k])),now=new Date(),first=parseDate(days[days.length-1]),latest=parseDate(days[0])
  const last=latest>now?latest:now
  const bg=document.createElement('div')
  bg.className='ex-page'
  const names=Array.from({length:7},(_,i)=>'<i>'+escapeText(fmt(new Date(2023,0,1+i),{weekday:'short'}))+'</i>').join('')
+ // A shade of the app's green for each of the three most used workouts; anything else is outlined.
+ const uses={};days.forEach(k=>{const t=plans[k].title.trim();uses[t]=(uses[t]||0)+1})
+ const top=Object.keys(uses).sort((a,b)=>uses[b]-uses[a]).slice(0,3),shade=t=>'k'+(top.indexOf(t.trim())+1)
  let html=''
  for(let m=new Date(first.getFullYear(),first.getMonth(),1);m<=last;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
   html+='<h2>'+escapeText(fmt(m,{month:'long',year:'numeric'}))+'</h2><div class="cal-grid">'+names+'<span></span>'.repeat(m.getDay())
   for(let d=new Date(m);d.getMonth()===m.getMonth();d=move(d,1)){
-   const k=key(d),c=k===key(now)?' class="now"':''
+   const k=key(d),now1=k===key(now)?' now':'',c=' class="'+(has.has(k)?shade(plans[has.get(k)].title):'')+now1+'"'
    html+=has.has(k)?'<button type="button"'+c+' data-day="'+has.get(k)+'" aria-label="'+escapeText(fmt(d,{day:'numeric',month:'long'})+', '+plans[has.get(k)].title)+'">'+d.getDate()+'</button>':'<span'+c+'>'+d.getDate()+'</span>'
   }
   html+='</div>'
  }
- bg.innerHTML='<div class="ex-box" role="dialog" aria-modal="true" aria-label="Calendar"><div class="cal-head"><button type="button" aria-label="Close calendar">'+ICONS.close+'</button><h1>Calendar</h1></div><div class="cal-scroll">'+html+'</div></div>'
+ bg.innerHTML='<div class="ex-box" role="dialog" aria-modal="true" aria-label="Calendar"><div class="cal-head"><button type="button" aria-label="Close calendar">'+ICONS.close+'</button><h1>Calendar</h1></div><div class="cal-key">'+top.map((t,i)=>'<span><i class="k'+(i+1)+'"></i>'+escapeText(t)+'</span>').join('')+(Object.keys(uses).length>3?'<span><i class="k0"></i>Other</span>':'')+'</div><div class="cal-scroll">'+html+'</div></div>'
  bg.querySelector('.cal-head button').onclick=popModal
  bg.querySelectorAll('[data-day]').forEach(b=>{b.onclick=()=>{popModal();openDay(b.dataset.day)}})
  pushModal(bg)

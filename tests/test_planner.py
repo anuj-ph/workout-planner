@@ -181,12 +181,21 @@ with sync_playwright() as p:
     # Progress report: starting, latest and change; a chart for each workout; body weight, kept in the backup
     js('''()=>{setAll(plans,{});const U=(d,a,b,n)=>{plans[d]={title:'Upper Body',items:[['Seated Cable Row',a,10],['Machine Chest Press',b,10],['Push-Up',null,n]].map(([x,w,r])=>({...exercise(x,3,r),log:[{r,w,done:true},null,null]}))}}
       U('2026-9-11',23,29,8);U('2026-10-17',36,43,12);U('2026-10-27',29,29,10);U('2026-10-30',36,36,14);setAll(bodyWeight,{'2026-9-11':91});persistAll();go('report')}''')
-    cells = lambda n: page.locator('.rp-table tbody tr', has_text=n).locator('td').all_inner_texts()
+    cells = lambda n: page.locator('.rp-table tbody tr', has_text=n).locator('td').evaluate_all('l=>l.map(x=>x.firstChild.textContent)')
     assert cells('Seated Cable Row') == ['23 kg', '36 kg', '+57%'] and cells('Push-Up') == ['8 reps', '14 reps', '+6 reps'] and cells('Body weight') == ['91 kg', '91 kg', '–']
     page.click('#rpWeigh'); page.locator('[data-w]').fill('87,8'); page.locator('.modal .primary').click(); assert cells('Body weight') == ['91 kg', '87.8 kg', '−3.2 kg']
     page.locator('[data-g="upper body"]').click(); assert page.locator('.rp-card').count() == 2 and 'Machine Chest Press (36 of 43 kg)' in page.locator('.rp-say').inner_text()
     page.locator('.rp-plot svg').first.focus(); page.keyboard.press('ArrowLeft'); assert page.locator('.rp-key').first.locator('strong').all_inner_texts() == ['29', '29']
     js("go('home')"); assert page.locator('.pb-row').count() == 3 and '10 x 43 kg' in page.locator('.pb-row', has_text='Machine Chest Press').inner_text() and '14 reps' in page.locator('.pb-row').first.inner_text()
+    # The starting point can be the time before, so long before the latest workout, or any day
+    js("()=>{reportTab='';go('report')}")
+    def since(what): page.locator('.rp-start').click(); page.locator('.rp-pick', has_text=what).click()
+    first = lambda n: page.locator('.rp-table tbody tr', has_text=n).locator('td').first.inner_text().split('\n')
+    assert first('Seated Cable Row') == ['23 kg', '11 Sept']
+    since('The time before'); assert first('Seated Cable Row') == ['29 kg', '27 Oct']
+    since('1 week'); assert first('Seated Cable Row') == ['36 kg', '17 Oct'] and page.locator('.rp-table tbody tr', has_text='Push-Up').locator('td').last.inner_text() == '+2 reps'
+    page.click('#rpFrom'); page.locator('.rp-date input').fill('2026-10-28'); assert first('Seated Cable Row') == ['29 kg', '27 Oct'] and '28 Oct' in page.locator('#rpFrom').inner_text()
+    since('My first log')
     saved = js('buildBackupPayload()'); js("()=>{setAll(bodyWeight,{});persistAll()}"); js("t=>applyImportedBackup(parseAndValidateBackup(t),'merge')", saved); page.reload()
     assert sorted(js('bodyWeight').values()) == [87.8, 91]
     js("()=>{plans['2025-12-31']={title:'Old',items:[exercise('Push-Up')]};persistAll()}")
