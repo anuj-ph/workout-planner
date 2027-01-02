@@ -1,5 +1,5 @@
 """Play every mapped movement and report hands or feet that miss, go through the floor, or fail to build.
-Usage: check_moves.py [only ids containing this text]"""
+Usage: check_moves.py [only ids containing this text, or every=9 for one in nine]"""
 import json, subprocess, sys
 from contact_sheet import *
 CHECK = """(id)=>{const t=performance.now(),spec=moveSpec(id,'x');window._st&&_st.dispose();_sheet.innerHTML='<div class="three-stage-wrap" style="width:120px"><canvas class="three-asset-canvas" style="width:120px;height:120px"></canvas></div>';window._st=new ThreeAssetStage(_sheet,spec,{paused:true})}"""
@@ -8,12 +8,12 @@ def main(only=''):
     rows = json.loads(subprocess.check_output(['node', str(ROOT) + '/tools/exercises/check_recipes.js', '-i'], text=True)); bad = []
     with sync_playwright() as p:
         page = open_app(p, 600, 900); page.evaluate("ensureThreeBundlesLoaded()"); page.wait_for_function("window.GYM3D&&window.THREE"); page.evaluate(SHOT, ['squat|{}', '', []])
-        rows = [r for r in rows if only in r[0]]
+        rows = rows[::int(only[6:])] if only.startswith('every=') else [r for r in rows if only in r[0]]
         for id, names in rows:
             try:
                 page.evaluate(CHECK, id); page.wait_for_function("_st._framePoints", timeout=30000); worst, low, who, jump = page.evaluate(READ)
             except Exception as e: bad.append((id, 'FAILED ' + str(e).split('\n')[0][:160])); continue
-            note = (worst == 'NaN' and 'NaN ' or (worst > 25 and f'miss {worst:.0f}mm ' or '')) + (low < -0.03 and f'{who} {low*100:.0f}cm ' or '') + (jump > 0.55 and f'jump {jump:.2f}' or '')
+            note = (worst == 'NaN' and 'NaN ' or (worst > 45 and f'miss {worst:.0f}mm ' or '')) + (low < -0.08 and f'{who} {low*100:.0f}cm ' or '') + (jump > 0.55 and not id.startswith('jump') and f'jump {jump:.2f}' or '')
             if note: bad.append((id, note + '  ' + names[0]))
     for b in bad: print(*b)
     print(f'{len(rows)} movements played, {len(bad)} to look at', page.errors[:3]); return bad

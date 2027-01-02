@@ -1,6 +1,6 @@
 # Workout Trainer
 
-A single-user, offline Android workout planner. Build workouts from 2,519 exercises, log weights and reps, follow progress, and see 30 exercises demonstrated in 3D.
+A single-user, offline Android workout planner. Build workouts from 2,519 exercises, log weights and reps, follow progress, and see nearly all of them demonstrated in 3D.
 
 The app is a WebView around the files in `app/src/main/assets`. All network access is blocked; "Find a video" opens YouTube outside the app. Data is kept in the app's local storage, so uninstalling removes it: export a backup first (Home > Backup).
 
@@ -8,12 +8,14 @@ The app is a WebView around the files in `app/src/main/assets`. All network acce
 
 - `index.html`: styles, data, planning, library and backup
 - `workout.js`: the workout page, logging, and the progress page of an exercise
-- `library.js`: the 30 guided exercises and their steps, and the lookup over the full list
+- `library.js`: the 30 exercises with a guide of their own, and the lookup over the full list
+- `recipes.js`: works out from each name which movement, grip, position and equipment to show
+- `guide_moves.js` and `moves_*.js`: the movement engine and about 110 kinds of movement
 - `exercises.js`: the rest of the list. Generated, so don't edit it: see below
-- `guide_poses.js`: how the athlete moves in each guide
+- `guide_poses.js`: how the athlete grips, and how he moves in the 30 machine guides
 - `guide_props.js`: camera angles, rope, wall and cable aiming
 - `three_asset_pipeline.js`: loads the models and runs the 3D view
-- `thumbs/` and `hero.webp`: pictures rendered from the guides (`tests/make_thumbs.py`, `tests/make_hero.py`)
+- `thumbs/` and `hero.webp`: pictures rendered from the guides (`tests/make_thumbs.py`, `tests/make_move_thumbs.py`, `tests/make_hero.py`)
 
 `asset-library/` holds the full-size source models. They are not shipped.
 
@@ -28,7 +30,7 @@ The app is a WebView around the files in `app/src/main/assets`. All network acce
     python tests/test_planner.py
     python tests/test_guides.py
 
-Set `CHROME` to use an installed Chrome instead. `test_guides.py` plays every exercise and fails if a hand or foot leaves the equipment, a limb jumps, or he goes out of frame.
+Set `CHROME` to use an installed Chrome instead. `node tools/exercises/check_recipes.js -v` lists which movement each name uses. `check_moves.py` plays every one of those movements, which takes about ten minutes; `contact_sheet.py` draws any of them for checking by eye. `test_guides.py` plays the 30 machine guides and fails if a hand or foot leaves the equipment, a limb jumps, or he goes out of frame.
 
 After changing a pose, run `python tests/make_thumbs.py`. To rebuild the athlete, run `npm install && node slim.mjs <source.gltf> <out.glb>` in `tools/slim_athlete`.
 

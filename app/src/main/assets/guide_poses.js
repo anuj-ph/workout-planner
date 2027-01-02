@@ -426,7 +426,7 @@
    const hx = lerp(0.07, 0.25, st.u), hy = lerp(1.45, 1.56, st.u), hz = z - lerp(0.49, 0.17, st.u)
    const L = V(-hx, hy, hz), R = V(hx, hy, hz)
    const line = ropeTo(m, ctx, prof.hole, V(0, hy + 0.02, hz - lerp(0.19, 0.16, st.u)), L, R)
-   return worst(st, f.concat(bothHands(s => hold(a, s, { point: s === 'Left' ? L : R, axis: line[s] }, null, V(0.5, 0.06, 0.02)))))
+   return worst(st, f.concat(bothHands(s => hold(a, s, { point: s === 'Left' ? L : R, axis: line[s] }, null, V(0.5, 0.06, 0.02), V(0, 0.5, 2)))))
   },
 
   lat_pulldown_wide_grip(a, m, p) {
