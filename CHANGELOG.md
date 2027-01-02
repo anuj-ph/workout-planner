@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.59
+
+- **Variations.** Every exercise page has a Variations tab with other versions of the same movement. From a workout, tap Use to swap one in; sets you have already ticked stay with the old one.
+- **Progressions.** 22 ladders from easier to harder, such as wall push-up to one-arm push-up, show where you are and when to move on.
+- **Time for more.** When you did every planned set last time, the logging screen offers more weight, or the next step up. Nothing changes until you tap it.
+- **A shorter list.** The library and picker open on about 400 common exercises, with a button to show all. Search still looks through everything.
+- **Repeated names joined.** 253 names that meant the same exercise, such as Bent-Over Row and Barbell Row, now share one page, log and chart. Searching either name still works.
+
 ## 0.57
 
 - **3D for nearly every exercise.** 2,475 of the 2,519 now have a demonstration with steps and the muscles they work, up from 30. The other 44, such as swimming strokes and names that do not describe a movement, still link to a YouTube search.

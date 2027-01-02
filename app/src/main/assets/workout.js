@@ -114,12 +114,12 @@ function renderLog(){
   return
  }
  main.insertAdjacentHTML('beforeend','<h2 class="wp-count">'+plural(p.items.length,'Exercise')+'</h2>')
- p.items.forEach(x=>{
+ p.items.forEach((x,i)=>{
   const e=findEntry(x.name),n=doneSets(x).length
   const b=document.createElement('button')
   b.type='button';b.className='wp-row'
   b.innerHTML='<span class="wp-thumb">'+exThumb(x.name)+'</span><span class="wp-info"><strong>'+escapeText(x.name)+'</strong><small>'+escapeText(e?e.muscle:'My own exercise')+(n?' · '+n+' of '+x.sets+' sets':'')+'</small></span>'
-  b.onclick=()=>openExercise(x.name,{tab:'progress'})
+  b.onclick=()=>openExercise(x.name,{tab:'progress',swap:name=>swapItem(i,name)})
   main.append(b)
  })
 }
@@ -177,11 +177,19 @@ function trainBlock(p,i){
   +(item.note?'<button type="button" class="tr-note"><span>'+escapeText(item.note)+'</span>'+ICONS.edit+'</button>':'<button type="button" class="tr-note empty">Add a note…</button>')
   +'<div class="tr-grid tr-cols"><span>Set</span><span>Previous</span>'+(weigh?'<span>kg</span>':'')+'<span>'+({reps:'Reps',sec:'Sec',min:'Min'})[unit]+'</span><span aria-hidden="true">✓</span></div>'
   +'<div class="tr-sets"></div><button type="button" class="tr-add">+ Add set</button>'
- const open=()=>openExercise(item.name,{tab:'progress'})
+ const swap=name=>swapItem(i,name),open=()=>openExercise(item.name,{tab:'progress',swap})
+ const next=nextUp(item,i,prev)
+ if(next){
+  const tip=document.createElement('div')
+  tip.className='tr-next';tip.innerHTML='<span>'+escapeText(next.text)+'</span><button type="button">'+escapeText(next.go)+'</button>'
+  tip.querySelector('button').onclick=next.run
+  sec.querySelector('.tr-cols').before(tip)
+ }
  sec.querySelector('.tr-open').onclick=open
  sec.querySelector('.tr-note').onclick=()=>editNote(i)
  sec.querySelector('.sq-btn').onclick=()=>openSheet(item.name,'',[
   ['Progress and instructions',open],
+  findEntry(item.name)&&['Swap for a variation',()=>openExercise(item.name,{tab:'more',swap})],
   item.sets>1&&['Remove the last set',()=>{item.sets--;item.log.length=item.sets;persistAll();redrawBlock(i)}],
   ['Remove this exercise',()=>{
    const drop=()=>{p.items.splice(i,1);if(p.items.length)save();else{delete plans[key(day)];persistAll();go('log')}}
@@ -235,6 +243,7 @@ function trainBlock(p,i){
     const hint=suggestion(item,j,prev)
     item.log[j]={r:s&&s.r!=null?s.r:hint.r,w:s&&s.w!=null?s.w:hint.w,done:true}
     unlockBeep()
+    const tip=sec.querySelector('.tr-next');if(tip)tip.remove()
     if(isToday()&&!p.end&&count(p)<total(p))startRest()
     else stopRest()
    }
@@ -335,7 +344,7 @@ function openExercise(name,opts={}){
  const bg=document.createElement('div')
  bg.className='ex-page'
  bg.innerHTML='<div class="ex-box" role="dialog" aria-modal="true" aria-label="'+escapeText(name)+'"><div class="ex-bar"><button type="button" class="tr-nav" id="exClose" aria-label="Close">'+ICONS.close+'</button><h1>'+escapeText(name)+'</h1><button type="button" class="tr-nav" id="exGear" aria-label="Exercise settings">'+ICONS.gear+'</button></div>'
-  +'<div class="ex-tabs" role="tablist"><button type="button" role="tab" data-tab="progress">My Progress</button><button type="button" role="tab" data-tab="how">Instructions</button></div><div class="ex-body"></div></div>'
+  +'<div class="ex-tabs" role="tablist"><button type="button" role="tab" data-tab="progress">My Progress</button><button type="button" role="tab" data-tab="how">Instructions</button>'+(entry?'<button type="button" role="tab" data-tab="more">Variations</button>':'')+'</div><div class="ex-body"></div></div>'
  const body=bg.querySelector('.ex-body')
  let closeGuide=null
  const dropGuide=()=>{if(closeGuide){closeGuide();closeGuide=null}}
@@ -345,6 +354,7 @@ function openExercise(name,opts={}){
   bg.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab?'true':'false'))
   body.innerHTML='';body.scrollTop=0
   if(tab==='how')closeGuide=drawInstructions(body,name,entry,opts)
+  else if(tab==='more')drawVariations(body,entry,opts)
   else drawProgress(body,name,draw)
  }
  bg.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>{tab=b.dataset.tab;draw()}})
@@ -360,6 +370,67 @@ function openExercise(name,opts={}){
  body._changed=()=>{bg._changed=true}
  pushModal(bg)
  draw()
+}
+
+/* Easier and harder steps, then other versions of the same exercise. opts.swap puts one in the workout instead. */
+const stepGoal=(name,at)=>unitOf(name)==='reps'?'3 sets of '+at:(unitOf(name)==='sec'?'3 holds of 30 seconds':'30 minutes')
+function drawVariations(body,entry,opts){
+ const box=document.createElement('div'),ladder=ladderOf(entry),all=variationsOf(entry)
+ box.className='ex-text'
+ const row=(x,step)=>{
+  const here=x===entry,r=document.createElement('div')
+  r.className='va-row'+(here?' here':'')
+  r.innerHTML='<button type="button" class="va-open"'+(here?' aria-current="true"':'')+'>'+(step?'<span class="va-step">'+step+'</span>':'')+'<span class="wp-thumb">'+exThumb(x.name)+'</span><span class="wp-info"><strong>'+escapeText(x.name)+'</strong><small>'+(here?'You are here':escapeText(x.equipment||'No equipment'))+'</small></span></button>'
+   +(opts.swap&&!here?'<button type="button" class="va-use" aria-label="Use '+escapeText(x.name)+' instead">Use</button>':'')
+  if(!here)r.querySelector('.va-open').onclick=()=>openExercise(x.name,{tab:'how',swap:opts.swap})
+  const use=r.querySelector('.va-use');if(use)use.onclick=()=>{closeAllModals();opts.swap(x.name)}
+  return r
+ }
+ if(ladder){
+  box.insertAdjacentHTML('beforeend','<h3>'+escapeText(ladder.name)+' progression</h3><p>Easiest first.'+(ladder.i<ladder.steps.length-1?' Move on from '+escapeText(entry.name)+' when you can do '+stepGoal(entry.name,ladder.at)+' with good form.':' This is the hardest step.')+'</p>')
+  ladder.steps.forEach((n,i)=>box.append(row(findEntry(n),i+1)))
+ }
+ const rest=all.filter(x=>!(ladder&&ladder.steps.includes(x.name)))
+ if(rest.length){
+  box.insertAdjacentHTML('beforeend','<h3>'+(ladder?'Other variations':'Variations')+'</h3><p>'+plural(rest.length,'version')+' of this movement with a different grip, position or equipment. Each one keeps its own log.</p>')
+  const list=document.createElement('div');box.append(list)
+  const more=n=>{
+   rest.slice(n,n+12).forEach(x=>list.append(row(x)))
+   if(rest.length>n+12){
+    const b=document.createElement('button');b.type='button';b.className='soft-btn';b.style.cssText='width:100%;margin-top:12px';b.textContent='Show more ('+(rest.length-n-12)+')'
+    b.onclick=()=>{b.remove();more(n+12)};list.append(b)
+   }
+  }
+  more(0)
+ }
+ if(!ladder&&!rest.length)box.innerHTML='<div class="no-guide"><p>There are no other versions of this one in the list.</p></div>'
+ body.append(box)
+}
+/* Put another exercise in the place of item i. Sets already ticked stay with the old one. */
+function swapItem(i,name){
+ const p=current(),item=p.items[i],done=doneSets(item).length,next=withLastNote(exercise(name,...defaultsFor(name)))
+ next.sets=Math.max(1,item.sets-done);next.log=Array(next.sets).fill(null)
+ if(unitOf(name)===unitOf(item.name))next.reps=item.reps
+ if(done){
+  item.log=item.log.filter(isDone);item.sets=done
+  p.items.splice(i+1,0,next)
+ }else p.items[i]=next
+ const y=scrollY;save();scrollTo(0,y)
+}
+/* What to try today, when last time he did every planned set in full: more weight, or the next step up. */
+function nextUp(item,i,prev){
+ if(!prev||doneSets(item).length||prev.sets.length<item.sets||prev.sets.some(s=>s.r<item.reps))return null
+ const entry=findEntry(item.name),w=Math.min(...prev.sets.map(s=>s.w==null?0:s.w)),did='Last time you did all '+prev.sets.length+' × '+item.reps
+ if(w>0){
+  if(!canWeigh(item.name)||(item.weight!=null&&item.weight>w))return null
+  const gear=entry&&entry.equipment||'',to=w+(/dumbbell|kettlebell/i.test(gear)?2:(entry&&entry.group==='Legs & Glutes'?5:2.5))
+  return {text:did+' at '+kg(w)+' kg. Ready for '+kg(to)+' kg?',go:'Use '+kg(to)+' kg',run(){item.weight=to;persistAll();redrawBlock(i)}}
+ }
+ const l=ladderOf(entry);if(!l||l.i===l.steps.length-1)return null
+ const unit=unitOf(item.name),need=unit==='reps'?l.at:30
+ if(prev.sets.length<3&&unit!=='min'||prev.sets.some(s=>s.r<need))return null
+ const to=l.steps[l.i+1]
+ return {text:'You did '+stepGoal(item.name,need)+' last time. Ready for the next step, '+to+'?',go:'Switch',run(){swapItem(i,to)}}
 }
 
 /* Returns what to call when the page closes, to free the 3D view. */

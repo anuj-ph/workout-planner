@@ -118,15 +118,36 @@ with sync_playwright() as p:
     have = {f.stem for f in (ASSETS / 'thumbs').glob('*.webp')}; gone = [n for n in js("[...new Set(LIBRARY.map(thumbName))].filter(Boolean)") if n not in have]
     assert not gone, gone
 
+    # Repeated names are one exercise: logs, goals, units and favourites under either name stay together
+    js("""()=>{const log=(d,name,w,r)=>{plans[d]={title:'T',items:[{...exercise(name,3,r),log:Array.from({length:3},()=>({r,w,done:true}))}]}}
+      log('2026-11-01','Bent-Over Row',40,10);log('2026-11-08','Barbell Row',45,10);log('2026-11-09','Diamond Push-Up',null,12)
+      goals['bent-over row']={w:80};units['deadlift']='sec';favourites.push('Goblet Squat');persistAll()}"""); page.reload()
+    assert js("findEntry('Bent-Over Row').name") == 'Barbell Row' and js("exerciseHistory('Barbell Row').length") == 2
+    assert js("goals['barbell row'].w") == 80 and js("units['barbell deadlift']") == 'sec' and js("isFav('Dumbbell Goblet Squat')")
+    assert js("LADDERS.every(l=>l.steps.every(n=>findEntry(n)&&findEntry(n).name===n))")
+
+    # After a full session it offers more weight, or the next step; a swap keeps the sets and reps
+    js("()=>{day=parseDate('2026-11-16');plans[key(day)]={title:'N',items:[exercise('Barbell Row',3,10),exercise('Diamond Push-Up',3,12)]};persistAll();go('train')}")
+    tips = page.locator('.tr-next'); assert '47.5 kg' in tips.nth(0).inner_text() and 'Decline Push-Up' in tips.nth(1).inner_text(), tips.all_inner_texts()
+    tips.nth(0).locator('button').click(); assert page.locator('.tr-ex').first.locator('[data-f=w]').first.get_attribute('placeholder') == '47.5'
+    page.locator('.tr-next button', has_text='Switch').click()
+    assert js("current().items.map(x=>[x.name,x.sets,x.reps])") == [['Barbell Row', 3, 10], ['Decline Push-Up', 3, 12]]
+    page.get_by_label('Options for Barbell Row').click(); say('Swap for a variation')
+    assert page.locator('.va-row').count() == 12; page.get_by_label('Use Pendlay Row instead').click()
+    assert js("current().items[0].name") == 'Pendlay Row' and page.locator('.ex-page').count() == 0
+    js("openExercise('Push-Up',{tab:'more'})"); assert page.locator('.va-row.here .va-step').inner_text() == '4'
+    page.locator('.va-open', has_text='Knee Push-Up').first.click(); assert page.locator('.ex-page').count() == 2; js('closeAllModals()')
+
     # Library search and filters
     js("go('favourites');favTab='all';render()")
     assert page.locator('.az-letter').first.inner_text() == '0–9'
+    page.locator('.show-all').click(); assert '2,' in page.locator('#libCount').inner_text(); page.locator('.show-all').click()
     page.fill('#libSearch', 'pushup'); assert 'Push-Up' in page.locator('.az-title').first.inner_text()
     page.fill('#libSearch', 'squat barbell'); assert page.locator('.az-row').count() >= 10
     page.fill('#libSearch', 'hip adductor machine'); assert page.locator('.az-title').count() >= 1
-    page.click('#libClear'); page.locator('#libMuscle button', has_text='Neck').click(); neck = page.locator('.az-row').count()
+    page.click('#libClear'); page.locator('#libMuscle button', has_text='Chest').click(); neck = page.locator('.az-row').count()
     page.locator('#libKit button', has_text='Band').click(); assert neck >= 10 and page.locator('.az-row').count() < neck
-    js("go('history')"); assert 'Old' in page.locator('.card').first.inner_text()
+    js("go('history')"); assert 'Old' in ' '.join(page.locator('.card').all_inner_texts())
     assert js("[...document.images].every(i=>!i.complete||i.naturalWidth>0)")
     for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history'):
         js("s=>{day=parseDate('2025-12-31');go(s)}", s)
