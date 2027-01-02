@@ -136,7 +136,7 @@ function openWorkoutMenu(){
 }
 
 /* ---------- History: every workout, newest first, with the best set of each exercise ---------- */
-function leaveLog(){const to=logFrom;logFrom='home';go(to);if(to==='history')scrollTo(0,historyY)}
+function leaveLog(){const to=logFrom;logFrom='home';go(to);if(to!=='home')scrollTo(0,historyY)}
 /* Heaviest set, then most reps. Without weights, just the most reps or the longest time. */
 function bestSet(sets){return sets.reduce((a,b)=>{const x=a.w||0,y=b.w||0;return y>x||(y===x&&b.r>a.r)?b:a})}
 function bestText(name,s){return (s.w==null?'':kg(s.w)+'kg x ')+s.r+(unitOf(name)==='reps'?'reps':' '+UNIT_SHORT[unitOf(name)])}

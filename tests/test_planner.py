@@ -163,8 +163,20 @@ with sync_playwright() as p:
     page.click('#hsCal'); assert page.locator('.cal-grid button').count() == page.locator('.hs-row').count()
     page.get_by_label('8 November, T').click(); assert js('screen') == 'log' and js('key(day)') == '2026-11-8'
     assert js('handleAndroidBack()') and js('screen') == 'history'
+
+    # Progress report: starting, latest and change; a chart for each workout; body weight, kept in the backup
+    js('''()=>{setAll(plans,{});const U=(d,a,b,n)=>{plans[d]={title:'Upper Body',items:[['Seated Cable Row',a,10],['Machine Chest Press',b,10],['Push-Up',null,n]].map(([x,w,r])=>({...exercise(x,3,r),log:[{r,w,done:true},null,null]}))}}
+      U('2026-9-11',23,29,8);U('2026-10-17',36,43,12);U('2026-10-27',29,29,10);U('2026-10-30',36,36,14);setAll(bodyWeight,{'2026-9-11':91});persistAll();go('report')}''')
+    cells = lambda n: page.locator('.rp-table tbody tr', has_text=n).locator('td').all_inner_texts()
+    assert cells('Seated Cable Row') == ['23 kg', '36 kg', '+57%'] and cells('Push-Up') == ['8 reps', '14 reps', '+6 reps'] and cells('Body weight') == ['91 kg', '91 kg', '–']
+    page.click('#rpWeigh'); page.locator('[data-w]').fill('87,8'); page.locator('.modal .primary').click(); assert cells('Body weight') == ['91 kg', '87.8 kg', '−3.2 kg']
+    page.locator('[data-g="upper body"]').click(); assert page.locator('.rp-card').count() == 2 and 'Machine Chest Press (36 of 43 kg)' in page.locator('.rp-say').inner_text()
+    page.locator('.rp-plot svg').first.focus(); page.keyboard.press('ArrowLeft'); assert page.locator('.rp-key').first.locator('strong').all_inner_texts() == ['29', '29']
+    saved = js('buildBackupPayload()'); js("()=>{setAll(bodyWeight,{});persistAll()}"); js("t=>applyImportedBackup(parseAndValidateBackup(t),'merge')", saved); page.reload()
+    assert sorted(js('bodyWeight').values()) == [87.8, 91]
+    js("()=>{plans['2025-12-31']={title:'Old',items:[exercise('Push-Up')]};persistAll()}")
     assert js("[...document.images].every(i=>!i.complete||i.naturalWidth>0)")
-    for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history'):
+    for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history', 'report'):
         js("s=>{day=parseDate('2025-12-31');go(s)}", s)
         assert js("document.documentElement.scrollWidth<=innerWidth"), s + ' is wider than the screen'
     assert not page.errors, page.errors
