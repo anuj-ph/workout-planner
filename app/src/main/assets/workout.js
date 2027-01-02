@@ -435,24 +435,35 @@ function nextUp(item,i,prev){
 
 /* Returns what to call when the page closes, to free the 3D view. */
 function drawInstructions(body,name,entry,opts){
- const guide=entry&&entry.guide
+ const guide=entry&&entry.guide,stage=document.createElement('div'),text=document.createElement('div')
  const info=(k,v)=>v?'<h3>'+k+'</h3><p>'+escapeText(v)+'</p>':''
- const text=document.createElement('div')
+ const para=(t,d)=>'<p>'+(t?'<strong>'+escapeText(t)+':</strong> ':'')+escapeText(d)+'</p>'
  text.className='ex-text'
- const facts=info('Equipment',entry&&entry.equipment)+info('Works',entry&&(guide&&guide.gear.kind==='move'?[...new Set([...guide.primary,...guide.secondary].map(m=>MUSCLE_NAMES[m]))].filter(Boolean).join(', '):entry.muscle))
- if(guide){
-  text.innerHTML=(guide.near?'<p class="near-note">This shows the closest movement we have. Your version may use different equipment or a different position.</p>':'')+facts+'<h3>Instructions</h3>'+guide.steps.map(([t,d])=>'<p><strong>'+escapeText(t)+':</strong> '+escapeText(d)+'</p>').join('')
-  const stage=document.createElement('div')
-  body.append(stage,text)
-  return mountGuide(stage,guide,opts)
+ const draw=()=>{
+  const x=entry&&typeof STEPS!=='undefined'&&STEPS[entry.name]||{},own=entry&&entry.own,near=guide&&guide.near
+  const works=entry&&(guide&&guide.gear.kind==='move'&&(!near||MUSCLE_FIX[entry.name])?[...new Set([...guide.primary,...guide.secondary].map(m=>MUSCLE_NAMES[m]))].filter(Boolean).join(', '):entry.muscle)
+  const note=near?(x.s?'The 3D shows the closest movement we have, not this exact one. Follow the steps below.':'The 3D and steps show the closest movement we have, not this exact one.'):''
+  const steps=x.s&&!own?x.s.map((s,i)=>para(i+1,s)).join('')+(x.t&&x.t.length?'<h3>Tips</h3>'+x.t.map(s=>para('',s)).join(''):''):guide?guide.steps.map(([t,d])=>para(t,d)).join(''):''
+  const from=x.m?'Name matched with '+x.m.join(', ')+'.'+(x.o&&!own?' Steps from Open Exercises Dataset, CC BY 4.0.':''):(entry?'Not matched with a published source.':'')
+  text.innerHTML=(note?'<p class="near-note">'+note+'</p>':'')
+   +(guide||steps?'':'<div class="no-guide"><span class="thumb-custom">'+ICONS.dumbbell+'</span><p>'+(entry?'There is no 3D guide or written steps for this one yet.':'This is your own exercise, so there is no guide for it.')+'</p></div>')
+   +(!guide&&steps?'<p class="near-note">There is no 3D for this one.</p>':'')
+   +info('Equipment',entry&&entry.equipment)+info('Works',works)
+   +(steps?'<h3>'+(near&&!x.s?'Steps for the movement shown':'Instructions')+'</h3>'+steps:'')
+   +(guide&&!near?'':'<button type="button" class="soft-btn find-video">Find a video on YouTube</button>')
+   +(from?'<p class="source-line">'+from+'</p>':'')
+  const b=text.querySelector('.find-video')
+  if(b)b.onclick=()=>{
+   if(window.AndroidAssets&&AndroidAssets.findVideo)AndroidAssets.findVideo(name)
+   else window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('how to '+name),'_blank','noopener')
+  }
  }
- text.innerHTML='<div class="no-guide"><span class="thumb-custom">'+ICONS.dumbbell+'</span><p>'+(entry?'There is no 3D guide or written steps for this one yet.':'This is your own exercise, so there is no guide for it.')+'</p><button type="button" class="primary">Find a video on YouTube</button></div>'+facts
- text.querySelector('button').onclick=()=>{
-  if(window.AndroidAssets&&AndroidAssets.findVideo)AndroidAssets.findVideo(name)
-  else window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('how to '+name),'_blank','noopener')
- }
- body.append(text)
- return null
+ body.append(stage,text)
+ let open=true
+ if(entry)loadSteps().catch(()=>{}).then(()=>{if(open)draw()})
+ else draw()
+ const free=guide?mountGuide(stage,guide,opts):null
+ return ()=>{open=false;if(free)free()}
 }
 
 let progressRange='3m'

@@ -45,7 +45,24 @@ exports.SAME = {
  'Dumbbell Skull Crusher': 'Lying Dumbbell Triceps Extension',
  'Cat-Camel': 'Cat Stretch',
  'Kneeling Hip Flexor Stretch': 'Kneeling Hip Flexor',
- 'Overhead Lat Stretch': 'Overhead Lat'
+ 'Overhead Lat Stretch': 'Overhead Lat',
+ 'Barbell Back Squat': 'Barbell Squat',
+ 'Dumbbell Hammer Curl': 'Hammer Curl',
+ 'Dumbbell Biceps Curl': 'Biceps Curl',
+ 'Lunge': 'Forward Lunge',
+ 'Lying Leg Raise': 'Leg Raise',
+ 'Dip': 'Parallel Bar Dip',
+ 'Snatch': 'Barbell Snatch',
+ 'Clean': 'Barbell Full Clean',
+ 'Clean and Jerk': 'Barbell Clean and Jerk',
+ 'Clean and Press': 'Barbell Clean and Press',
+ 'Clean Pull': 'Barbell Clean Pull',
+ 'Power Snatch': 'Barbell Power Snatch',
+ 'Machine Hip Abduction': 'Thigh Abductor',
+ 'Machine Hip Adduction': 'Thigh Adductor',
+ 'Pallof Press': 'Cable Pallof Press',
+ 'Cable Wood Chop': 'Cable Chop;High-to-Low Cable Wood Chop',
+ 'Low-to-High Cable Fly': 'Low Cable Crossover;Cable Low Chest Fly'
 }
 /* Names the script would merge, but that are different enough to log on their own. */
 exports.KEEP = ['Dumbbell Alternating Arnold Press', 'Dumbbell Kneeling Arnold Press', 'Kettlebell Arnold Press', 'Barbell Band Back Squat', 'Barbell Alternating Biceps Curl',
@@ -58,7 +75,7 @@ exports.KEEP = ['Dumbbell Alternating Arnold Press', 'Dumbbell Kneeling Arnold P
 exports.HIDDEN = [
  'Alternating Foot Step;Bag Tackle and Reset;Circus Bell;Climb Hand Switch;Cluster;De Hover;Lateral in-in-Out-Out;Moving Claw Series;Partner Help Ups;Pass Through / Shoot Through;Pyramid;Pyramid Climb;Rack Delivery;Rolling Hills',
  "Runner's 5;Side to Side;Single-Arm Against Wall;Spell Caster;Tap Backs;Upper Body Freeze;Snake Move;Snakes;The Straddle;Return Push from Stance;Spiral Whips;Tabata Protocol (20s/10s);Car Drivers;Freestyle Blitz (All-Out);Single-Leg Drill (Left);Single-Leg Drill (Right)",
- 'Total Shoulder Rotation ROM Test;Elbow Flexion and Extension ROM;Knee Flexion and Extension ROM;Seated Hip Internal/External Rotation ROM;Seated Thoracic Rotation ROM;Side-Lying External Rotation Endurance Test;Side-Lying Neck Endurance Test;Wall Posterior Shoulder Flexibility Test;Push-Up Position Hand Tap Test;Ground and Pound (Mount);Double Time;River Dance;No Money'
+ 'Total Shoulder Rotation ROM Test;Elbow Flexion and Extension ROM;Knee Flexion and Extension ROM;Seated Hip Internal/External Rotation ROM;Seated Thoracic Rotation ROM;Side-Lying External Rotation Endurance Test;Side-Lying Neck Endurance Test;Wall Posterior Shoulder Flexibility Test;Push-Up Position Hand Tap Test;Neck Foam Roll;Lower Back Foam Roll;Ground and Pound (Mount);Double Time;River Dance;No Money'
 ]
 /* The everyday list the library and picker open on. */
 exports.COMMON = [
@@ -80,16 +97,16 @@ exports.LADDERS = [
  { name: 'Push-up', steps: ['Wall Push-Up', 'Incline Push-Up', 'Knee Push-Up', 'Push-Up', 'Diamond Push-Up', 'Decline Push-Up', 'Archer Push-Up', 'Single-Arm Push-Up'], at: 12 },
  { name: 'Pull-up', steps: ['Dead Hang', 'Scapular Pull-Up', 'Band Assisted Pull-Up', 'Negative Pull-Up', 'Chin-Up', 'Pull-Up', 'Weighted Pull-Up', 'Archer Pull-Up', 'Single-Arm Chin-Up'], at: 8 },
  { name: 'Bodyweight row', steps: ['Band Row', 'Suspension Row', 'Inverted Row', 'Feet Elevated Inverted Row'], at: 12 },
- { name: 'Dip', steps: ['Bench Dip', 'Assisted Dip', 'Negative Dip', 'Dip', 'Weighted Dip', 'Ring Dip'], at: 10 },
+ { name: 'Dip', steps: ['Assisted Dip', 'Negative Dip', 'Dip', 'Weighted Dip', 'Ring Dip'], at: 10 },
  { name: 'Handstand push-up', steps: ['Pike Push-Up', 'Elevated Pike Push-Up', 'Wall Handstand Hold', 'Wall Handstand Push-Up', 'Handstand Push-Up'], at: 8 },
  { name: 'Single-leg squat', steps: ['Chair Squat', 'Bodyweight Squat', 'Split Squat', 'Bulgarian Split Squat', 'Assisted Pistol Squat', 'Pistol Squat'], at: 12 },
- { name: 'Barbell squat', steps: ['Dumbbell Goblet Squat', 'Barbell Back Squat', 'Barbell Front Squat', 'Overhead Squat'], at: 10 },
+ { name: 'Barbell squat', steps: ['Dumbbell Goblet Squat', 'Barbell Back Squat', 'Barbell Front Squat'], at: 10 },
  { name: 'Lunge', steps: ['Reverse Lunge', 'Lunge', 'Walking Lunge', 'Dumbbell Walking Lunge', 'Jump Lunge'], at: 12 },
  { name: 'Deadlift', steps: ['Hip Hinge Drill', 'Kettlebell Deadlift', 'Dumbbell Romanian Deadlift', 'Barbell Romanian Deadlift', 'Barbell Deadlift'], at: 10 },
  { name: 'Hip thrust', steps: ['Glute Bridge', 'Single-Leg Glute Bridge', 'Hip Thrust', 'Single-Leg Hip Thrust', 'Barbell Hip Thrust'], at: 12 },
  { name: 'Nordic curl', steps: ['Stability Ball Hamstring Curl', 'Slider Hamstring Curl', 'Eccentric Nordic (Assisted)', 'Nordic Hamstring Curl'], at: 8 },
  { name: 'Calf raise', steps: ['Calf Raise', 'Single-Leg Calf Raise', 'Dumbbell Single-Leg Calf Raise'], at: 15 },
- { name: 'Plank', steps: ['Knee Plank', 'Plank', 'RKC Plank', 'Body Saw', 'Ab Wheel Rollout', 'Standing Ab Rollout'], at: 10 },
+ { name: 'Plank', steps: ['Knee Plank', 'Plank', 'RKC Plank', 'Body Saw', 'Stability Ball Rollout', 'Ab Wheel Rollout'], at: 10 },
  { name: 'Side plank', steps: ['Knee Side Plank', 'Side Plank', 'Side Plank Leg Raise', 'Copenhagen Plank'], at: 10 },
  { name: 'Leg raise', steps: ['Reverse Crunch', 'Lying Leg Raise', 'Hanging Knee Raise', 'Hanging Leg Raise', 'Toes-to-Bar'], at: 12 },
  { name: 'Hollow body', steps: ['Dead Bug', 'Hollow Body Hold', 'Hollow Body Rock', 'V-Up'], at: 12 },

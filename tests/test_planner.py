@@ -81,13 +81,15 @@ with sync_playwright() as p:
     assert js("count(current())") == 0 and js("current().items.length") == 5
 
     # An exercise without a guide says so instead of showing the wrong one
-    js("openExercise('Garden Walk')"); assert 'your own exercise' in page.locator('.ex-body').inner_text(); js("popModal()")
-    js("openExercise('Backstroke Swim')"); assert 'no 3D guide' in page.locator('.ex-body').inner_text(); js("popModal()")
+    js("openExercise('Garden Walk')"); page.wait_for_selector('.no-guide'); assert 'your own exercise' in page.locator('.ex-body').inner_text(); js("popModal()")
+    js("openExercise('Backward Traverse')"); page.wait_for_selector('.no-guide'); assert 'no 3D guide' in page.locator('.ex-body').inner_text(); js("popModal()")
     # A listed exercise shows its movement, its steps and the muscles it works; a near match says so
     js("openExercise('Barbell Back Squat')"); page.wait_for_function("activeThreeStage&&activeThreeStage._framePoints", timeout=60000)
-    how = page.locator('.ex-body').inner_text(); assert 'Quads' in how and 'barbell across your upper back' in how and 'closest movement' not in how; js("popModal()")
-    js("openExercise('BOSU Squat')"); assert 'closest movement' in page.locator('.ex-body').inner_text(); js("popModal()")
-    missing = js("LIBRARY.filter(x=>!x.guide).length"); assert missing < 50, missing
+    how = page.locator('.ex-body').inner_text(); assert 'Quads' in how and 'Open Exercises Dataset' in how and 'closest movement' not in how; js("popModal()")
+    js("openExercise('Rucking')"); page.wait_for_selector('.ex-text .near-note'); how = page.locator('.ex-body').inner_text(); assert 'backpack' in how and 'barbell' not in how.lower(); js('popModal()')
+    js("openExercise('BOSU Squat')"); page.wait_for_selector('.near-note'); assert 'closest movement' in page.locator('.ex-body').inner_text(); js("popModal()")
+    missing = js("LIBRARY.filter(x=>!x.guide).length"); assert missing < 90, missing
+    js("openExercise('Dragon Flag')"); page.wait_for_selector('.ex-text h3'); assert 'no 3D' in page.locator('.ex-body').inner_text() and page.locator('canvas').count() == 0; js('popModal()')
 
     # Backup round trip, then a backup from before weights, with older names
     js("units['garden walk']='min';persistAll()")
