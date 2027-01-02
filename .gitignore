@@ -9,3 +9,5 @@ local.properties
 .aistudio/
 .build-outputs/
 public/assets/aistudio/
+node_modules/
+__pycache__/

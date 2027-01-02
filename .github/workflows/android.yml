@@ -1,79 +1,63 @@
 name: Android builds
 on:
-  push:
-    branches: [main]
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v6
+      - name: Check the planner and every exercise guide
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          pip install --quiet playwright pillow
+          python tests/test_planner.py
+          python tests/test_guides.py
       - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+        with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v5
-        with:
-          gradle-version: '8.11.1'
+        with: { gradle-version: '8.11.1' }
       - run: gradle :app:assembleDebug :app:bundleRelease
       - uses: actions/upload-artifact@v6
         with:
-          name: Yet-Another-Workout-Trainer
+          name: workout-trainer
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
-      - name: Comment Build Status on Pull Request
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+  # The only job that may change the repository
+  post:
+    needs: build
+    if: github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with: { name: workout-trainer, path: built }
+      - name: Post the app as a direct download
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          set -euo pipefail
-          VERSION=$(sed -nE "s/^[[:space:]]*versionName[[:space:]]+['\"]([^'\"]+)['\"].*/\1/p" app/build.gradle | head -n 1)
-          gh pr comment "$PR_NUMBER" --body "Android build succeeded for **v${VERSION}**. Test APK/AAB artifacts are available on the [workflow run](${RUN_URL}). Merge this PR into \`main\` to publish Release **v${VERSION}**."
-      - name: Publish GitHub Release on main
-        if: github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COMMIT_SHA: ${{ github.sha }}
-          RUN_NUM: ${{ github.run_number }}
-        run: |
-          set -euo pipefail
-          VERSION=$(sed -nE "s/^[[:space:]]*versionName[[:space:]]+['\"]([^'\"]+)['\"].*/\1/p" app/build.gradle | head -n 1)
-          if [ -z "$VERSION" ]; then
-            echo "Could not read versionName from app/build.gradle" >&2
-            exit 1
+          VERSION=$(sed -nE "s/^[[:space:]]*versionName[[:space:]]+'([^']+)'.*/\1/p" app/build.gradle | head -n 1)
+          [ -n "$VERSION" ] || { echo "::error::No versionName in app/build.gradle"; exit 1; }
+          APK=$(find built -name '*.apk' | head -n 1); AAB=$(find built -name '*.aab' | head -n 1)
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            gh release view "v$VERSION" > /dev/null 2>&1 && VERSION="$VERSION.$GITHUB_RUN_NUMBER"
+            mv "$APK" "workout-trainer-$VERSION.apk"; mv "$AAB" "workout-trainer-$VERSION.aab"
+            gh release create "v$VERSION" "workout-trainer-$VERSION.apk" "workout-trainer-$VERSION.aab" --target "$COMMIT" --latest --title "v$VERSION" --generate-notes
+          else
+            # The build can outlast the pull request, whose test builds are removed when it closes.
+            if [ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" = "closed" ]; then echo "::notice::#$PR is closed, so no test build was posted."; exit 0; fi
+            TEST="workout-trainer-$VERSION-build-$GITHUB_RUN_NUMBER-test.apk"; mv "$APK" "$TEST"
+            gh release create "test-$GITHUB_RUN_NUMBER" "$TEST" --target "$COMMIT" --prerelease --title "$VERSION test build for pull request #$PR" --notes "Test build for #$PR. Tap $TEST to download it."
           fi
-
-          REL_VER="$VERSION"
-          TAG="v${REL_VER}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            REL_VER="${VERSION}.${RUN_NUM}"
-            TAG="v${REL_VER}"
-          fi
-          TITLE="$TAG"
-          RELEASE_FLAGS=()
-          if [[ "$VERSION" =~ -rc[0-9]+$ ]]; then
-            RELEASE_FLAGS+=(--prerelease)
-          fi
-
-          APK_SRC=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
-          AAB_SRC=$(ls app/build/outputs/bundle/release/*.aab | head -n 1)
-          mkdir -p release-assets
-          APK_OUT="release-assets/workout-planner-${REL_VER}-debug.apk"
-          AAB_OUT="release-assets/workout-planner-${REL_VER}-release.aab"
-          cp "$APK_SRC" "$APK_OUT"
-          cp "$AAB_SRC" "$AAB_OUT"
-
-          gh release create "$TAG" "$APK_OUT" "$AAB_OUT" "${RELEASE_FLAGS[@]}" \
-            --target "$COMMIT_SHA" \
-            --title "$TITLE" \
-            --generate-notes
-

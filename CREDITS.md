@@ -11,16 +11,16 @@ Bundled models in `app/src/main/assets/3d/machines/`:
 - `chest-press.glb` — Seated Chest Press Machine
 - `exercise-bike.glb` — Stationary, Spin, & Recumbent Exercise Bike
 - `cross-trainer.glb` — Elliptical / Cross Trainer
-- `punching-bag-stand.glb` — Heavy Punching Bag & Speed Ball Stand
 
 ## Parametric 3D Gym Equipment — devteamdrew/gym3d (MIT)
 Source: [github.com/devteamdrew/gym3d](https://github.com/devteamdrew/gym3d)  
 License: MIT License  
-Covers 68 parametric commercial gym pieces (selectorized & plate-loaded machines, cable stations, benches, racks, barbells, dumbbells, kettlebells, plates, cardio ergometers, mats, foam rollers, band board), extended with 14 matching meter-scale procedural props (`swiss-ball`, `bosu-ball`, `plyo-box`, `medicine-ball`, `slam-ball`, `ab-wheel`, `battle-ropes`, `jump-rope`, `agility-ladder`, `wrist-roller`, `balance-board`, `parallel-bars`, `trx-suspension`, `weighted-sled`).
+The machines, cable stations, benches, rower, treadmill and mats.
 
 ## 3D Human Athlete Rigs — MakeHuman / Ara 3D Gen (CC0 1.0)
 License: Creative Commons Zero (CC0 1.0 Public Domain)  
-A bundled 69-bone rigged male athlete (`athlete_male.gltf`) wearing full-coverage athletic clothing with subtle dynamic green muscle activation highlighting.
+Source: [github.com/Jijjy/humanoid-maker](https://github.com/Jijjy/humanoid-maker) (Data Collection AB, Joel Palmius, Jonas Hauquier; the base repository acknowledges the CMU Graphics Lab Motion Capture Database, NSF EIA-0196217)  
+Modifications: `tools/slim_athlete/slim.mjs` removes unused face and body morphs, reduces the mesh and shrinks the textures for phones.
 
 ## Studio HDRI Lighting — Poly Haven (CC0 1.0)
 Asset: Pav Studio 03 (1K HDR)  

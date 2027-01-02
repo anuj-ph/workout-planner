@@ -1,20 +1,39 @@
-# Yet Another Workout Trainer
+# Workout Trainer
 
-A single-user, offline Android workout planner. Select a date to plan one workout, then tap each set to log or undo it. History shows sessions with logged sets by scheduled date. The first launch creates an editable full-body session for today.
+A single-user, offline Android workout planner. Build workouts, log sets by date, and see 30 exercises demonstrated in 3D.
 
-The Android WebView loads bundled HTML with network access blocked. Plans are stored in localStorage. Clearing app data or uninstalling removes them. Use an updated Android System WebView.
+The app is a WebView around the files in `app/src/main/assets`. All network access is blocked. Data is kept in the app's local storage, so uninstalling removes it: export a backup first (Home > Backup).
 
-## Build
+## Where things are
 
-With JDK 17, Gradle 8.11.1 and Android SDK 36 configured, run
-`gradle :app:assembleDebug :app:bundleRelease` from this directory.
-Find the test APK and unsigned release bundle under app/build/outputs.
-The Android builds workflow runs on pushes to main or by manual dispatch.
+- `index.html`: screens, logging, backup
+- `library.js`: the 30 exercises, their steps and which machine each one uses
+- `guide_poses.js`: how the athlete moves in each guide
+- `guide_props.js`: camera angles, rope, wall and cable aiming
+- `three_asset_pipeline.js`: loads the models and runs the 3D view
+- `thumbs/`: pictures rendered from the guides
+
+`asset-library/` holds the full-size source models. They are not shipped.
 
 ## Test
 
-With Python Playwright and Chromium installed via `python -m playwright install chromium`, run `python tests/planner.py` from the project root. This tests the HTML interface. Also test installation, rotation, keyboard, persistence and system navigation on Android before release.
+    pip install playwright pillow
+    python -m playwright install chromium
+    python tests/test_planner.py
+    python tests/test_guides.py
 
-## Release
+Set `CHROME` to use an installed Chrome instead. `test_guides.py` plays every exercise and fails if a hand or foot leaves the equipment, a limb jumps, or he goes out of frame.
 
-Confirm the permanent application ID and name before publishing. Use Android Studio's Generate Signed Bundle wizard with your private upload key. Keep keys and passwords outside Git. Complete Play Console testing, listing, privacy and health declarations before submitting for review. Test APK signatures can change across builds. Uninstalling to switch signing keys erases local data.
+After changing a pose, run `python tests/make_thumbs.py`. To rebuild the athlete, run `npm install && node slim.mjs <source.gltf> <out.glb>` in `tools/slim_athlete`.
+
+## Build and release
+
+With JDK 17 and Android SDK 36: `gradle :app:assembleDebug :app:bundleRelease`.
+
+Every release is its own pull request:
+
+1. Branch, raise `versionName` and `versionCode` in `app/build.gradle`, and add the version to `CHANGELOG.md`.
+2. Open a pull request titled `Version X: what changed`. The checks run and a test APK is posted under Releases.
+3. Squash and merge. The release is published from `main`, and the test APKs are deleted.
+
+Each build has a throwaway signature, so uninstall the old version before installing a new one.
