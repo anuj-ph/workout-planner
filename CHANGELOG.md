@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.56
+## 0.57
 
 - **3D for nearly every exercise.** 2,475 of the 2,519 now have a demonstration with steps and the muscles they work, up from 30. The other 44, such as swimming strokes and names that do not describe a movement, still link to a YouTube search.
 - **Honest about near matches.** About a third show the closest movement instead of an exact one, for example a BOSU or chain version. Those pages say so.
