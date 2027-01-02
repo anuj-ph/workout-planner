@@ -41,14 +41,12 @@ public class MainActivity extends Activity {
 
     private FrameLayout rootContainer;
     private WebView page;
-    private String cachedHtml;
     private OnBackInvokedCallback backCallback;
     private volatile String pendingExportContent;
 
     @Override
     public void onCreate(Bundle state) {
         super.onCreate(state);
-        cachedHtml = readAssetHtml();
         attachWebView();
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -288,15 +286,6 @@ public class MainActivity extends Activity {
                 headers.put("Access-Control-Allow-Origin", "https://appassets.androidplatform.net");
                 headers.put("Cache-Control", "no-cache");
                 try {
-                    if ("index.html".equals(relPath)) {
-                        return new WebResourceResponse(
-                                "text/html",
-                                "UTF-8",
-                                200,
-                                "OK",
-                                headers,
-                                new ByteArrayInputStream(cachedHtml.getBytes(StandardCharsets.UTF_8)));
-                    }
                     InputStream stream = getAssets().open(relPath);
                     String mime = guessMimeType(relPath);
                     String encoding = isBinaryMime(mime) ? null : "UTF-8";
@@ -365,6 +354,7 @@ public class MainActivity extends Activity {
         if (low.endsWith(".png")) return "image/png";
         if (low.endsWith(".jpg") || low.endsWith(".jpeg")) return "image/jpeg";
         if (low.endsWith(".webp")) return "image/webp";
+        if (low.endsWith(".html")) return "text/html";
         if (low.endsWith(".js")) return "application/javascript";
         if (low.endsWith(".json")) return "application/json";
         if (low.endsWith(".css")) return "text/css";
@@ -400,36 +390,6 @@ public class MainActivity extends Activity {
                 "Forbidden",
                 new HashMap<>(),
                 new ByteArrayInputStream(new byte[0]));
-    }
-
-    private String readAssetText(String name) {
-        try (InputStream input = getAssets().open(name);
-             ByteArrayOutputStream data = new ByteArrayOutputStream()) {
-            byte[] buffer = new byte[4096];
-            int n;
-            while ((n = input.read(buffer)) != -1) data.write(buffer, 0, n);
-            return new String(data.toByteArray(), StandardCharsets.UTF_8);
-        } catch (IOException error) {
-            throw new IllegalStateException(error);
-        }
-    }
-
-    private String readAssetHtml() {
-        String html = readAssetText("index.html");
-        String engine = readAssetText("anim_engine.js")
-                + "\n" + readAssetText("equipment_registry.js")
-                + "\n" + readAssetText("muscle_exercise_library.js")
-                + "\n" + readAssetText("gym3d_procedural_props.js")
-                + "\n" + readAssetText("core30_manifest.js")
-                + "\n" + readAssetText("exercise_model_map.js")
-                + "\n" + readAssetText("machine_contact_profiles.js")
-                + "\n" + readAssetText("core30_motion_profiles.js")
-                + "\n" + readAssetText("exercise_rig_controller.js")
-                + "\n" + readAssetText("three_asset_pipeline.js");
-        String catalog = readAssetText("catalog_part2.js") + "\n" + readAssetText("catalog_part1.js");
-        return html
-                .replace("/*__ANIM_ENGINE_JS__*/", engine)
-                .replace("/*__CATALOG_JS__*/", catalog);
     }
 
     private void destroyWebView() {

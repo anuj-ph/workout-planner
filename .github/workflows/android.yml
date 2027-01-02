@@ -13,6 +13,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Check the planner and every exercise guide
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          pip install --quiet playwright pillow
+          python tests/test_planner.py
+          python tests/test_guides.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
