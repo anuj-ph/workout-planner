@@ -9,7 +9,7 @@
 - **Search has the whole screen.** Recent exercises come first, filters fold away behind one button, and about six results fit above the keyboard.
 - **Exercises checked against published sources.** Equipment, muscles and steps were corrected where they were wrong. Many steps now come from the Open Exercises Dataset and say so.
 - **Demonstrations corrected.** Arms straighten fully, kettlebell cleans start from a swing, and movements that showed a different exercise are fixed or marked as the closest one.
-- **A shorter list: 1,313 exercises**, down from 2,266. The ones left out were mostly unusual versions that only showed the closest movement. Saved workouts that use one keep its page and history, and search still finds it.
+- **A shorter list: 1,300 exercises**, down from 2,266. The ones left out were mostly unusual versions that only showed the closest movement. Saved workouts that use one keep its page and history, and search still finds it.
 - The Today's Plan card is gone from Home. Log Workout shows the same thing.
 
 ## 0.59

@@ -176,7 +176,7 @@
   [/push-?ups?\b|supine push/, (n, o) => {
    const hands = has(n, /(^|\s)incline/) ? 0.42 :  has(n, /medicine ball/) ? 0.25 : has(n, /deficit|deep|parallette|handlebar|dip bar/) ? 0.16 : has(n, /kettlebell/) ? 0.27 : has(n, /bosu|tilt/) ? 0.24 : has(n, /suspen|hands in rings|rings archer|ring /) ? 0.4 : undefined
    const feet = has(n, /decline|feet[- ]elevated|elevated push|feet in rings|suspension feet/) ? 0.4 : undefined
-   return ['pushup', { wall: has(n, /wall/) ? 1 : 0, w: has(n, /diamond|close|narrow|triceps/) ? 0.14 : has(n, /wide/) ? 0.42 : undefined, diamond: has(n, /diamond/) ? 1 : 0, knees: has(n, /knee|kneeling/) && !has(n, /knee to|knee drive/) ? 1 : 0, up: feet ? undefined : hands, feetUp: feet, feetOn: has(n, /stability/) ? 'swiss' : has(n, /rings|suspension/) ? 'trx' : undefined, trx: !feet && has(n, /suspen|rings/) ? 1 : 0, grip: has(n, /parallette|handlebar|kettlebell|suspen|rings/) && !feet ? 'para' : undefined, on: has(n, /medicine/) ? 'ball' : has(n, /bosu|tilt/) ? 'bosu' : undefined, style: has(n, /scap|plus/) ? 'scap' : has(n, /clap|plyo|explosive|depth|drop/) ? 'clap' : has(n, /rotat|t-push|side plank/) ? 'rotate' : has(n, /hold/) ? 'hold' : undefined, load: has(n, /weighted/) ? 1 : 0, leg: has(n, /single-leg|one-leg/) ? 1 : 0 },
+   return ['pushup', { wall: has(n, /wall/) ? 1 : 0, w: has(n, /diamond|close|narrow|triceps/) ? 0.14 : has(n, /wide/) ? 0.42 : undefined, diamond: has(n, /diamond/) ? 1 : 0, knees: has(n, /knee|kneeling/) && !has(n, /knee to|knee drive/) ? 1 : 0, up: feet ? undefined : hands, feetUp: feet, feetOn: has(n, /stability/) ? 'swiss' : has(n, /rings|suspension/) ? 'trx' : undefined, trx: !feet && has(n, /suspen|rings/) ? 1 : 0, grip: has(n, /parallette|handlebar|kettlebell|suspen|rings/) && !feet ? 'para' : undefined, on: has(n, /medicine/) ? 'ball' : has(n, /bosu|tilt/) ? 'bosu' : undefined, style: has(n, /plus/) ? 'plus' : has(n, /scap/) ? 'scap' : has(n, /clap|plyo|explosive|depth|drop/) ? 'clap' : has(n, /rotat|t-push|side plank/) ? 'rotate' : has(n, /hold/) ? 'hold' : undefined, load: has(n, /weighted/) ? 1 : 0, leg: has(n, /single-leg|one-leg/) ? 1 : 0 },
     has(n, /single-arm|archer|clock|commando|side to|side push|supine|spiderman|sphinx|slider|tunnel|partner|tyre|atomic|resisted|ball rolling|tap|release|negative|close- and|walkout|wheelbarrow|platform|reverse|row|backward/) ? N : 0] }],
   [/\bdips?\b(?!.*(hip|jerk|leg curl))(?! bar)/, (n, o) => has(n, /side plank|plank|hip/) ? 0 : ['dip', { bench: has(n, /bench|tyre|floor|chair/) ? 1 : 0, rings: has(n, /ring|suspension/) ? 1 : 0, load: has(n, /weighted/) ? 1 : 0, band: has(n, /assisted|band/) ? 1 : 0 }, has(n, /machine|tyre|floor|assisted machine|korean|leg curl/) ? N : 0], n => !has(n, /side plank|plank|hip dip|knee raise/)],
   [/parallel support|support hold|ring support/, n => ['dip', { style: 'hold', rings: has(n, /ring/) ? 1 : 0 }]],
@@ -195,7 +195,7 @@
   [/russian twist|full twist|seated barbell twist|plate twist/, (n, o) => ['twist', { load: has(n, /barbell twist/) ? 'back' : has(n, /battle|bodyweight/) ? undefined : o.gear === 'dumbbells' ? 'goblet' : o.gear === 'plate' ? 'plate' : o.gear === 'medball' || has(n, /ball|sandbag/) ? 'ball' : undefined, feet: has(n, /straight/) ? 1 : 0 }, has(n, /bosu|battle|partner|sandbag|straight|barbell/) ? N : 0]],
   [/broomstick|standing twister|hip twist|^torso/, n => ['twist', { stand: 1, load: has(n, /stick/) ? 'stick' : undefined }, has(n, /bent/) ? N : 0]],
   [/wood ?chop|\bchop\b|cable lift|half-kneeling lift|corkscrew/, (n, o) => ['chop', { dir: has(n, /horizontal/) ? 'flat' : has(n, /low-to-high|lift/) ? 'up' : 'down', line: o.line || (has(n, /cable|half-kneeling|standing/) ? 'cable' : undefined), gear: o.line ? undefined : o.gear, post: has(n, /half/) ? 'half' : undefined }, has(n, /corkscrew/) ? N : 0]],
-  [/pallof|anti-rotation/, (n, o) => ['pallof', { line: o.line, post: o.post === 'kneel' ? 'kneel' : undefined, iso: has(n, /hold/) ? 1 : 0, twist: has(n, /rotation$/) && !has(n, /anti/) ? 1 : 0 }, has(n, /partner/) ? N : 0]],
+  [/pallof|anti-rotation/, (n, o) => ['pallof', { line: o.line || 'cable', post: o.post === 'kneel' ? 'kneel' : undefined, iso: has(n, /hold/) ? 1 : 0, twist: has(n, /rotation$/) && !has(n, /anti/) ? 1 : 0 }, has(n, /partner/) ? N : 0]],
   [/landmine (180|rotation|twist)/, () => ['landmine', { style: 'twist' }]],
   [/side bend/, (n, o) => ['sidebend', { load: o.line ? undefined : has(n, /barbell/) ? 'back' : 'dumbbells', line: o.line }, has(n, /45|ball|bosu|crunch/) ? N : 0]],
   [/bicycle|elbow to knee|otis/, n => has(n, /standing/) ? ['march', {}, N] : ['bicycle', {}]],
@@ -293,7 +293,7 @@
   [/svend|chest squeeze/, () => ['press', { post: 'stand', gear: 'plate', w: 0.215, grip: 'over' }, N]],
   [/pullover/, (n, o) => ['pullover', { gear: o.gear === 'barbell' || o.gear === 'ezbar' ? o.gear : undefined, post: has(n, /stability/) ? 'swisslie' : has(n, /decline/) ? 'decline' : undefined }, o.line || has(n, /machine/) ? N : 0]],
   [/straight[- ]arm.*(pull|press)|lat prayer|(rope|bar) (straight|pullover)/, (n, o) => ['straightpull', { line: o.line, handle: has(n, /rope/) ? 'rope' : undefined, one: o.one }]],
-  [/pull-?down|high row|high (cable|pulley).*row|high pulley row|incline bench pull$|straight bar cable pull/, (n, o) => has(n, /incline bench/) ? ['row', { post: 'proneinc', gear: 'dumbbells' }] : ['pulldown', { grip: has(n, /neutral|v-bar/) ? 'neutral' : o.grip, w: has(n, /close|narrow/) ? 0.17 : has(n, /shoulder-width/) ? 0.21 : undefined, one: o.one, line: o.line, post: has(n, /kneel/) ? 'kneel' : undefined, behind: has(n, /behind/) ? 1 : 0 }, has(n, /machine|hammer|lever|high row|pulley row|chest-supported|to reverse/) ? N : 0]],
+  [/pull-?down|high row|high (cable|pulley).*row|high pulley row|incline bench pull$|straight bar cable pull/, (n, o) => has(n, /incline bench/) ? ['row', { post: 'proneinc', gear: 'dumbbells' }] : ['pulldown', { grip: has(n, /neutral|v-bar/) ? 'neutral' : o.grip, w: has(n, /wide neutral/) ? 0.3 : has(n, /close|narrow/) ? 0.17 : has(n, /shoulder-width/) ? 0.21 : undefined, one: o.one, line: o.line, post: has(n, /kneel/) ? 'kneel' : undefined, behind: has(n, /behind/) ? 1 : 0 }, has(n, /machine|hammer|lever|high row|pulley row|chest-supported|to reverse/) ? N : 0]],
   [/landmine.*row|meadows|long bar row|t-bar|row with handle/, (n, o) => o.one || has(n, /meadows/) ? ['landmine', { style: 'row', one: 1 }] : ['@t_bar_row', {}, has(n, /chest|lying|machine/) ? N : 0]],
   [/(machine|hammer strength|leverage|lever).*row/, () => ['@seated_row', {}, 0], n => !has(n, /smith/)],
   [/half-kneeling single-arm row|shotgun|^partner standing row|close-grip seated row/, n => has(n, /seated/) ? ['row', { line: 'cable', post: 'seated' }] : has(n, /partner/) ? ['row', { line: 'band', post: 'split' }, N] : ['row', { line: 'cable', one: 1, post: has(n, /half/) ? 'half' : 'split' }]],
@@ -321,7 +321,25 @@
  ]
  /* Checked by hand against published descriptions, where the name alone misleads the rules above.
     [id, near] uses that movement, [1] keeps the match but calls it the closest one, [0] shows none. */
- const FIX = {"Isometric Wipers": [0],
+ const FIX = {"Skating": [1],
+  "Spinal Stretch": [1],
+  "Side-Lying Floor Stretch": [1],
+  "Adductor": [1],
+  "Adductor/Groin": [1],
+  "Lying Bent Leg Groin": [1],
+  "Knee Circles": [1],
+  "Elbows Back": [1],
+  "Behind Head Chest Stretch": [1],
+  "Dynamic Back Stretch": [1],
+  "Box Skip": [1],
+  "Alternating Deltoid Raise": [1],
+  "Drop Push (Plyo Push-Up Drop)": [1],
+  "Side-Lying Neck Endurance Test": [1],
+  "Seated Lateral Neck Hold": [1],
+  "Ankle Eversion": [1],
+  "Cable Rear Delt Fly": [1],
+  "Bent-Knee Hip Raise": ["legraise|{\"style\":\"reverse\"}", 0],
+  "Isometric Wipers": [0],
   "Lying Crossover": [0],
   "Otis-Up": [0],
   "Iron Cross": [0],

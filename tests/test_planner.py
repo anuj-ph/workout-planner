@@ -143,7 +143,7 @@ with sync_playwright() as p:
     # Library search and filters
     js("go('favourites');favTab='all';render()")
     heads = page.locator('.az-letter').all_inner_texts(); assert heads[:2] == ['Recent exercises', '0–9'], heads[:3]
-    page.locator('.show-all').click(); assert '1,313 ' in page.locator('#libCount').inner_text(); page.locator('.show-all').click()
+    page.locator('.show-all').click(); assert f"{js('SHOWN'):,} " in page.locator('#libCount').inner_text(); page.locator('.show-all').click()
     page.fill('#libSearch', 'squat with chains'); assert page.locator('.az-row').count() == 0, 'left out of the list'
     js("()=>{plans['2026-1-1']={title:'C',items:[exercise('Squat with Chains')]}}"); page.fill('#libSearch', 'squat with chain'); assert page.locator('.az-row').count() == 1, 'but still found once used'
     assert js("LADDERS.every(l=>l.steps.every(n=>!findEntry(n).hidden))") and js("LIBRARY.every(x=>!(x.common&&x.hidden))")

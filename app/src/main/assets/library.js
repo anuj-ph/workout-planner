@@ -41,7 +41,7 @@ const MUSCLE_FIX={
  'Copenhagen Plank':[['adductors','obliques'],['abs','glutes']],'Copenhagen Plank with Leg Lift':[['adductors','obliques'],['abs','glutes']],
  'Dead Hang':[['forearm_flexors'],['lats','shoulders']],'Overhead Squat':[['quads','glutes','shoulders'],['upper_back','abs']],
  'Wide-Grip Seated Cable Row':[['upper_back','lats'],['shoulders','biceps']],'Rucking':[['quads','glutes','calves'],['upper_back','abs']],
- 'Plate Pinch':[['forearm_flexors'],[]],'Scapular Pull-Up':[['lats','traps'],['upper_back']]
+ 'Plate Pinch':[['forearm_flexors'],[]],'Windshield Wipers':[['obliques','abs'],['hip_flexors']],'Suitcase Carry':[['obliques','forearm_flexors'],['traps','abs']],'Scapular Pull-Up':[['lats','traps'],['upper_back']]
 }
 /* The demonstration for a listed exercise, found from its name. near = the closest movement, not an exact match. */
 function guideFor(x){
@@ -71,6 +71,9 @@ LIST_RAW.split('\n').forEach(line=>{
   get guide(){return this._guide===undefined?(this._guide=guideFor(this)):this._guide}})
 })
 LIBRARY.forEach(x=>{if(REPEATS[x.name])x.aliases=[...x.aliases,...REPEATS[x.name]]})
+/* Names other gym apps use. */
+const ALSO={'Reverse Pec Deck':['Rear Delt Machine','Rear Delt Fly Machine'],'Machine Hip Abduction':['Hip Abduction Machine'],'Machine Hip Adduction':['Hip Adduction Machine'],'Wide Neutral-Grip Lat Pulldown':['Lat Pulldown Wide Neutral Grip'],'Machine Ab Crunch':['Ab Crunch Machine'],'Machine Leg Extension':['Leg Extension Machine'],'Cable V-Bar Pushdown':['Triceps Pushdown V-Bar']}
+LIBRARY.forEach(x=>{if(ALSO[x.name])x.aliases=[...x.aliases,...ALSO[x.name]]})
 const squash=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')
 const LIBRARY_BY_NAME=new Map()
 LIBRARY.forEach(x=>[...x.aliases,x.own&&x.guide.id].filter(Boolean).forEach(n=>LIBRARY_BY_NAME.set(squash(n),x)))

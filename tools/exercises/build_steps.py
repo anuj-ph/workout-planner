@@ -5,7 +5,9 @@ import json, pathlib, sys
 HERE = pathlib.Path(__file__).parent
 m = json.load(open(sys.argv[1]))
 # Their version uses another position or weight than the one shown in 3D, so the app's own steps stay.
-DIFFERS = 'Barbell Wrist Curl;Dumbbell Wrist Curl;Dumbbell Reverse Wrist Curl;Reverse Wrist Curl;Dumbbell Z Press;Overhead Carry;Overhead Triceps Extension;Single-Arm Lat Pulldown;Kettlebell Clean'.split(';')
+DIFFERS = ('Barbell Wrist Curl;Dumbbell Wrist Curl;Dumbbell Reverse Wrist Curl;Reverse Wrist Curl;Dumbbell Z Press;Overhead Carry;Overhead Triceps Extension;Single-Arm Lat Pulldown;Kettlebell Clean;'
+ 'Hip Thrust;Cable Rope Overhead Triceps Extension;Hamstring Stretch;Neck Flexion;Lateral Neck Raise;L-Sit;Single-Arm Dumbbell Row;Sled Pull;Body Saw;Handstand Push-Up;Handstand Hold;Cross-Body Hammer Curl;'
+ 'Barbell Calf Raise;Dumbbell Calf Raise;Single-Leg Calf Raise;Ankle Circles;Reverse Hyperextension;Skull Crusher').split(';')
 own = json.load(open(HERE / 'own_steps.json')); out = {}
 for n, s in m.items():
     o = s.get('open'); src = sorted({'open': 'Open Exercises Dataset', 'movekit': 'MoveKit', 'fed': 'free-exercise-db', 'longhaul': 'Longhaul Fitness'}[k] for k in s)

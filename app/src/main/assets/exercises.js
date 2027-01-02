@@ -329,7 +329,7 @@ Bench Triceps Dip Straight Legs|13|6|0
 Bent Press|11|13|0
 Bent-Arm Barbell Pullover|1|4|0
 Bent-Arm Dumbbell Pullover|1|9|0
-Bent-Knee Hip Raise|8|0|0
+Bent-Knee Hip Raise|0|0|0
 Bent-Knee Soleus Raise|3|0|0
 Bent-Over Barbell Row|1|4|0
 Bent-Over Broomstick Twist|0|0|0
@@ -1405,7 +1405,7 @@ Neutral-Grip Incline Dumbbell Bench Press|5|9|0|Hammer Grip Incline DB Bench Pre
 Neutral-Grip Lat Pulldown|1|15|0
 Neutral-Grip Pull-Up|1|18|0
 No Money|11|0|0
-Nordic Hamstring Curl|8|4|0
+Nordic Hamstring Curl|8|0|0
 Oblique Crunch|0|0|0
 Oblique Crunches - on the Floor|0|0|0
 Oblique Knee Raise|0|0|0|Oblique Knee Raises
@@ -2456,6 +2456,7 @@ Weighted Squat|8|0|0
 Weighted Step-Up|8|6|0|Weighted Step Ups
 Wheelbarrow Push-Up|7|0|0
 Wheelbarrow Walk|7|0|1
+Wide Neutral-Grip Lat Pulldown|1|15|0
 Wide Push-Up|5|0|0
 Wide Stance Barbell Squat|8|4|0
 Wide-Grip Barbell Bench Press|5|4|0

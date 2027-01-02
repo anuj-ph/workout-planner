@@ -1,6 +1,6 @@
 # Workout Trainer
 
-A single-user, offline Android workout planner. Build workouts from 1,313 exercises, log weights and reps, follow progress, and see nearly all of them demonstrated in 3D.
+A single-user, offline Android workout planner. Build workouts from 1,300 exercises, log weights and reps, follow progress, and see nearly all of them demonstrated in 3D.
 
 The app is a WebView around the files in `app/src/main/assets`. All network access is blocked; "Find a video" opens YouTube outside the app. Data is kept in the app's local storage, so uninstalling removes it: export a backup first (Home > Backup).
 

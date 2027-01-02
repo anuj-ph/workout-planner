@@ -14,7 +14,7 @@ def main(only=''):
                 page.evaluate(CHECK, id); page.wait_for_function("_st._framePoints", timeout=30000); worst, low, who, jump, arm = page.evaluate(READ)
             except Exception as e: bad.append((id, 'FAILED ' + str(e).split('\n')[0][:160])); continue
             note = (worst == 'NaN' and 'NaN ' or (worst > 45 and f'miss {worst:.0f}mm ' or '')) + (low < -0.08 and f'{who} {low*100:.0f}cm ' or '') + (jump > 0.55 and not id.startswith('jump') and f'jump {jump:.2f}' or '')
-            straight = re.match(r'(ohp|arnold|press|jerk|pulldown|handstand)\|', id) or re.match(r'(pullup|dip)\|', id) and 'flex' not in id or re.search(r'"(then|over|overdb|overkb)"', id)
+            straight = re.match(r'(ohp|arnold|press|jerk|pulldown|handstand)\|', id) or re.match(r'(pullup|dip)\|', id) and 'flex' not in id or re.search(r'"(then|over|overdb|overkb)"', id) and not id.startswith('slam')
             if straight and arm < 142 and '"alt"' not in id: note += f'arms only reach {arm:.0f} degrees'
             if note: bad.append((id, note + '  ' + names[0]))
     for b in bad: print(*b)

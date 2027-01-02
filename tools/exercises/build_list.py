@@ -17,7 +17,7 @@ OVERRIDE = {  # name: (group, equipment, unit)
  'Full-ROM Lat Pulldown': ('Back', 'Machine', 'reps'), 'Bench Sprint': ('Cardio', 'Box or bench', 'sec'), 'Front Rack Position': ('Stretches', 'Barbell', 'sec'), 'Wall Slides': ('Shoulders', '', 'reps'), 'Wall Walk': ('Shoulders', '', 'reps'),
  'Reverse Snow Angel': ('Back', '', 'reps'), 'Spider Crawl': ('Full Body', '', 'sec'), 'Backward Walk': ('Cardio', '', 'min'), 'Stability Ball Pull-in': ('Abs & Core', 'Stability ball', 'reps'), 'Parallel Support Hold (Chairs/Bars)': ('Triceps', 'Dip bars', 'sec'),
  'Single-Arm Dumbbell Hammer Hold': ('Biceps', 'Dumbbell', 'sec'), 'BOSU Burpee and Press': ('Cardio', 'BOSU', 'reps'), 'Power Partials': ('Shoulders', 'Dumbbell', 'reps'), 'Reverse Pedal': ('Cardio', 'Machine', 'min'),
- 'Butterfly': ('Chest', 'Machine', 'reps'), 'Hip Hinge Drill': ('Legs & Glutes', '', 'reps'), 'Lying Spinal Twist': ('Stretches', '', 'sec'), 'Isometric Wipers': ('Chest', '', 'reps'),
+ 'Bent-Knee Hip Raise': ('Abs & Core', '', 'reps'), 'Butterfly': ('Chest', 'Machine', 'reps'), 'Hip Hinge Drill': ('Legs & Glutes', '', 'reps'), 'Lying Spinal Twist': ('Stretches', '', 'sec'), 'Isometric Wipers': ('Chest', '', 'reps'),
 }
 def rx(s): return re.compile(s, re.I)
 SPELLING = [(rx(r'\bCrunche\b'), 'Crunch'), (rx(r'\bFlye\b'), 'Fly'), (rx(r'\bPunche\b'), 'Punch'), (rx(r'\ba-Skips'), 'A-Skips'), (rx(r'\bTyre\b'), 'Tyre')]
