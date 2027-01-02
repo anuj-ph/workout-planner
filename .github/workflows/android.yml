@@ -48,11 +48,9 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          VERSION=$(sed -nE "s/^[[:space:]]*versionName[[:space:]]+'([^']+)'.*/\1/p" app/build.gradle | head -n 1)
-          [ -n "$VERSION" ] || { echo "::error::No versionName in app/build.gradle"; exit 1; }
+          VERSION="$((GITHUB_RUN_NUMBER / 100)).$(printf %02d $((GITHUB_RUN_NUMBER % 100)))" # the same as versionName in app/build.gradle
           APK=$(find built -name '*.apk' | head -n 1); AAB=$(find built -name '*.aab' | head -n 1)
           if [ "$GITHUB_REF" = "refs/heads/main" ]; then
-            gh release view "v$VERSION" > /dev/null 2>&1 && VERSION="$VERSION.$GITHUB_RUN_NUMBER"
             mv "$APK" "workout-trainer-$VERSION.apk"; mv "$AAB" "workout-trainer-$VERSION.aab"
             gh release create "v$VERSION" "workout-trainer-$VERSION.apk" "workout-trainer-$VERSION.aab" --target "$COMMIT" --latest --title "v$VERSION" --generate-notes
           else

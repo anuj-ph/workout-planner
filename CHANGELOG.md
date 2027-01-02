@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.51
+
+From now on the version number follows the build number: build 51 is version 0.51. It is newer than 1.3.0.
+
+- The version on the home screen and in backups comes from the build itself.
+
 ## 1.3.0
 
 - **Exercise guides rebuilt.** All 30 movements are redone, with hands on the handles, backs on the pads and the whole body in view.
