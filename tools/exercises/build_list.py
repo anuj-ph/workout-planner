@@ -5,6 +5,8 @@ HERE = pathlib.Path(__file__).parent
 OUT = HERE.parent.parent / 'app/src/main/assets/exercises.js'
 # Names that are the same exercise as one of the 3D guides, so they are not listed twice.
 GUIDED = json.loads((HERE / 'guided.json').read_text())
+# Equipment checked against published exercise databases.
+EQUIPMENT_FIX = json.loads((HERE / 'equipment_fixes.json').read_text())
 OVERRIDE = {  # name: (group, equipment, unit)
  'Adductor': ('Stretches', '', 'sec'), 'Adductor/Groin': ('Stretches', '', 'sec'), 'Kneeling Hip Flexor': ('Stretches', '', 'sec'),
  'Standing Hip Flexors': ('Stretches', '', 'sec'), 'Lying Glute': ('Stretches', '', 'sec'), 'Lying Hamstring': ('Stretches', '', 'sec'),
@@ -15,7 +17,7 @@ OVERRIDE = {  # name: (group, equipment, unit)
  'Full-ROM Lat Pulldown': ('Back', 'Machine', 'reps'), 'Bench Sprint': ('Cardio', 'Box or bench', 'sec'), 'Front Rack Position': ('Stretches', 'Barbell', 'sec'), 'Wall Slides': ('Shoulders', '', 'reps'), 'Wall Walk': ('Shoulders', '', 'reps'),
  'Reverse Snow Angel': ('Back', '', 'reps'), 'Spider Crawl': ('Full Body', '', 'sec'), 'Backward Walk': ('Cardio', '', 'min'), 'Stability Ball Pull-in': ('Abs & Core', 'Stability ball', 'reps'), 'Parallel Support Hold (Chairs/Bars)': ('Triceps', 'Dip bars', 'sec'),
  'Single-Arm Dumbbell Hammer Hold': ('Biceps', 'Dumbbell', 'sec'), 'BOSU Burpee and Press': ('Cardio', 'BOSU', 'reps'), 'Power Partials': ('Shoulders', 'Dumbbell', 'reps'), 'Reverse Pedal': ('Cardio', 'Machine', 'min'),
- 'Butterfly': ('Chest', 'Machine', 'reps'),
+ 'Bent-Knee Hip Raise': ('Abs & Core', '', 'reps'), 'Butterfly': ('Chest', 'Machine', 'reps'), 'Hip Hinge Drill': ('Legs & Glutes', '', 'reps'), 'Lying Spinal Twist': ('Stretches', '', 'sec'), 'Isometric Wipers': ('Chest', '', 'reps'),
 }
 def rx(s): return re.compile(s, re.I)
 SPELLING = [(rx(r'\bCrunche\b'), 'Crunch'), (rx(r'\bFlye\b'), 'Fly'), (rx(r'\bPunche\b'), 'Punch'), (rx(r'\ba-Skips'), 'A-Skips'), (rx(r'\bTyre\b'), 'Tyre')]
@@ -75,7 +77,8 @@ def main():
         for a, b in SPELLING: name = a.sub(b, name)
         name = name[0].upper() + name[1:]
         if name.lower() in taken: continue
-        it = items.setdefault(name.lower(), [name, *classify(name, r['entry_type']), []])
+        group, equip, unit = classify(name, r['entry_type'])
+        it = items.setdefault(name.lower(), [name, group, EQUIPMENT_FIX.get(name, equip), unit, []])
         o = r['original_name'].strip()
         norm = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
         if norm(o) not in {norm(name), *map(norm, it[4])}: it[4].append(o)

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.61
+
+- **Progress Report**, a new item on Home. A table shows where each exercise started, where it is now and the change. Each workout has its own charts: drag across one to see every weight on that day.
+- **Personal Bests** on Home: the three newest, and See All for every exercise.
+- **Body weight.** Log it from the Progress Report. It is kept in backups.
+- **Workout History** lists the sets and best set of each exercise. The calendar button shows every month, with a dot on each day you trained.
+- **Search has the whole screen.** Recent exercises come first, filters fold away behind one button, and about six results fit above the keyboard.
+- **Exercises checked against published sources.** Equipment, muscles and steps were corrected where they were wrong. Many steps now come from the Open Exercises Dataset and say so.
+- **Demonstrations corrected.** Arms straighten fully, kettlebell cleans start from a swing, and movements that showed a different exercise are fixed or marked as the closest one.
+- **A shorter list: 1,300 exercises**, down from 2,266. The ones left out were mostly unusual versions that only showed the closest movement. Saved workouts that use one keep its page and history, and search still finds it.
+- The Today's Plan card is gone from Home. Log Workout shows the same thing.
+
 ## 0.59
 
 - **Variations.** Every exercise page has a Variations tab with other versions of the same movement. From a workout, tap Use to swap one in; sets you have already ticked stay with the old one.

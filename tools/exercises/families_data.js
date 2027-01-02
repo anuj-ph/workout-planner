@@ -14,7 +14,6 @@ exports.SAME = {
  'Bulgarian Split Squat': 'Bench Bulgarian Split Squats Left;Bench Bulgarian Split Squats Right;Bulgarian Split Squat Bodyweight Left;Bulgarian Split Squat Bodyweight Right',
  'Tyre Flips': 'Tire Flip',
  'Medicine Ball Slam': 'Ball Slam;Dead Ball Slam;Overhead Slam',
- 'Glute Bridge': 'Bent-Knee Hip Raise',
  'Plank': 'Elbow Plank',
  'Side Plank': 'Elbow Side Plank;Side Bridge',
  'High Knees': 'High Knees (1-in);High-Knees Running',
@@ -45,10 +44,27 @@ exports.SAME = {
  'Dumbbell Skull Crusher': 'Lying Dumbbell Triceps Extension',
  'Cat-Camel': 'Cat Stretch',
  'Kneeling Hip Flexor Stretch': 'Kneeling Hip Flexor',
- 'Overhead Lat Stretch': 'Overhead Lat'
+ 'Overhead Lat Stretch': 'Overhead Lat',
+ 'Barbell Back Squat': 'Barbell Squat',
+ 'Dumbbell Hammer Curl': 'Hammer Curl',
+ 'Dumbbell Biceps Curl': 'Biceps Curl',
+ 'Lunge': 'Forward Lunge',
+ 'Lying Leg Raise': 'Leg Raise',
+ 'Dip': 'Parallel Bar Dip',
+ 'Snatch': 'Barbell Snatch',
+ 'Clean': 'Barbell Full Clean',
+ 'Clean and Jerk': 'Barbell Clean and Jerk',
+ 'Clean and Press': 'Barbell Clean and Press',
+ 'Clean Pull': 'Barbell Clean Pull',
+ 'Power Snatch': 'Barbell Power Snatch',
+ 'Machine Hip Abduction': 'Thigh Abductor',
+ 'Machine Hip Adduction': 'Thigh Adductor',
+ 'Pallof Press': 'Cable Pallof Press',
+ 'Cable Wood Chop': 'Cable Chop;High-to-Low Cable Wood Chop',
+ 'Low-to-High Cable Fly': 'Low Cable Crossover;Cable Low Chest Fly'
 }
 /* Names the script would merge, but that are different enough to log on their own. */
-exports.KEEP = ['Dumbbell Alternating Arnold Press', 'Dumbbell Kneeling Arnold Press', 'Kettlebell Arnold Press', 'Barbell Band Back Squat', 'Barbell Alternating Biceps Curl',
+exports.KEEP = ['Calf Raise on a Dumbbell', 'Dumbbell Alternating Arnold Press', 'Dumbbell Kneeling Arnold Press', 'Kettlebell Arnold Press', 'Barbell Band Back Squat', 'Barbell Alternating Biceps Curl',
  'Bent-Arm Barbell Pullover', 'Bent-Arm Dumbbell Pullover', 'Kettlebell Pullover', 'EZ-Bar Skull Crusher', 'Seated Cable Rope Face Pull', 'Cable Incline Pushdown', 'Close-Grip EZ-Bar Press',
  'Close-Grip EZ-Bar Curl with Band', 'Straight-Bar Dip', 'Dumbbell Close-Grip Push-Up', 'Standing Concentration Curl', 'Kettlebell Cossack Squat', 'Kettlebell Overhead Triceps Extension',
  'Double Kettlebell Snatch', 'Double Kettlebell Floor Press', 'Double Kettlebell Push Press', 'Landmine Single-Leg Romanian Deadlift', 'Alternating Hamstring Curl', 'Floor Glute-Ham Raise', 'Reverse Plate Curl',
@@ -58,12 +74,20 @@ exports.KEEP = ['Dumbbell Alternating Arnold Press', 'Dumbbell Kneeling Arnold P
 exports.HIDDEN = [
  'Alternating Foot Step;Bag Tackle and Reset;Circus Bell;Climb Hand Switch;Cluster;De Hover;Lateral in-in-Out-Out;Moving Claw Series;Partner Help Ups;Pass Through / Shoot Through;Pyramid;Pyramid Climb;Rack Delivery;Rolling Hills',
  "Runner's 5;Side to Side;Single-Arm Against Wall;Spell Caster;Tap Backs;Upper Body Freeze;Snake Move;Snakes;The Straddle;Return Push from Stance;Spiral Whips;Tabata Protocol (20s/10s);Car Drivers;Freestyle Blitz (All-Out);Single-Leg Drill (Left);Single-Leg Drill (Right)",
- 'Total Shoulder Rotation ROM Test;Elbow Flexion and Extension ROM;Knee Flexion and Extension ROM;Seated Hip Internal/External Rotation ROM;Seated Thoracic Rotation ROM;Side-Lying External Rotation Endurance Test;Side-Lying Neck Endurance Test;Wall Posterior Shoulder Flexibility Test;Push-Up Position Hand Tap Test;Ground and Pound (Mount);Double Time;River Dance;No Money'
+ 'Total Shoulder Rotation ROM Test;Elbow Flexion and Extension ROM;Knee Flexion and Extension ROM;Seated Hip Internal/External Rotation ROM;Seated Thoracic Rotation ROM;Side-Lying External Rotation Endurance Test;Side-Lying Neck Endurance Test;Wall Posterior Shoulder Flexibility Test;Push-Up Position Hand Tap Test;Neck Foam Roll;Lower Back Foam Roll;Ground and Pound (Mount);Double Time;River Dance;No Money'
+]
+/* The library shows exercises that have their own demonstration, the everyday list, every ladder step, and these.
+   The rest are left out of lists and search; saved workouts that use them still work. */
+exports.EXTRA = [
+ 'Barbell Hack Squat;Hack Squat;Pendulum Squat;Weighted Sissy Squat;Single-Leg Leg Extension;Donkey Calf Raise;Calf Press;Barbell Seated Calf Raise;Machine Glute Kickback;Lateral Step-Up;Single-Leg Step-Down;Single-Leg 45° Leg Press;Band Pull-Through;Single-Leg Back Extension;Machine Back Extension',
+ 'Machine Bench Press;Decline Machine Chest Press;Smith Machine Close-Grip Bench Press;Pin Press;Svend Press;Chest-Supported T-Bar Row;Machine Pullover;Hammer Strength High Row;Suspension Face Pull;Suspension Chest Fly;Suspension Biceps Curl;Suspension Triceps Extension',
+ 'Reverse Machine Fly;Cuban Press;Bradford/Rocky Press;Incline Dumbbell Front Raise;Leaning Single-Arm Dumbbell Lateral Raise;Machine Preacher Curl;Cable Preacher Curl;Lying Cable Curl;Tate Press;Cross-Body Cable Triceps Extension;Seated Dip Machine;Barbell Wrist Curl Behind the Back',
+ 'Torso Rotation Machine;Cable Reverse Crunch;Press Sit-Up;Stir the Pot;Pseudo Planche Push-Up;Sumo Deadlift High Pull;Lateral Bound;Lateral Box Jump',
 ]
 /* The everyday list the library and picker open on. */
 exports.COMMON = [
  'Barbell Bench Press;Dumbbell Bench Press;Barbell Incline Bench Press;Dumbbell Incline Bench Press;Decline Barbell Bench Press;Machine Chest Press;Incline Machine Chest Press;Smith Machine Bench Press;Smith Machine Incline Bench Press;Cable Standing Chest Fly;Cable Crossover;Low-to-High Cable Fly;High-to-Low Cable Fly;Dumbbell Chest Fly;Incline Dumbbell Fly;Pec Deck;Cable Chest Press;Band Chest Press;Push-Up;Incline Push-Up;Knee Push-Up;Decline Push-Up;Wide Push-Up;Wall Push-Up;Archer Push-Up;Single-Arm Push-Up;Chest Dip;Dumbbell Floor Press;Barbell Floor Press;Suspended Push-Up;Plyo Push-Up;Landmine Press;Push-Up Plus',
- 'Pull-Up;Chin-Up;Neutral-Grip Pull-Up;Wide-Grip Pull-Up;Band Assisted Pull-Up;Machine Assisted Pull-Up;Negative Pull-Up;Weighted Pull-Up;Archer Pull-Up;Single-Arm Chin-Up;Scapular Pull-Up;Lat Pulldown;Wide-Grip Lat Pulldown;Close-Grip Lat Pulldown;Reverse-Grip Lat Pulldown;Neutral-Grip Lat Pulldown;Single-Arm Lat Pulldown;Band Lat Pulldown;Straight-Arm Lat Pulldown;Barbell Row;Pendlay Row;Reverse-Grip Barbell Row;Dumbbell Row;Single-Arm Dumbbell Row;Chest-Supported Dumbbell Row;Seated Cable Row;Wide-Grip Seated Cable Row;Single-Arm Cable Row;Seated Machine Row;Machine High Row;Landmine T-Bar Row;Inverted Row;Suspension Row;Feet Elevated Inverted Row;Band Row;Kettlebell Row;Dumbbell Renegade Row;Barbell Shrug;Dumbbell Shrug;Trap Bar Shrug;Dumbbell Pullover;Back Extension;Reverse Hyperextension;Barbell Good Morning;Barbell Rack Pull;Seal Row;Bodyweight Muscle-Up;Superman',
+ 'Pull-Up;Chin-Up;Neutral-Grip Pull-Up;Wide-Grip Pull-Up;Band Assisted Pull-Up;Machine Assisted Pull-Up;Negative Pull-Up;Weighted Pull-Up;Archer Pull-Up;Single-Arm Chin-Up;Scapular Pull-Up;Lat Pulldown;Wide-Grip Lat Pulldown;Close-Grip Lat Pulldown;Reverse-Grip Lat Pulldown;Neutral-Grip Lat Pulldown;Wide Neutral-Grip Lat Pulldown;Single-Arm Lat Pulldown;Band Lat Pulldown;Straight-Arm Lat Pulldown;Barbell Row;Pendlay Row;Reverse-Grip Barbell Row;Dumbbell Row;Single-Arm Dumbbell Row;Chest-Supported Dumbbell Row;Seated Cable Row;Wide-Grip Seated Cable Row;Single-Arm Cable Row;Seated Machine Row;Machine High Row;Landmine T-Bar Row;Inverted Row;Suspension Row;Feet Elevated Inverted Row;Band Row;Kettlebell Row;Dumbbell Renegade Row;Barbell Shrug;Dumbbell Shrug;Trap Bar Shrug;Dumbbell Pullover;Back Extension;Reverse Hyperextension;Barbell Good Morning;Barbell Rack Pull;Seal Row;Bodyweight Muscle-Up;Superman',
  'Barbell Overhead Press;Dumbbell Shoulder Press;Seated Dumbbell Press;Barbell Seated Shoulder Press;Machine Shoulder Press;Smith Machine Seated Shoulder Press;Arnold Dumbbell Press;Barbell Push Press;Kettlebell Press;Single-Arm Dumbbell Overhead Press;Band Overhead Press;Dumbbell Lateral Raise;Seated Dumbbell Lateral Raise;Single-Arm Cable Lateral Raise;Machine Lateral Raise;Band Lateral Raise;Dumbbell Front Raise;Front Plate Raise;Cable Front Raise;Dumbbell Rear Delt Fly;Reverse Pec Deck;Cable Rear Delt Fly;Cable Rope Face Pull;Band Pull Apart;Barbell Upright Row;Cable Upright Row;Cable External Rotation;Cable Internal Rotation;Band External Rotation;Dumbbell Cuban Press;Pike Push-Up;Elevated Pike Push-Up;Handstand Hold;Wall Handstand Hold;Wall Handstand Push-Up;Handstand Push-Up;Dumbbell Z Press;Dumbbell Scaption',
  'Barbell Biceps Curl;EZ-Bar Curl;Dumbbell Biceps Curl;Alternating Dumbbell Curl;Incline Dumbbell Curl;Dumbbell Hammer Curl;Cross-Body Hammer Curl;Preacher Curl;Dumbbell Preacher Curl;Machine Biceps Curl;Concentration Curl;Cable Curl;Cable Rope Hammer Curl;Spider Curl;Reverse-Grip Barbell Curl;Zottman Curl;Bayesian Curl;Band Biceps Curl;Kettlebell Biceps Curl;Seated Dumbbell Curl',
  'Cable Rope Pushdown;Triceps Pushdown;Single-Arm Cable Triceps Pushdown;Band Triceps Pushdown;Skull Crusher;EZ-Bar Skull Crusher;Dumbbell Skull Crusher;Overhead Triceps Extension;Cable Rope Overhead Triceps Extension;Single-Arm Dumbbell Triceps Extension;Close-Grip Barbell Bench Press;Dumbbell Kickback;Bench Dip;Dip;Assisted Dip;Negative Dip;Weighted Dip;Ring Dip;Machine Triceps Extension;Triceps Dip Machine;Diamond Push-Up;Close-Grip Push-Up;JM Press',
@@ -80,16 +104,16 @@ exports.LADDERS = [
  { name: 'Push-up', steps: ['Wall Push-Up', 'Incline Push-Up', 'Knee Push-Up', 'Push-Up', 'Diamond Push-Up', 'Decline Push-Up', 'Archer Push-Up', 'Single-Arm Push-Up'], at: 12 },
  { name: 'Pull-up', steps: ['Dead Hang', 'Scapular Pull-Up', 'Band Assisted Pull-Up', 'Negative Pull-Up', 'Chin-Up', 'Pull-Up', 'Weighted Pull-Up', 'Archer Pull-Up', 'Single-Arm Chin-Up'], at: 8 },
  { name: 'Bodyweight row', steps: ['Band Row', 'Suspension Row', 'Inverted Row', 'Feet Elevated Inverted Row'], at: 12 },
- { name: 'Dip', steps: ['Bench Dip', 'Assisted Dip', 'Negative Dip', 'Dip', 'Weighted Dip', 'Ring Dip'], at: 10 },
+ { name: 'Dip', steps: ['Assisted Dip', 'Negative Dip', 'Dip', 'Weighted Dip', 'Ring Dip'], at: 10 },
  { name: 'Handstand push-up', steps: ['Pike Push-Up', 'Elevated Pike Push-Up', 'Wall Handstand Hold', 'Wall Handstand Push-Up', 'Handstand Push-Up'], at: 8 },
  { name: 'Single-leg squat', steps: ['Chair Squat', 'Bodyweight Squat', 'Split Squat', 'Bulgarian Split Squat', 'Assisted Pistol Squat', 'Pistol Squat'], at: 12 },
- { name: 'Barbell squat', steps: ['Dumbbell Goblet Squat', 'Barbell Back Squat', 'Barbell Front Squat', 'Overhead Squat'], at: 10 },
+ { name: 'Barbell squat', steps: ['Dumbbell Goblet Squat', 'Barbell Back Squat', 'Barbell Front Squat'], at: 10 },
  { name: 'Lunge', steps: ['Reverse Lunge', 'Lunge', 'Walking Lunge', 'Dumbbell Walking Lunge', 'Jump Lunge'], at: 12 },
  { name: 'Deadlift', steps: ['Hip Hinge Drill', 'Kettlebell Deadlift', 'Dumbbell Romanian Deadlift', 'Barbell Romanian Deadlift', 'Barbell Deadlift'], at: 10 },
  { name: 'Hip thrust', steps: ['Glute Bridge', 'Single-Leg Glute Bridge', 'Hip Thrust', 'Single-Leg Hip Thrust', 'Barbell Hip Thrust'], at: 12 },
  { name: 'Nordic curl', steps: ['Stability Ball Hamstring Curl', 'Slider Hamstring Curl', 'Eccentric Nordic (Assisted)', 'Nordic Hamstring Curl'], at: 8 },
  { name: 'Calf raise', steps: ['Calf Raise', 'Single-Leg Calf Raise', 'Dumbbell Single-Leg Calf Raise'], at: 15 },
- { name: 'Plank', steps: ['Knee Plank', 'Plank', 'RKC Plank', 'Body Saw', 'Ab Wheel Rollout', 'Standing Ab Rollout'], at: 10 },
+ { name: 'Plank', steps: ['Knee Plank', 'Plank', 'RKC Plank', 'Body Saw', 'Stability Ball Rollout', 'Ab Wheel Rollout'], at: 10 },
  { name: 'Side plank', steps: ['Knee Side Plank', 'Side Plank', 'Side Plank Leg Raise', 'Copenhagen Plank'], at: 10 },
  { name: 'Leg raise', steps: ['Reverse Crunch', 'Lying Leg Raise', 'Hanging Knee Raise', 'Hanging Leg Raise', 'Toes-to-Bar'], at: 12 },
  { name: 'Hollow body', steps: ['Dead Bug', 'Hollow Body Hold', 'Hollow Body Rock', 'V-Up'], at: 12 },

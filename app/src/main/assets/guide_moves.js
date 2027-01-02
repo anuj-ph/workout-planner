@@ -99,6 +99,10 @@
   return q.multiply(a._chestRest.clone().invert())
  }
  const GRIPR = 0.0145
+ /* Poses are written as if the arm were 0.53 long from shoulder to grip. The real one is longer, so far
+    targets move out until the elbow is nearly straight, and near ones stay where they are. */
+ const FULL = 0.607
+ const stretch = (d, full) => d < 0.36 ? d : Math.min(full, 0.36 + (d - 0.36) * (full - 0.36) / 0.15)
  /* Where an arm spec puts the hand, its elbow, and the directions it uses. */
  function armPlan(a, side, arm, kit, Qt) {
   if (arm.from) {
@@ -116,6 +120,9 @@
   if (arm.at) {
    const mid = kit.shoulderAt(a, 'Left').add(kit.shoulderAt(a, 'Right')).multiplyScalar(0.5)
    const at = arm.ref === 'world' ? V(...arm.at) : mid.add(w(arm.at))
+   // Hands placed in the room stay put, unless the weight hangs from them and is clear of the floor.
+   const free = arm.ref !== 'world' ? 1 : arm.ws ? Math.max(0, Math.min(1, (at.y - 0.26) / 0.14)) : 0
+   if (free) { const d = at.distanceTo(sh), k = 1 + (stretch(d, arm.fl || (arm.open ? 0.55 : FULL)) / d - 1) * free; at.sub(sh).multiplyScalar(k).add(sh) }
    const pole = sh.clone().add(w(arm.e || [0.3, -0.4, -0.2])); pole.isVector3World = true
    return { at, pole, g, w }
   }
@@ -125,7 +132,7 @@
   const F = U.clone().multiplyScalar(Math.cos(rad(bend))).addScaledVector(H, Math.sin(rad(bend)))
   const arr = v => w([v.x, v.y, v.z])
   const elbow = sh.clone().addScaledVector(arr(U), a.lengths.lUpperArm)
-  const at = elbow.clone().addScaledVector(arr(F), a.lengths.lForeArm + 0.07)
+  const at = elbow.clone().addScaledVector(arr(F), a.lengths.lForeArm + (arm.loose ? 0.07 : 0.1))
   const pole = elbow.clone().addScaledVector(arr(H), -0.25); pole.isVector3World = true
   return { at, pole, g, w, fore: arr(F) }
  }
@@ -269,7 +276,9 @@
    const list = (o.hands || ['Left', 'Right']).map(s => [s, P.gym(() => GYM3D.buildSingleKettlebell())])
    return f => list.forEach(([s, g]) => {
     const h = f.held[s], hang = o.rack ? f.w([s === 'Left' ? 0.8 : -0.8, -0.25, 0.25]) : (o.up ? V3(0, 1, 0) : V3(0, -1, 0))
-    const fore = o.over ? h.along.clone().negate().addScaledVector(h.palm, -0.55) : hang
+    // rest: 0 hangs from the hand in line with the arm, 1 has rolled over to lie on the back of the forearm.
+    const turn = (f.S.rest || 0) * 2.63
+    const fore = f.S.rest !== undefined ? h.along.clone().multiplyScalar(Math.cos(turn)).addScaledVector(h.palm, -Math.sin(turn)) : o.over ? h.along.clone().negate().addScaledVector(h.palm, -0.55) : hang
     basis(g, h.axis, fore.negate()); g.position.copy(h.at).add(V3(0, -0.262, 0).applyQuaternion(g.quaternion))
    })
   },

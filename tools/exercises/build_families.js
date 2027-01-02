@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), A = path.join(__dirname, '../.
 global.window = globalThis
 ;(0, eval)(fs.readFileSync(A + 'exercises.js', 'utf8').replace(/^const /gm, 'var '))
 ;(0, eval)(fs.readFileSync(A + 'recipes.js', 'utf8'))
-const { SAME, KEEP, COMMON, LADDERS, HIDDEN } = require('./families_data.js')
+const { SAME, KEEP, COMMON, LADDERS, HIDDEN, EXTRA } = require('./families_data.js')
 const rows = LIST_RAW.split('\n').map(l => { const [name, g, e, u] = l.split('|'); return { name, g, e, u } })
 // Words that only repeat what the movement already is: its usual position, equipment or a longer way of saying it.
 const FILL = 'standing regular standard bodyweight the with a an on in from of and your medium conventional powerlifting two both simultaneous strict flat dumbbell dumbbells barbell cable band kettlebell kettlebells rope bar straight machine ez seated bench bent over grip arm single one alternating incline decline floor kneeling neutral suspension smith plate double leverage leg'.split(' ')
@@ -17,7 +17,7 @@ const key = x => {
 }
 const groups = {}
 rows.forEach(x => { if (!KEEP.includes(x.name)) (groups[key(x)] = groups[key(x)] || []).push(x) })
-const hidden = HIDDEN.join(';').split(';'), common = COMMON.join(';').split(';').map(s => s.trim()).filter(Boolean), same = {}
+const hidden = HIDDEN.join(';').split(';'), extra = EXTRA.join(';').split(';'), common = COMMON.join(';').split(';').map(s => s.trim()).filter(Boolean), same = {}
 const fixed = Object.fromEntries(Object.entries(SAME).flatMap(([to, l]) => l.split(';').map(n => [n.trim(), to])))
 Object.values(groups).forEach(g => {
  if (g.length < 2) return
@@ -33,17 +33,19 @@ const known = new Set(rows.map(x => x.name)), guided = JSON.parse(fs.readFileSyn
 const text = JSON.stringify([...Object.keys(out)])
 ;(0, eval)(fs.readFileSync(A + 'library.js', 'utf8').replace(/^const /gm, 'var ').split('/* Every exercise')[0].split('/* The demonstration')[0])
 CATALOG.forEach(x => known.add(x.name))
-const bad = [...Object.keys(same), ...Object.values(same), ...common, ...hidden, ...LADDERS.flatMap(l => l.steps), ...KEEP].filter(n => !known.has(n))
+const bad = [...Object.keys(same), ...Object.values(same), ...common, ...hidden, ...extra, ...LADDERS.flatMap(l => l.steps), ...KEEP].filter(n => !known.has(n))
 const main = n => same[n] || n
+const keep = new Set([...common, ...extra, ...LADDERS.flatMap(l => l.steps)].map(main)), own = new Set(CATALOG.map(x => x.name))
+const left = rows.filter(x => !same[x.name] && !own.has(x.name) && !keep.has(x.name) && (hidden.includes(x.name) || !recipeFor(x) || recipeFor(x).near)).map(x => x.name)
 const merged = [...common, ...LADDERS.flatMap(l => l.steps)].filter(n => same[n])
 if (bad.length) console.log('NOT IN THE LIST:', [...new Set(bad)].join('; '))
 if (merged.length) console.log('COMMON BUT MERGED:', merged.map(n => n + ' -> ' + same[n]).join('; '))
-console.log(Object.keys(same).length + ' repeats merged into ' + Object.keys(out).length + '; ' + common.length + ' common; ' + (known.size - Object.keys(same).length) + ' left')
+console.log(Object.keys(same).length + ' repeats merged into ' + Object.keys(out).length + '; ' + common.length + ' common; ' + (known.size - Object.keys(same).length) + ' left, ' + (known.size - Object.keys(same).length - left.length) + ' shown')
 if (process.argv.includes('-v')) Object.entries(out).sort().forEach(([t, l]) => console.log(t + ' = ' + l.join('; ')))
 fs.writeFileSync(A + 'families.js', `/* Written by tools/exercises/build_families.js. Edit families_data.js there instead.
    Repeated names, the everyday exercises, and the easier-to-harder ladders. */
 const SAME_RAW=\`${Object.entries(out).map(([t, l]) => t + '|' + l.join('|')).join('\n')}\`
 const COMMON_RAW=\`${[...new Set(common.map(main))].join('|')}\`
-const HIDDEN_RAW=\`${hidden.join('|')}\`
+const HIDDEN_RAW=\`${left.join('|')}\`
 const LADDERS=${JSON.stringify(LADDERS.map(l => ({ ...l, steps: l.steps.map(main) }))).replace(/\},\{/g, '},\n {')}
 `)

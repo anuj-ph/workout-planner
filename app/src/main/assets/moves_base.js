@@ -40,8 +40,8 @@
   lie: () => ({ S: put(S0, { hip: [0, 0.535, 0], pitch: -90, ...lieLegs }), g: [{ t: 'bench' }], t: 'Lie on a flat bench with your feet flat on the floor' }),
   floor: () => ({ S: put(S0, { hip: [0, 0.11, 0], pitch: -90, ...feet(0.16, 0.44, 8, { k: [0.06, 1, 0.2] }) }), g: [{ t: 'mat', z: -0.3 }], t: 'Lie on your back with your knees bent and feet flat' }),
   swisslie: () => ({ S: put(S0, { hip: [0, 0.52, 0.12], pitch: -86, ...feet(0.22, 0.56, 10, { k: [0.1, 0.6, 0.4] }) }), g: [{ t: 'swissball', at: [0, 0.3, -0.26], r: 0.3 }], t: 'Lie with your upper back on a stability ball, hips level and feet flat' }),
-  incline: o => { const a = o.ang || 40; return { S: put(S0, { hip: [0, 0.535, 0], pitch: -(90 - a), nk: [4, 0, 0], ...feet(0.24, 0.45, 12) }), g: [{ t: 'bench', angle: a }], t: 'Set the bench to about ' + (a < 35 ? 30 : 45) + '° and lie back with your feet flat' } },
-  decline: () => ({ S: put(S0, { hip: [0, 0.57, 0], pitch: -106, L: { a: [84, 10, 84], ref: 'world', h: [0, -1, 0] }, R: { a: [84, 10, 84], ref: 'world', h: [0, -1, 0] } }), g: [{ t: 'bench', angle: -16, h: 0.455, hooks: 1 }], t: 'Hook your legs in on a decline bench and lie back' }),
+  incline: o => { const a = o.ang || 40; return { S: put(S0, { hip: [0, 0.535, 0], pitch: -(90 - a), nk: [4, 0, 0], ...feet(0.24, 0.45, 12) }), g: [{ t: 'bench', angle: a }], t: 'Set the bench to about ' + (a < 35 ? 30 : a > 50 ? 60 : 45) + '° and lie back with your feet flat' } },
+  decline: () => ({ S: put(S0, { hip: [0, 0.57, 0], pitch: -106, L: { a: [84, 10, 84], ref: 'world', h: [0, -1, 0] }, R: { a: [84, 10, 84], ref: 'world', h: [0, -1, 0] } }), g: [{ t: 'bench', angle: -16, h: 0.455, hooks: 1 }], t: 'Hook your feet under the pads of a decline bench and lie back' }),
   proneinc: () => ({ S: put(S0, { hip: [0, 0.69, -0.12], pitch: 46, nk: [-16, 0, 0], ...feet(0.2, -0.52, 6, { hl: 35 }) }), g: [{ t: 'chestpad', pitch: 46, hip: [0, 0.69, -0.12] }], t: 'Lie chest-down on an incline bench with your toes on the floor' }),
   prone: () => ({ S: put(S0, { hip: [0, 0.75, -0.3], pitch: 90, nk: [-8, 0, 0], L: { a: [-4, 0, 8], ref: 'body' }, R: { a: [-4, 0, 8], ref: 'body' } }), g: [{ t: 'chestpad', pitch: 90, hip: [0, 0.75, -0.3] }], t: 'Lie face down on a raised bench' }),
   hinge: () => ({ S: put(stand(0.15), { hip: [0, 0.83, -0.2], pitch: 62, sp: [4, 0, 0], nk: [-22, 0, 0], ...feet(0.16, 0) }), g: [], t: 'Hinge at the hips until your torso is close to level, back flat and knees soft' }),
@@ -68,12 +68,14 @@
   rackkb: { arms: { at: [0.18, 0, 0.15], e: [0.2, -0.5, 0.16], g: [-1, 0, 0], soft: 1 }, gear: [{ t: 'kettlebells', over: 1 }], t: 'a kettlebell in each hand, resting on your forearms at shoulder height' },
   over: { arms: { at: [0.42, 0.44, -0.02], e: [0.5, 0, -0.3], g: [-1, 0, 0] }, gear: [{ t: 'barbell' }], t: 'a barbell locked out overhead' },
   overdb: { arms: { at: [0.24, 0.53, 0], e: [0.5, 0, -0.1], g: [0, 0, -1] }, gear: [{ t: 'dumbbells' }], t: 'the weights locked out overhead' },
+  overkb: { arms: { at: [0.24, 0.53, 0], e: [0.5, 0, -0.1], g: [-1, 0, 0] }, gear: [{ t: 'kettlebells', over: 1 }], t: 'the kettlebell locked out overhead, resting on your forearm' },
+  head: { arms: { at: [0.11, 0.2, -0.03], e: [0.6, 0.15, -0.1], open: [-0.6, 0, 1], d: [-0.6, 0.3, 0], cl: 0.3, soft: 1 }, gear: [], t: 'your hands behind your head, elbows wide' },
   zercher: { arms: { a: [22, 20, 118], h: [-0.25, 0.2, 1], g: [1, 0, 0], soft: 1, loose: [0, 0, -1] }, gear: [{ t: 'crookbar' }], t: 'a barbell in the crooks of your elbows' },
   trap: { arms: { a: [7, 90, 4], h: [0, 0, 1], g: [0, 0, 1], ref: 'world' }, gear: [{ t: 'trapbar' }], t: 'the trap bar by its handles' }
  }
  const withHold = (S, load) => put(S, both((HOLD[load] || HOLD.none).arms))
  const holdGear = o => clone((HOLD[o.load] || HOLD.none).gear)
- const START = o => o.load && !['none', 'hips', 'sidesfree'].includes(o.load) ? 'Hold ' + HOLD[o.load].t + '. ' : ''
+ const START = o => o.load && !['none', 'hips', 'sidesfree'].includes(o.load) ? 'Hold ' + (o.one ? HOLD[o.load].t.replace('in each hand by your sides', 'in one hand by your side').replace('the weights', 'the weight').replace('on each shoulder', 'on one shoulder').replace('in each hand, resting on your forearms', 'in one hand, resting on your forearm') : HOLD[o.load].t) + '. ' : ''
  const oneArm = (S, o, spare) => o.one ? put(S, { r: spare || ONHIP }) : S
 
  /* ---------- Weights, cables and bands ---------- */
@@ -100,9 +102,15 @@
 
  global.MOVE_FAMILIES = F
  global.MoveBase = { F, clone, mirror, put, both, feet, S0, HANG, ONHIP, stand, KNEEL, SQ, P3, lift, lower, altern, hold, reachHold, path, cycle, POST, post, HOLD, withHold, holdGear, START, oneArm, isBar, loadGear, pull, underfoot, twoPosts, kit, word, handsAt, palms, squatAt }
+ const FULL_REACH = { pullup: 0.68, 'pullup|under': 0.606, 'pullup|neutral': 0.606, pulldown: 0.648, hangraise: 0.592, lever: 0.64, arnold: 0.625, ohp: 0.622, rollout: 0.63, handstand: 0.53 }
+ const HANGS = ['deadlift', 'swing', 'slrdl', 'clean']
  global.makeMove = id => {
   const cut = id.indexOf('|'), opts = JSON.parse(id.slice(cut + 1)), m = F[id.slice(0, cut)](opts)
   if (opts.rails && m.gear.some(g => g.t === 'barbell')) m.gear = [...m.gear, { t: 'rails' }]
+  // How far the hand is from the wrist, seen from the shoulder, differs with the grip: this straightens the elbow for each.
+  const fam = id.slice(0, cut), fl = fam === 'pullup' && opts.w > 0.4 ? 0.662 : opts.behind && fam !== 'shrug' ? 0.652 : opts.wall ? 0.515 : FULL_REACH[fam + '|' + (opts.grip || '')] || FULL_REACH[fam]
+  if (fl) m.keys.forEach(([, S]) => { for (const k of ['l', 'r']) if (S[k] && S[k].at && S[k].ref !== 'world') S[k].fl = fl })
+  if (HANGS.includes(fam)) m.keys.forEach(([, S]) => { for (const k of ['l', 'r']) if (S[k] && S[k].at && S[k].ref === 'world') S[k].ws = 1 })
   m.oneBar = !!(opts.one && m.gear.some(g => ['barbell', 'ezbar', 'emptybar'].includes(g.t)))
   m.cam = m.cam || [0.7, 0.16]; m.sec = m.sec || 4.8; m.secd = (m.secd || []).filter(x => !m.pri.includes(x))
   m.phaseAt = p => { let i = 0; m.phases.forEach(([t], n) => { if (p >= t) i = n }); return i }

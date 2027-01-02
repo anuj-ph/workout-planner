@@ -6,7 +6,7 @@ const LIST_RAW=`180° Turn|4|0|0
 2-to-1 Landing|8|0|0
 3-Cone L-Drill|4|0|0|L-Drill (3 Cone Drill)
 3-Part Linear Start Drill|4|0|0|Linear 3-Part Start Technique
-3-Point Stance Chest Push|5|0|0|Chest Push from 3 point stance
+3-Point Stance Chest Push|5|16|0|Chest Push from 3 point stance
 3/4 Sit-Up|0|0|0
 4-Corner Drill|4|0|0
 45° Bicycle Twist|0|0|0|45 Degree Bicycle Twisting
@@ -24,7 +24,7 @@ Ab Roller|0|1|0
 Ab Stretch (Variation 1)|12|0|1|Abdominals Stretch Variation One
 Ab Stretch (Variation 2)|12|0|1|Abdominals Stretch Variation Two
 Ab Stretch (Variation 3)|12|0|1|Abdominals Stretch Variation Three
-Ab Stretch (Variation 4)|12|0|1|Abdominals Stretch Variation Four
+Ab Stretch (Variation 4)|12|23|1|Abdominals Stretch Variation Four
 Ab Wheel Crawls|0|1|1
 Ab Wheel Inchworm|7|1|0
 Ab Wheel Isometric Hold|0|1|1
@@ -49,18 +49,18 @@ Ali Shuffle|4|0|1
 Alternating Arm-and-Leg Plank|0|0|1|Alternate Arm Leg Plank
 Alternating Arm-and-Leg Plank Hold|0|0|1|Alternate Arm Leg Plank Hold
 Alternating Band Biceps Curl|2|3|0|Alternate Biceps Curl Resistance Band
-Alternating Band Biceps Hammer Curls|2|9|0|Alternating Biceps Hammer Curls Resistance Band
+Alternating Band Biceps Hammer Curls|2|3|0|Alternating Biceps Hammer Curls Resistance Band
 Alternating Cable Shoulder Press|11|7|0
-Alternating Deltoid Raise|11|0|0
+Alternating Deltoid Raise|11|9|0
 Alternating Dumbbell Clean|7|9|0
 Alternating Dumbbell Curl|2|9|0
-Alternating Floor Press|5|4|0
+Alternating Floor Press|5|13|0
 Alternating Foot Step|10|0|0|Alternate Foot Step
 Alternating Front Kick in Place|4|0|1|Alternate Front Kick In Place
 Alternating Hammer Curl|2|9|0|Alternate Hammer Curl
 Alternating Hamstring Curl|8|0|0
 Alternating Hamstring Curl with Punch|8|0|0
-Alternating Hang Clean|7|4|0
+Alternating Hang Clean|7|13|0
 Alternating Hanging Knee Raise|0|18|0|Alternating Hanging Knee Raises
 Alternating Heel Touch|0|0|0
 Alternating Incline Dumbbell Curl|2|9|0|Alternate Incline Dumbbell Curl
@@ -81,7 +81,7 @@ Alternating Superman|0|0|0|Alternate Superman
 Alternating Wave|4|5|1|Alternating Waves
 Alternating Waves + Squat|8|5|1
 Ankle Circles|12|0|1
-Ankle Eversion|3|0|0
+Ankle Eversion|3|3|0
 Ankle on the Knee|12|0|1
 Ankle Rocks|12|0|1
 Anterior Tibialis Foam Roll|12|11|1|Anterior Tibialis-SMR
@@ -96,7 +96,7 @@ Arm Crossovers|5|0|0
 Arnold Dumbbell Press|11|9|0
 Around the World (Abs)|7|0|0
 Around the World Superman Hold|7|0|1
-Around the Worlds|7|0|0
+Around the Worlds|7|9|0
 Around-the-Body Slingshot|7|0|0|Slingshot (Around the Body)
 Arrow Drill|4|0|0
 Assault Bike|4|15|2
@@ -110,9 +110,9 @@ Atlas Stone Trainer|7|24|0
 Atlas Stones|7|24|0
 Axle Deadlift|8|4|0
 B-Skips|4|0|1
-B-Stance Hip Thrust|8|0|0
-B-Stance Romanian Deadlift|8|4|0|B-Stance RDL
-Back Extension|1|0|0|Hyperextensions (Back Extensions)
+B-Stance Hip Thrust|8|6|0
+B-Stance Romanian Deadlift|8|0|0|B-Stance RDL
+Back Extension|1|15|0|Hyperextensions (Back Extensions)
 Back Extension (No Bench)|1|6|0|Hyperextensions With No Hyperextension Bench
 Back Lever|1|18|0
 Back Squat|8|4|0
@@ -203,7 +203,7 @@ Band Triceps Pushdown|13|3|0|Band Tricep Pushdown
 Band Upright Row|11|3|0|Upright Row - With Bands
 Band Wood Chop|0|3|0|Band Wood Chopper
 Bar Hang|6|18|1
-Barbell Ab Rollout|0|1|0
+Barbell Ab Rollout|0|4|0
 Barbell Alternating Biceps Curl|2|4|0|Barbell Alternate Biceps Curl
 Barbell Back Squat|8|4|0
 Barbell Band Back Squat|8|3|0|Barbell Banded Back Squat
@@ -241,7 +241,7 @@ Barbell Full Squat|8|4|0
 Barbell Glute Bridge|8|4|0
 Barbell Good Morning|1|4|0|Barbell Good Morning, bar on the upper back
 Barbell Guillotine Bench Press|5|4|0
-Barbell Hack Squat|8|15|0
+Barbell Hack Squat|8|4|0
 Barbell High Incline Bench Press|5|4|0
 Barbell Hip Thrust|8|4|0
 Barbell Incline Bench Press|5|4|0
@@ -269,7 +269,7 @@ Barbell Reverse Lunge|8|4|0
 Barbell Rollout from Bench|0|4|0
 Barbell Romanian Deadlift|8|4|0
 Barbell Row|1|4|0|Row – Barbell
-Barbell Seated Calf Raise|3|15|0
+Barbell Seated Calf Raise|3|4|0
 Barbell Seated Shoulder Press|11|4|0|Seated Shoulder Press – Barbell
 Barbell Shrug|1|4|0
 Barbell Shrug Behind the Back|1|4|0
@@ -317,7 +317,7 @@ Bench Dip (Knees Bent)|13|6|0
 Bench Dip on Floor|13|6|0
 Bench Jump|8|6|0
 Bench Press|5|4|0
-Bench Press with Bands|5|3|0
+Bench Press with Bands|5|4|0
 Bench Press with Chains|5|4|0
 Bench Pull-Up|1|6|0|Bench Pull-Ups
 Bench Reverse Hyperextension|1|15|0|Reverse Hyperextension (Bench)
@@ -326,10 +326,10 @@ Bench Single-Arm Dumbbell Triceps Extension|13|9|0|Dumbbell One Arm Triceps Exte
 Bench Sprint|4|6|1
 Bench Triceps Dip Leg Curl|8|15|0|Bench Triceps Dip Leg Curls
 Bench Triceps Dip Straight Legs|13|6|0
-Bent Press|11|0|0
+Bent Press|11|13|0
 Bent-Arm Barbell Pullover|1|4|0
 Bent-Arm Dumbbell Pullover|1|9|0
-Bent-Knee Hip Raise|8|0|0
+Bent-Knee Hip Raise|0|0|0
 Bent-Knee Soleus Raise|3|0|0
 Bent-Over Barbell Row|1|4|0
 Bent-Over Broomstick Twist|0|0|0
@@ -353,21 +353,21 @@ Body-Up|13|0|0
 Bodyweight Alternating Curtsy Lunge|8|0|0
 Bodyweight Alternating Lateral Lunge|8|0|0
 Bodyweight Alternating Reverse Lunge|8|0|0|Bodyweight Alternating Reverse Lunges
-Bodyweight Box Squat|8|4|0
+Bodyweight Box Squat|8|6|0
 Bodyweight Box Step-Up|8|6|0|Bodyweight Step-Up On Step Box
 Bodyweight Calf Raise|3|0|0|Bodyweight Calf Raises
 Bodyweight Curl|2|0|0
-Bodyweight Deadlift|8|4|0
+Bodyweight Deadlift|8|0|0
 Bodyweight Deficit Reverse Lunge|8|0|0
-Bodyweight Donkey Calf Raise|3|0|0
+Bodyweight Donkey Calf Raise|3|6|0
 Bodyweight Elevated Push-Up|5|0|0
 Bodyweight Fire Hydrant|8|0|0|Fire Hydrant Bodyweight
 Bodyweight Fly|5|0|0|Bodyweight Flyes
 Bodyweight Forward Lunge|8|0|0
-Bodyweight Good Mornings|1|4|0
+Bodyweight Good Mornings|1|0|0
 Bodyweight Hip Abduction|8|0|0
 Bodyweight Hip Thrust|8|0|0
-Bodyweight Jefferson Curl|1|4|0|Bodyweight Spinal Jefferson Curl
+Bodyweight Jefferson Curl|1|0|0|Bodyweight Spinal Jefferson Curl
 Bodyweight Jump Squat|8|0|0|Jump Squat – Bodyweight
 Bodyweight Knee Thrust|8|0|0
 Bodyweight Kneeling Push-Up Row|1|0|0
@@ -418,7 +418,7 @@ Box Jump Squat|8|6|0|Box Jump Squats
 Box Plank|0|6|1
 Box Skip|4|6|1
 Box Squat|8|4|0
-Box Squat with Bands|8|3|0
+Box Squat with Bands|8|4|0
 Box Squat with Chains|8|4|0
 Box Step Overs|8|6|0
 Box Step-Up|8|6|0
@@ -432,7 +432,7 @@ Bridge with Alternating Leg Raise|0|0|0
 Bridge with Cross-Body Mountain Climber|0|0|0|Bridge - Mountain Climber (Cross Body)
 Broad Jump|8|0|0
 Broomstick Pass-Throughs|12|0|1
-Bulgarian Split Squat|8|0|0
+Bulgarian Split Squat|8|6|0
 Bulgarian Split Squat Bodyweight Left|8|0|0
 Bulgarian Split Squat Bodyweight Right|8|0|0
 Burpee|4|0|0
@@ -488,7 +488,7 @@ Cable Rear Delt Fly|11|7|0
 Cable Rear Delt Row|11|7|0|Rear Delt Row – Cable
 Cable Reverse Crunch|0|7|0
 Cable Rope Curl|2|7|0|Cable Curl – Rope
-Cable Rope Hammer Curl|2|9|0|Cable Hammer Curls - Rope Attachment
+Cable Rope Hammer Curl|2|7|0|Cable Hammer Curls - Rope Attachment
 Cable Rope Kneeling Face Pull|11|7|0
 Cable Rope Overhead Triceps Extension|13|7|0|Cable Rope Overhead Tricep Extension
 Cable Rope Pullover|1|7|0
@@ -532,7 +532,7 @@ Carioca|4|0|2|Carioca (Kruispas)|Carioca / Crossover
 Carioca Quick Step|4|0|2
 Cat Stretch|12|0|1
 Cat-Camel|12|0|1
-Catch and Overhead Throw|7|0|0
+Catch and Overhead Throw|7|16|0
 Centipede|0|0|0
 Chain Handle Extension|13|0|0
 Chain Press|5|0|0
@@ -547,7 +547,7 @@ Chest and Front Shoulder Stretch|12|0|1|Chest And Front Of Shoulder Stretch
 Chest Dip|13|8|0
 Chest Lift with Rotation|0|0|0
 Chest Pull Back|5|0|0
-Chest Push with Run Release|4|0|2
+Chest Push with Run Release|4|16|2
 Chest Stretch on Post|12|0|1
 Chest Stretch on Stability Ball|12|23|1
 Chest Supported Cable Rear Delt Fly|11|7|0
@@ -585,7 +585,7 @@ Close-Grip EZ-Bar Curl|2|10|0
 Close-Grip EZ-Bar Curl with Band|2|10|0
 Close-Grip EZ-Bar Press|13|10|0
 Close-Grip Front Lat Pulldown|1|15|0
-Close-Grip Incline Push-Up|5|0|0|Incline Push-Up Close-Grip
+Close-Grip Incline Push-Up|5|6|0|Incline Push-Up Close-Grip
 Close-Grip Lat Pulldown|1|15|0
 Close-Grip Push-Up|13|0|0
 Close-Grip Seated Row|1|15|0
@@ -598,10 +598,10 @@ Commando Pull-Up|1|18|0
 Commando Push-Up|5|0|0|Commando Push Ups
 Conan's Wheel|7|24|0
 Concentration Curl|2|9|0
-Controlled Forearm Pronation and Supination|6|0|0
+Controlled Forearm Pronation and Supination|6|9|0
 Conventional Deadlift|8|4|0|Deadlift (Conventional)
-Copenhagen Plank|0|0|1
-Copenhagen Plank with Leg Lift|0|0|0
+Copenhagen Plank|0|6|1
+Copenhagen Plank with Leg Lift|0|6|0
 Core Figure 8|4|0|2|Figure Eights (Core)
 Cossack Squat|8|0|0
 Crab Walk|7|0|1
@@ -613,7 +613,7 @@ Cross-Body Hammer Curl|2|9|0
 Cross-Body Shoulder Stretch|12|0|1
 Cross-Country Ski Double Poling|4|0|2
 Crossover Reverse Lunge|8|0|0
-Crucifix|11|0|0
+Crucifix|11|9|0
 Crucifix (Isometric Lateral Hold)|11|0|1
 Crunch|0|0|0
 Crunch (Arms Straight)|0|0|0
@@ -647,11 +647,11 @@ Dead Ball Step-Up|8|16|0
 Dead Ball Thruster|7|16|0
 Dead Ball Walking Lunge|8|16|0|Dead Ball Walking Lunges
 Dead Bug|0|0|0
-Dead Bug (Weighted)|0|0|0
+Dead Bug (Weighted)|0|9|0
 Dead Hang|6|18|1
 Dead Hang Stretch|12|0|1
 Deadlift|8|4|0
-Deadlift with Bands|8|3|0
+Deadlift with Bands|8|4|0
 Deadlift with Chains|8|4|0
 Deadlift – Trap Bar High Handles|8|26|0
 Deadlift – Trap Bar Low Handles|8|26|0
@@ -659,7 +659,7 @@ Deck Squat|8|0|0
 Decline Barbell Bench Press|5|4|0
 Decline Bench Press|5|4|0
 Decline Close-Grip Press to Skull Crusher|13|4|0|Decline Close-Grip Bench To Skull Crusher
-Decline Crunch|0|0|0
+Decline Crunch|0|6|0
 Decline Dumbbell Bench Press|5|9|0
 Decline Dumbbell Fly|5|9|0|Decline Dumbbell Flyes
 Decline Dumbbell Triceps Extension|13|9|0
@@ -667,17 +667,17 @@ Decline EZ-Bar Triceps Extension|13|10|0
 Decline Machine Chest Press|5|15|0
 Decline Mountain Climbers|0|0|0
 Decline Oblique Crunch|0|0|0
-Decline Push-Up|5|0|0
+Decline Push-Up|5|6|0
 Decline Push-Up Depth Jump|5|0|0
 Decline Reverse Crunch|0|0|0
-Decline Sit-Up|0|0|0
+Decline Sit-Up|0|6|0
 Deep Push-Up|5|0|0
 Deficit Deadlift|8|4|0
 Deficit Dumbbell Romanian Deadlift|8|9|0
 Deficit Push-Up|5|0|0
 Deficit Single-Leg Kettlebell Romanian Deadlift|8|13|0|Single-Leg Kettlebell Romanian Deadlift (Deficit)
 Depth Jump Leap|8|0|0
-Devil Press|7|0|0
+Devil Press|7|9|0
 Diamond Push-Up|13|0|0
 Diamond Sit-Up|0|0|0|Diamond Sit Ups
 Dip|13|8|0|Dips
@@ -685,7 +685,7 @@ Dip Machine|13|15|0
 Dip – Bar|13|8|0
 Dip-Bar Knee Raise|0|8|0
 Dips Between Chairs|13|6|0
-Donkey Calf Raise|3|0|0|Donkey Calf Raises
+Donkey Calf Raise|3|6|0|Donkey Calf Raises
 Donkey Kick|8|0|0|Donkey Kicks
 Doorway Row|1|0|0
 Doorway Stretch|12|0|1
@@ -705,9 +705,9 @@ Double Side Swing|7|0|0
 Double Time|4|0|2
 Double Unders|4|12|1
 Downward Dog|12|0|1
-Downward Facing Balance|8|0|1
-Drag Curl|2|0|0
-Dragon Flag|0|0|0
+Downward Facing Balance|8|23|1
+Drag Curl|2|4|0
+Dragon Flag|0|6|0
 Dragon Flag (bench-anchored)|0|6|0
 Dragonfly|0|0|0
 Drop Push (Plyo Push-Up Drop)|5|0|0
@@ -871,9 +871,9 @@ Elbow Strikes|4|0|1
 Elbow to Knee|0|0|0
 Elbow to Knee Crunch|0|0|0
 Elbows Back|12|0|1
-Elevated Back Lunge|8|0|0
+Elevated Back Lunge|8|4|0
 Elevated Cable Row|1|7|0|Elevated Cable Rows
-Elevated Glute Bridge|8|0|0
+Elevated Glute Bridge|8|6|0
 Elevated Pike Push-Up|11|0|0
 Elevated Pistol Squat|8|0|0
 Elliptical (Normal Speed)|4|15|2|Gym Elliptical Machine Normal Speed
@@ -888,16 +888,16 @@ EZ-Bar Skull Crusher|13|10|0
 EZ-Bar Upright Row|11|10|0
 Face Pull|11|7|0
 Fan Bike|4|15|2
-Farmer Carry|6|24|1|Farmer's Walk
+Farmer Carry|6|9|1|Farmer's Walk
 Fast Skipping|4|0|1
 Fast Walking|4|0|2|Walking Fast
 Fat Bar Deadlift|8|4|0|Deadlift – Fat Bar
-Feet Elevated Inverted Row|1|0|0
+Feet Elevated Inverted Row|1|18|0
 Feet-Elevated Ring Bulgarian Row|1|25|0|Feet-Elevated Bulgarian Row – Ring
 Figure 8|4|0|2
 Figure 8 Squat|8|0|0|Figure 8 Squats
 Figure-Four Stretch|12|0|1
-Finger Curl|6|0|0|Finger Curls
+Finger Curl|6|4|0|Finger Curls
 Fireman's Carry|7|24|1
 Flat Bench Cable Fly|5|7|0|Flat Bench Cable Flyes
 Flat Bench Leg Pull-in|0|6|0
@@ -919,7 +919,7 @@ Forearm Plank Knee to Elbow|0|0|0
 Forward Cone Hop|4|0|0|Front Cone Hops (Hurdle Hops)
 Forward Drag with Press|7|0|1
 Forward Lunge|8|0|0
-Frankenstein Squat|8|0|0
+Frankenstein Squat|8|4|0
 Freehand Jump Squat|8|0|0
 Freestyle Blitz (All-Out)|4|0|0
 Freestyle Swim|4|0|2|Swimming, Freestyle
@@ -934,11 +934,11 @@ Front Lever Raise|1|18|0
 Front Plate Raise|11|17|0
 Front Rack Carry|7|0|1
 Front Rack Position|12|4|1|Front Rack Position (bar in front of the shoulders)
-Front Raise|11|0|0
-Front Raise and Pullover|11|0|0
+Front Raise|11|4|0
+Front Raise and Pullover|11|9|0
 Front Squat|8|4|0
 Front Squat (Clean Grip)|7|4|0
-Front-Foot-Elevated Split Squat|8|0|0
+Front-Foot-Elevated Split Squat|8|9|0
 Front-to-Back Leg Swing|8|0|0|Leg Swings (Front-to-Back)
 Front/Back Isometric Neck Hold|9|0|1|Isometric Neck Exercise - Front And Back
 Full Planche Push-Up|5|0|0
@@ -948,7 +948,7 @@ Gironda Sternum Chins|1|0|0
 Glute Bridge|8|0|0|Butt Lift (Bridge)
 Glute Bridge March|8|0|0
 Glute Kickback|8|0|0
-Glute-Ham Raise|8|0|0
+Glute-Ham Raise|8|15|0
 Goblet Squat|8|9|0
 Goblet Squat Prying Hold|8|9|1
 Good Morning|1|4|0
@@ -1026,13 +1026,13 @@ Hill Climb Repeats|4|0|2
 Hill Sprints|4|0|1
 Hindu Push-Up|5|0|0
 Hindu Squat|8|0|0
-Hip Abduction|8|0|0
-Hip Adduction|8|0|0
+Hip Abduction|8|15|0
+Hip Adduction|8|15|0
 Hip Circles|12|0|1
 Hip Circles (prone)|12|0|1
-Hip Hinge Drill|4|0|0
-Hip Hinge Speed Romanian Deadlift|8|4|0
-Hip Thrust|8|0|0
+Hip Hinge Drill|8|0|0
+Hip Hinge Speed Romanian Deadlift|8|9|0
+Hip Thrust|8|6|0
 Hip Thrust Machine|8|15|0
 Hip Twist|0|0|0
 Hollow Body Hold|0|0|1
@@ -1053,8 +1053,8 @@ Inchworm|7|0|0
 Incline Alternating Dumbbell Hammer Curl|2|9|0|Dumbbell Incline Alternate Hammer Curl
 Incline Barbell Triceps Extension|13|4|0
 Incline Bench Press|5|4|0
-Incline Bench Pull|1|6|0
-Incline Bench Pull (Seal Row Variation)|1|6|0
+Incline Bench Pull|1|9|0
+Incline Bench Pull (Seal Row Variation)|1|4|0
 Incline Bench Single-Arm Dumbbell Preacher Curl|2|9|0|Single-Arm Dumbbell Preacher Curl on an Incline Bench Backrest
 Incline Cable Chest Press|5|7|0
 Incline Cable Fly|5|7|0|Incline Cable Flye
@@ -1063,24 +1063,24 @@ Incline Dumbbell Curl|2|9|0
 Incline Dumbbell Fly|5|9|0
 Incline Dumbbell Front Raise|11|9|0|Front Incline Dumbbell Raise
 Incline Hammer Curl|2|9|0|Incline Hammer Curls
-Incline Inner Biceps Curl|2|0|0
+Incline Inner Biceps Curl|2|9|0
 Incline Mountain Climbers|0|0|0
-Incline Push-Up|5|0|0
+Incline Push-Up|5|6|0
 Incline Push-Up Depth Jump|5|0|0
 Incline Straight-Arm Cable Pushdown|13|7|0|Cable Incline Pushdown (Straight-Arm)
 Inside Circles|12|0|1
 Intermediate Groin Stretch|12|0|1
 Intermediate Hip Flexor and Quad Stretch|12|0|1
-Inverted Row|1|0|0
+Inverted Row|1|18|0
 Inverted Row with Straps|1|0|0
 Inverted Rows on Smith Machine|1|22|0
-Iron Cross|0|0|0
+Iron Cross|0|9|0
 Iron Crosses (stretch)|12|0|1
 Isometric Chest Squeezes|5|0|1
 Isometric Pull-Up Hold|1|18|1
-Isometric Wipers|0|0|1
-IT Band and Glute Stretch|12|3|1
-IT Band Foam Roll|12|3|1|Iliotibial Tract-SMR
+Isometric Wipers|5|0|0
+IT Band and Glute Stretch|12|0|1
+IT Band Foam Roll|12|11|1|Iliotibial Tract-SMR
 Jab - Cross - Hook|4|0|1
 Jab-Cross (1–2)|4|0|0|Jab - Cross (1-2 Combo)
 Jackknife Sit-Up|0|0|0
@@ -1182,7 +1182,7 @@ Kettlebell Z-Press|11|13|0
 Kickboard Swimming|4|0|1
 Kickstand Dumbbell Romanian Deadlift|8|9|0
 Kipping Handstand Push-Up|11|0|0
-Kipping Muscle Up|1|0|0
+Kipping Muscle Up|1|18|0
 Kipping Pull-Up|1|18|0
 Knee Across the Body|12|0|1
 Knee Circles|12|0|1
@@ -1190,7 +1190,7 @@ Knee Flexion and Extension ROM|12|0|1|Knee Flexion / Extension Range of Motion
 Knee Plank|0|0|1
 Knee Push-Up|5|0|0
 Knee Side Plank|0|0|1
-Knee Tuck|0|0|0|Knee Tucks
+Knee Tuck|0|6|0|Knee Tucks
 Knee Tuck Jump|0|0|0
 Kneeling Ab Rollout|0|1|0
 Kneeling Ab Wheel Rollout|0|1|0
@@ -1208,16 +1208,16 @@ Kneeling Jump Squat|8|0|0
 Kneeling Pallof Press|0|7|0
 Kneeling Side Plank|0|0|1
 Kneeling Single-Arm High Pulley Row|1|7|0
-Kneeling Squat|8|0|0
+Kneeling Squat|8|4|0
 Knees-to-Chest Stretch|12|0|1
 L Sit Hold|0|0|1
-L-Sit|0|0|1
+L-Sit|0|8|1
 L-Sit Hang|0|18|1
 L-Sit Pull-Up|0|18|0
 Landmine 180°|0|14|0|Landmine 180's|Landmine 180s (Rainbows)
 Landmine Clean and Press|7|14|0|Landmine Clean & Press
 Landmine Floor Press|5|14|0
-Landmine Goblet Squat|8|9|0|Landmine Squat (Goblet)
+Landmine Goblet Squat|8|14|0|Landmine Squat (Goblet)
 Landmine Hack Squat|8|14|0|Hack Squat – Landmine
 Landmine Lateral Lunge|8|14|0
 Landmine Linear Jammer|11|14|0
@@ -1251,7 +1251,7 @@ Lateral Slam|7|0|0
 Lateral Step-Up|8|6|0
 Leaning Cable Lateral Raise|11|7|0
 Leaning Single-Arm Dumbbell Lateral Raise|11|9|0|One-Handed Leaning Lateral Raise – Dumbbell
-Leaning Single-Arm Lateral Raise|11|0|0
+Leaning Single-Arm Lateral Raise|11|9|0
 Leap Frog|8|0|0
 Leg Curl Machine Hip Thrust|8|15|0
 Leg Lift|0|0|0
@@ -1260,7 +1260,7 @@ Leg Pull-in|0|0|0
 Leg Raise|0|0|0
 Leg Swing|8|0|0|Leg Swings
 Leg Throw|7|0|0|Leg Throws
-Leg-over Floor Press|5|4|0
+Leg-over Floor Press|5|13|0
 Leg-Up Hamstring Stretch|12|0|1
 Lever Incline Single-Arm Chest Press|5|15|0
 Lever Lateral Wide Pulldown|1|15|0
@@ -1270,15 +1270,15 @@ Leverage High Row|1|15|0
 Leverage Shoulder Press|11|15|0
 Leverage Shrug|1|15|0
 Light Straight-Arm Rope Pulldown|1|7|0|Straight Arm Rope Pulldown (Light)
-Light-Load Horizontal Arm Hold|10|0|1
+Light-Load Horizontal Arm Hold|10|9|1
 Linear Acceleration Wall Drill|4|0|0
 Linear Depth Jump|8|0|0
-Loaded Wrist-Extensor Eccentric|6|0|0
-Loaded Wrist-Flexor Eccentric|6|0|0
+Loaded Wrist-Extensor Eccentric|6|9|0
+Loaded Wrist-Flexor Eccentric|6|9|0
 Log Lift|7|24|0
 London Bridges|0|0|0
 Long Run|4|0|2
-Long-Lever Bridge with Alternating Heel March|8|15|0
+Long-Lever Bridge with Alternating Heel March|8|0|0
 Looking at Ceiling|12|0|1
 Low Cable Biceps Curl|2|7|0|Bicep Curl Low Cable Machine Normal Grip
 Low Cable Crossover|5|7|0
@@ -1291,7 +1291,7 @@ Low-to-High Cable Fly|5|7|0|Cable Fly Low To High
 Lower Back Curl|1|0|0
 Lower Back Foam Roll|12|11|1|Lower Back-SMR
 Lunge|8|0|0|Lunges
-Lunge Pass Through|8|0|0
+Lunge Pass Through|8|13|0
 Lunge Pulses|8|0|0
 Lunge Sprint|8|0|0
 Lying Bent Leg Groin|12|0|1
@@ -1308,13 +1308,13 @@ Lying Hamstring Bridge|8|0|0
 Lying High Bench Barbell Curl|2|4|0
 Lying Leg Raise|0|0|0
 Lying Machine Squat|8|15|0
-Lying Rear Delt Raise|11|0|0
-Lying Single-Arm Lateral Raise|11|0|0|Lying One-Arm Lateral Raise
+Lying Rear Delt Raise|11|9|0
+Lying Single-Arm Lateral Raise|11|9|0|Lying One-Arm Lateral Raise
 Lying Single-Leg Machine Leg Curl|8|15|0|Machine Single Leg Lying Leg Curl
-Lying Spinal Twist|0|0|0
+Lying Spinal Twist|12|0|1
 Lying Straight-Leg Raise|0|0|0|Lying Leg Raise, straight legs
 Lying T-Bar Row|1|14|0
-Lying Triceps Press|13|0|0
+Lying Triceps Press|13|10|0
 Lying Windshield Wiper|0|0|0
 Lying Windshield Wiper with Bent Knees|0|0|0
 M-Drill|4|0|0
@@ -1344,7 +1344,7 @@ Machine Pulldown|1|15|0
 Machine Pullover|1|15|0
 Machine Standing Glute Kickback|8|15|0|Standing Glute Kickback – Machine
 Machine Underhand Row|1|15|0
-Man Maker|7|0|0
+Man Maker|7|9|0
 Manual Shoulder Press|11|0|0
 March in Place|4|0|2
 Medicine Ball Chest Pass|5|16|0
@@ -1363,7 +1363,7 @@ Medicine Ball Toe Taps|4|16|2
 Medicine Ball V-Up|0|16|0
 Medium-Grip Incline Push-Up|5|0|0|Incline Push-Up Medium
 Mermaid|12|0|1
-Middle Back Shrug|1|0|0
+Middle Back Shrug|1|9|0
 Middle Back Stretch|12|0|1
 Middle Crunch|0|0|0|Middle Crunches
 Military Press|11|4|0|Overhead Press (Military Press)
@@ -1390,12 +1390,12 @@ Narrow Stance Squat|8|0|0|Narrow Stance Squats
 Narrow to Wide Rollout|0|0|0
 Natural Glute-Ham Raise|8|0|0
 Nebraska Agility Drill|4|0|0
-Neck Curl|9|0|0
-Neck Extension|9|0|0
-Neck Flexion|9|0|0
+Neck Curl|9|17|0
+Neck Extension|9|6|0
+Neck Flexion|9|6|0
 Neck Foam Roll|12|11|1|Neck-SMR
-Neck Head Turns|9|0|0
-Neck Press|9|0|0
+Neck Head Turns|9|6|0
+Neck Press|9|4|0
 Negative Dip|13|8|0
 Negative Pull-Up|1|18|0
 Negative Push-Up|5|0|0
@@ -1426,9 +1426,9 @@ Outdoor Running|4|0|2|Running, Outdoor
 Outdoor Walking|4|0|2|Walking, Outdoor
 Outside Circles|12|0|1
 Overhead Cable Curl|2|7|0
-Overhead Carry|7|0|1
+Overhead Carry|7|9|1
 Overhead Crunch|0|0|0|Crunch - Hands Overhead
-Overhead Hold with Load|11|0|1
+Overhead Hold with Load|11|9|1
 Overhead Lat|12|0|1
 Overhead Lat Stretch|12|0|1
 Overhead Lunge Throw|7|0|0|Overhead Lunge Throws
@@ -1436,11 +1436,11 @@ Overhead Medicine Ball Throw|7|16|0
 Overhead Power Throw|7|0|0
 Overhead Press|11|4|0
 Overhead Slam|7|0|0
-Overhead Squat|8|0|0
+Overhead Squat|8|4|0
 Overhead Straight-Arm Dumbbell Front Raise|11|9|0|Standing Dumbbell Straight-Arm Front Delt Raise Above Head
 Overhead Stretch|12|0|1
 Overhead Triceps|12|0|1
-Overhead Triceps Extension|13|0|0|Overhead Tricep Extension
+Overhead Triceps Extension|13|9|0|Overhead Tricep Extension
 Pallof Press|0|7|0
 Pallof Press with Rotation|0|7|0
 Palms-Down Dumbbell Wrist Curl over a Bench|6|9|0
@@ -1501,7 +1501,7 @@ Plank|0|0|1
 Plank Builders|0|0|0
 Plank Clocks|0|0|0
 Plank Cross Knee Drive|0|0|0
-Plank Hip Dip|0|8|0|Plank Hip Dips
+Plank Hip Dip|0|0|0|Plank Hip Dips
 Plank Jack|0|0|0
 Plank Knee Tuck|0|0|0|Plank Knee Tucks
 Plank Leg Lift|0|0|0|Plank Leg Lifts
@@ -1547,14 +1547,14 @@ Power Sprints (100 m)|4|0|0
 Power Stairs|4|0|2
 Powerlifting Bench Press|5|4|0|Bench Press - Powerlifting
 Prayer Wrist Flexion/Extension Mobility|12|0|1|Wrist Flexion / Extension Mobility (prayer position)
-Preacher Curl|2|0|0
+Preacher Curl|2|10|0
 Preacher Hammer Dumbbell Curl|2|9|0
-Press Sit-Up|0|0|0
+Press Sit-Up|0|4|0
 Prisoner Squat|8|0|0
 Pronated Grip Lat Pulldown|1|15|0
 Pronated-Grip Dumbbell Triceps Extension|13|9|0|Dumbbell Tricep Extension -Pronated Grip
 Prone I Raise|11|0|0|Prone I Raises
-Prone Lateral Raise|11|0|0|Prone Lateral Raises
+Prone Lateral Raise|11|9|0|Prone Lateral Raises
 Prone Manual Hamstring|12|0|1
 Prone Plate Neck Resistance|9|17|0|Lying Face Down Plate Neck Resistance
 Prone Press-Up Mobility|12|0|1|Spinal Extension Mobility (prone press-up)
@@ -1594,7 +1594,7 @@ Quadruped Weight-Bearing Wrist Extension|6|0|0|Weight-Bearing Wrist Extension Mo
 Quick Leap|8|0|0
 Rack Delivery|10|0|0
 Rack Pull|1|4|0
-Rack Pull with Bands|1|3|0
+Rack Pull with Bands|1|4|0
 Rainbow Slam|7|0|0|Rainbow Slams
 Raised Leg Crunch|0|0|0
 Ramp Rollout|0|0|0
@@ -1605,21 +1605,21 @@ Rear Leg Raise|0|0|0|Rear Leg Raises
 Recumbent Bike|4|15|2
 Renegade Row|1|9|0
 Repeated Box Jump|8|6|0|Box Jump (Multiple Response)
-Repeated Chest Push|5|0|0|Chest Push (multiple response)
+Repeated Chest Push|5|16|0|Chest Push (multiple response)
 Resisted Bear Crawl|7|0|1
 Resisted Push-Up|5|0|0|Resisted Push Ups
-Return Push from Stance|8|0|0
-Reverse Band Bench Press|5|3|0
-Reverse Band Box Squat|8|3|0
-Reverse Band Deadlift|8|3|0
-Reverse Band Power Squat|8|3|0
-Reverse Band Sumo Deadlift|8|3|0
+Return Push from Stance|8|16|0
+Reverse Band Bench Press|5|4|0
+Reverse Band Box Squat|8|4|0
+Reverse Band Deadlift|8|4|0
+Reverse Band Power Squat|8|4|0
+Reverse Band Sumo Deadlift|8|4|0
 Reverse Barbell Preacher Curl|2|4|0|Reverse Barbell Preacher Curls
 Reverse Bear Crawl|7|0|1
 Reverse Cable Curl|2|7|0
 Reverse Crunch|0|0|0
-Reverse Curl|2|0|0
-Reverse Fly with External Rotation|11|0|0|Reverse Flyes With External Rotation
+Reverse Curl|2|4|0
+Reverse Fly with External Rotation|11|9|0|Reverse Flyes With External Rotation
 Reverse Hack Squat|8|15|0
 Reverse Hyperextension|1|15|0
 Reverse Lunge|8|0|0
@@ -1633,13 +1633,13 @@ Reverse Plank|0|0|1
 Reverse Plate Curl|2|17|0|Reverse Plate Curls
 Reverse Snow Angel|1|0|0
 Reverse Triceps Bench Press|13|4|0
-Reverse Wrist Curl|6|0|0
+Reverse Wrist Curl|6|4|0
 Reverse-Grip Barbell Bench Press|5|4|0
 Reverse-Grip Barbell Curl|2|4|0
 Reverse-Grip Barbell Row|1|4|0
 Reverse-Grip Bent-Over Row|1|4|0|Reverse Grip Bent-Over Rows
 Reverse-Grip Cable Bar Curl|2|7|0|Cable Bar Reverse Grip Curl
-Reverse-Grip Incline Push-Up|5|0|0|Incline Push-Up Reverse Grip
+Reverse-Grip Incline Push-Up|5|6|0|Incline Push-Up Reverse Grip
 Reverse-Grip Lat Pulldown|1|15|0
 Reverse-Grip Straight-Bar Cable Curl|2|14|0|Cable Straight-Bar Reverse Curl
 Reverse-Grip Triceps Pushdown|13|7|0
@@ -1652,13 +1652,13 @@ Rings Single-Arm Hang|6|25|1|Single-Arm Hang – Rings
 River Dance|4|0|2
 RKC Plank|0|0|1
 Rocket Jump|8|0|0
-Rocking Standing Calf Raise|3|0|0
+Rocking Standing Calf Raise|3|4|0
 Rocky Pull-Up/Pulldown|1|15|0|Rocky Pull-Ups/Pulldowns
 Roll-Up|0|0|0
 Rolling Hills|10|0|0
 Romanian Deadlift|8|4|0
 Romanian Deadlift from Deficit|8|4|0
-Romanian Deadlift Hamstring Sweeps|8|4|0
+Romanian Deadlift Hamstring Sweeps|8|0|0
 Rope Climb|7|0|0
 Rope Crunch|0|7|0
 Rope Slam|4|5|1|Rope Slams
@@ -1667,9 +1667,9 @@ Rope Wave|4|5|1
 Rotational Lunge|8|0|0
 Rotational Medicine Ball Throw|7|16|0
 Round the World Shoulder Stretch|12|0|1
-Rowing Intervals|4|0|2
+Rowing Intervals|4|15|2
 Rowing Machine (Normal Speed)|4|15|2|Gym Rowing Machine Normal Speed
-Rowing Sprint|4|0|1
+Rowing Sprint|4|15|1
 Rowing Technique|4|0|2|Rowing (Basis Techniek)
 Rucking|4|0|2
 Runner's 5|10|0|0
@@ -1706,7 +1706,7 @@ Scapular Pull-Up|1|18|0
 Scissor Kick|0|0|0
 Scissors|0|0|0
 Scissors Jump|0|0|0
-Seal Row|1|0|0
+Seal Row|1|4|0
 Seated Alternating Dumbbell Biceps Curl|2|9|0|Alternating Biceps Curl Seated Dumbbells
 Seated Alternating Dumbbell Hammer Curl|2|9|0|Alternate Hammer Curl Seated Dumbbells
 Seated Ankle Circles|12|0|1
@@ -1715,7 +1715,7 @@ Seated Band Hamstring Curl|8|3|0
 Seated Barbell Good Morning|1|4|0
 Seated Barbell Military Press|11|4|0
 Seated Barbell Twist|0|4|0
-Seated Bent-Over Rear Delt Raise|11|0|0
+Seated Bent-Over Rear Delt Raise|11|9|0
 Seated Bent-Over Single-Arm Dumbbell Triceps Extension|13|9|0|Seated Bent-Over One-Arm Dumbbell Triceps Extension
 Seated Bent-Over Two-Arm Dumbbell Triceps Extension|13|9|0
 Seated Biceps|12|0|1
@@ -1770,7 +1770,7 @@ Seated Palm-Up Barbell Wrist Curl|6|4|0
 Seated Palms-Down Barbell Wrist Curl|6|4|0
 Seated Rainbows|10|0|0
 Seated Scapular Retraction|1|0|0
-Seated Side Lateral Raise|11|0|0
+Seated Side Lateral Raise|11|9|0
 Seated Side-On Single-Arm Smith Machine Shoulder Press|11|22|0|Single-Arm Smith Machine Shoulder Press (seated, side-on)
 Seated Single-Arm Cable Row|1|7|0|Seated One-arm Cable Pulley Rows|Seated One-Handed Row – Cable
 Seated Single-Arm Dumbbell Palms-Down Wrist Curl|6|9|0|Seated One-Arm Dumbbell Palms-Down Wrist Curl
@@ -1781,15 +1781,15 @@ Seated Snatch Grip Behind-the-Neck Press|11|4|0
 Seated Spinal Twist|0|0|0
 Seated Thoracic Extension|12|0|1|Seated Thoracic Extension (Chest Opener)
 Seated Thoracic Rotation ROM|12|0|1|Seated Trunk Rotation (thoracic rotation range)
-Seated Triceps Press|13|0|0
+Seated Triceps Press|13|9|0
 Seated Two-Arm Low Cable Palms-Up Wrist Curl|6|7|0|Seated Two-Arm Palms-Up Low-Pulley Wrist Curl
 Seated Wrist Extensor Stretch|12|0|1
 Seated Wrist Flexor Stretch|12|0|1
-Seesaw Press|11|0|0|See-Saw Press (Alternating Side Press)
+Seesaw Press|11|9|0|See-Saw Press (Alternating Side Press)
 Selectorized Overhead Press Machine|11|15|0
 Selectorized Torso Rotation Machine|0|15|0
 Shadow Boxing|4|0|2
-Shotgun Row|1|0|0
+Shotgun Row|1|7|0
 Shoulder Abduction|11|0|0
 Shoulder Blade Squeezes|11|0|1
 Shoulder Circles|12|0|1
@@ -1806,11 +1806,11 @@ Side Bridge|0|0|0
 Side Hop-Sprint|4|0|0
 Side Isometric Neck Hold|9|0|1|Isometric Neck Exercise - Sides
 Side Jackknife|0|0|0
-Side Laterals to Front Raise|11|0|0
+Side Laterals to Front Raise|11|9|0
 Side Leg Raise|0|0|0|Side Leg Raises
 Side Lunge Adductor Stretch|12|0|1
 Side Plank|0|0|1
-Side Plank Hip Dip|0|8|0
+Side Plank Hip Dip|0|0|0
 Side Plank Lateral Raise|0|0|0
 Side Plank Leg Raise|0|0|0
 Side Plank Oblique Crunch|0|0|0
@@ -1828,13 +1828,13 @@ Side Traverse|4|0|2
 Side Wrist Pull|6|0|0
 Side-Lying Clamshell|8|0|0
 Side-Lying Dumbbell External Rotation|11|9|0|External Rotation (Side-Lying Dumbbell)
-Side-Lying External Rotation Endurance Test|12|0|1|Side-Lying External Rotation Endurance (bottle or light dumbbell)
+Side-Lying External Rotation Endurance Test|12|9|1|Side-Lying External Rotation Endurance (bottle or light dumbbell)
 Side-Lying Floor Stretch|12|0|1
 Side-Lying Groin Stretch|12|0|1
 Side-Lying Leg Raise|0|0|0
-Side-Lying Neck Endurance Test|12|0|1|Side-Lying Neck Endurance (lateral head lift)
+Side-Lying Neck Endurance Test|12|6|1|Side-Lying Neck Endurance (lateral head lift)
 Side-to-Side Dynamic Leg Swing|8|0|0|Side-to-Side Dynamic Leg Swings
-Single Chest Push|5|0|0|Chest Push (single response)
+Single Chest Push|5|16|0|Chest Push (single response)
 Single Dumbbell Raise|11|9|0
 Single Unders|4|12|1
 Single-Arm Against Wall|10|0|0|One Arm Against Wall
@@ -1876,7 +1876,7 @@ Single-Arm Hang|6|18|1|One Handed Hang
 Single-Arm Hang – Bar|6|18|1
 Single-Arm High Cable Row|1|7|0|One-Handed High-Cable Row
 Single-Arm High-Pulley Cable Side Bends|0|7|0|One-Arm High-Pulley Cable Side Bends
-Single-Arm Incline Lateral Raise|11|0|0|One-Arm Incline Lateral Raise
+Single-Arm Incline Lateral Raise|11|9|0|One-Arm Incline Lateral Raise
 Single-Arm Kettlebell Clean|7|13|0|One-Arm Kettlebell Clean
 Single-Arm Kettlebell Clean and Jerk|7|13|0|One-Arm Kettlebell Clean and Jerk
 Single-Arm Kettlebell Floor Press|5|13|0|One-Arm Kettlebell Floor Press
@@ -1891,7 +1891,7 @@ Single-Arm Kettlebell Split Snatch|7|13|0|One-Arm Kettlebell Split Snatch
 Single-Arm Kettlebell Swing|7|13|0|One-Arm Kettlebell Swings
 Single-Arm Landmine Press|11|14|0
 Single-Arm Landmine Shoulder Press|11|14|0|One-Handed Shoulder Press – Landmine
-Single-Arm Lat Pulldown|1|15|0|One Arm Lat Pulldown
+Single-Arm Lat Pulldown|1|7|0|One Arm Lat Pulldown
 Single-Arm Linear Jammer|11|14|0
 Single-Arm Long Bar Row|1|14|0|One-Arm Long Bar Row
 Single-Arm Medicine Ball Slam|7|16|0|One-Arm Medicine Ball Slam
@@ -1909,17 +1909,17 @@ Single-Arm Reverse Dumbbell Fly|11|9|0|One Arm Reverse Dumbbell Fly
 Single-Arm Reverse Pec Deck|11|15|0
 Single-Arm Rollout|0|0|0
 Single-Arm Side Deadlift|8|4|0|One-Arm Side Deadlift
-Single-Arm Side Laterals|11|0|0|One-Arm Side Laterals
+Single-Arm Side Laterals|11|9|0|One-Arm Side Laterals
 Single-Arm Supinated Dumbbell Triceps Extension|13|9|0|One Arm Supinated Dumbbell Triceps Extension
 Single-Arm Swing|7|0|0
-Single-Arm Triceps Extension|13|0|0|Single-Arm Tricep Extension
+Single-Arm Triceps Extension|13|9|0|Single-Arm Tricep Extension
 Single-Cone Sprint Drill|4|0|0
 Single-Hand Plank|0|0|1|One-Handed Plank
 Single-Hand Plate Pinch|6|17|1|One-Handed Plate Pinch
 Single-Hand Plate Wrist Curl|6|17|0|One-Handed Plate Wrist Curl
 Single-Leg 45° Leg Press|8|15|0
 Single-Leg Ankle Balance|3|0|1|Single-Leg Balance (Ankle Proprioception)
-Single-Leg Back Extension|1|0|0
+Single-Leg Back Extension|1|6|0
 Single-Leg Balance|8|0|1|One-Legged Balance
 Single-Leg Balance Hold|8|0|1
 Single-Leg Balance Reach|8|0|1
@@ -1930,14 +1930,14 @@ Single-Leg Butt Kick|4|0|1
 Single-Leg Cable Kickback|8|7|0|One-Legged Cable Kickback
 Single-Leg Calf Raise|3|0|0
 Single-Leg Calf Raise Leg Press Machine|3|15|0
-Single-Leg Deadlift|8|4|0
+Single-Leg Deadlift|8|0|0
 Single-Leg Deadlift (Romanian Deadlift)|8|4|0|Single Leg Deadlift (RDL)
 Single-Leg Drill (Left)|4|0|0|Single Leg Drill (Links)
 Single-Leg Drill (Right)|4|0|0|Single Leg Drill (Rechts)
 Single-Leg Dumbbell Romanian Deadlift|8|9|0
 Single-Leg Glute Bridge|8|0|0|One-Legged Glute Bridge
 Single-Leg High Box Squat|8|4|0
-Single-Leg Hip Thrust|8|0|0|One-Legged Hip Thrust
+Single-Leg Hip Thrust|8|6|0|One-Legged Hip Thrust
 Single-Leg Hop|8|0|0
 Single-Leg Hop for Distance|8|0|0
 Single-Leg Hop Progression|8|0|0
@@ -1946,12 +1946,12 @@ Single-Leg L-Sit|0|0|1
 Single-Leg Lateral Hop|8|0|0
 Single-Leg Leg Extension|8|15|0
 Single-Leg Leg Press|8|15|0
-Single-Leg Long-Lever Hamstring Bridge|8|15|0
+Single-Leg Long-Lever Hamstring Bridge|8|0|0
 Single-Leg Lying Heel Slide|8|0|0|One-Leg Lying Heel Slide
 Single-Leg Partner Push-Overs|8|0|0|1 Leg Partner Push Overs
 Single-Leg Prone Hip Extension|8|0|0|One-Leg Prone Hip Extension
 Single-Leg Push-off|8|0|0
-Single-Leg Romanian Deadlift|8|4|0
+Single-Leg Romanian Deadlift|8|0|0
 Single-Leg Romanian Deadlift Jump|8|4|0
 Single-Leg Standing Calf Raise|3|0|0
 Single-Leg Step-Down|8|6|0
@@ -1962,7 +1962,7 @@ Single-Leg V-Up|0|0|0
 Sissy Squat|8|0|0
 Sit Squat|8|0|0|Sit Squats
 Sit-Up|0|0|0
-Sit-Up and Press|0|0|0
+Sit-Up and Press|0|4|0
 Sit-Up Hold|0|0|1|Sit-Up Hold (abdominal endurance)
 Sit-Up Punch|0|0|0|Sit-up Punches
 Skater Bound|8|0|0
@@ -2055,7 +2055,7 @@ Speed Squat|8|4|0|Speed Squats
 Spell Caster|10|0|0
 Sphinx Push-Up|5|0|0
 Spider Crawl|7|0|1
-Spider Curl|2|0|0
+Spider Curl|2|9|0
 Spider Curl Barbell|2|4|0
 Spider Curl EZ-Bar|2|10|0
 Spider Plank|0|0|1
@@ -2082,7 +2082,7 @@ Squat Kick|8|0|0|Squat Kicks
 Squat Machine Good Morning|1|15|0
 Squat Thrusts|8|0|0
 Squat to Calf Raise|3|0|0
-Squat with Bands|8|3|0
+Squat with Bands|8|4|0
 Squat with Chains|8|4|0
 Squat with Plate Movers|8|17|0
 Squatted Calf Raise|3|0|0
@@ -2144,7 +2144,7 @@ Standing Hamstring Stretch|12|0|1
 Standing Hip Abduction|8|0|0
 Standing Hip Circles|12|0|1
 Standing Hip Flexors|12|0|1
-Standing Inner-Biceps Curl|2|0|0
+Standing Inner-Biceps Curl|2|9|0
 Standing Knee Drive|0|0|0
 Standing Knee Raise|0|0|0|Standing Knee Raises
 Standing Landmine Press|11|14|0|Landmine Press (Standing)
@@ -2179,7 +2179,7 @@ Standing Toe Touches|0|0|0
 Standing Towel Triceps Extension|13|0|0
 Standing Triceps Extension|13|0|0|Standing Tricep Extension
 Standing Twister|0|0|0
-Standing Two-Arm Overhead Throw|7|0|0
+Standing Two-Arm Overhead Throw|7|16|0
 Standing Wall Shoulder Opening Stretch|12|0|1
 Star Crunch|0|0|0|Star Crunches
 Star Jump|4|0|0
@@ -2201,28 +2201,28 @@ Stepmill Machine Steps|4|15|2
 Stick Shoulder Pass-Through|12|0|1|Chest And Front Of Shoulder Stretch (Stick Dislocate)
 Stiff-Leg Barbell Good Morning|1|4|0
 Stiff-Leg Dumbbell Deadlift|8|9|0|Stiff-Legged Dumbbell Deadlift
-Stir the Pot|0|0|1
+Stir the Pot|0|23|1
 Stomach Vacuum|12|0|1
 Stop-and-Go Drill|4|0|0|Stop & Go (Dead Stop)
 Straddle L-Sit|0|0|1
-Straight Bar Bench Mid Row|1|6|0|Straight Bar Bench Mid Rows
+Straight Bar Bench Mid Row|1|4|0|Straight Bar Bench Mid Rows
 Straight Bar Cable Pulldown|1|7|0
 Straight Raises on Incline Bench|11|6|0
 Straight-Arm Dumbbell Pullover|1|9|0
-Straight-Arm Lat Pulldown|1|15|0
-Straight-Bar Dip|13|14|0
-Straight-Leg Hip Thrust Hold|8|0|1
+Straight-Arm Lat Pulldown|1|7|0
+Straight-Bar Dip|13|18|0
+Straight-Leg Hip Thrust Hold|8|6|1
 Straight-Leg Raise|0|0|0|Straight Leg Raise (SLR)
 Straight-Leg Raises (Position Unspecified)|0|0|0|Leg Raises (Straight Legs)
 Strict Dumbbell Hammer Curl|2|9|0|Dumbbell Hammer Strict Curl
 Stride Jump Crossover|4|0|0
 Suicide Runs|4|0|2
-Suitcase Carry|6|0|1
+Suitcase Carry|6|9|1
 Suitcase Deadlift|8|4|0
 Sumo / Wide Squat|8|0|0
 Sumo Deadlift|8|4|0
 Sumo Deadlift High Pull|1|4|0
-Sumo Deadlift with Bands|8|3|0
+Sumo Deadlift with Bands|8|4|0
 Sumo Deadlift with Chains|8|4|0
 Sumo Squat|8|0|0
 Superman|0|0|0
@@ -2232,15 +2232,15 @@ Superman Pulldown|1|15|0
 Superman Pulls|0|0|0
 Superman Punch|0|0|0
 Supinated Grip Lat Pulldown|1|15|0
-Supine Chest Throw|7|0|0
+Supine Chest Throw|7|16|0
 Supine Dumbbell Curl|2|9|0|Lying Supine Dumbbell Curl
 Supine Hip Flexion Range of Motion|12|0|1
 Supine Plate Neck Resistance|9|17|0|Lying Face Up Plate Neck Resistance
 Supine Push-Up|5|0|0
 Supine Shoulder Flexion (Overhead to Floor)|11|0|0|Supine Shoulder Flexion (arms overhead to the floor)
-Supine Single-Arm Overhead Throw|7|0|0|Supine One-Arm Overhead Throw
+Supine Single-Arm Overhead Throw|7|16|0|Supine One-Arm Overhead Throw
 Supine T Chest Opener|12|0|1|Supine Chest Opening in a "T" Position
-Supine Two-Arm Overhead Throw|7|0|0
+Supine Two-Arm Overhead Throw|7|16|0
 Supported Single-Leg Hip Airplane|8|0|0
 Suspended Push-Up|5|25|0
 Suspended Reverse Crunch|0|25|0
@@ -2304,7 +2304,7 @@ Suspension Triceps Press|13|25|0|TRX Tricep Press
 Suspension W Fly|5|25|0
 Suspension Y Fly|5|25|0|TRX Y-Fly
 Suspension Y Raise|11|25|0
-Svend Press|5|0|0
+Svend Press|5|17|0
 Swim Kick Drill|4|0|0
 Swim Pull Drill|4|0|0
 Swim Sprint Intervals|4|0|1
@@ -2338,7 +2338,7 @@ Tire Flip|7|27|0
 Toe Touchers|0|0|0
 Toe Touches|0|0|0
 Toes-to-Bar|0|18|0|Hanging Pike (Toes to Bar)
-Torso Rotation|0|0|0
+Torso Rotation|0|23|0
 Torso Rotation Machine|0|15|0
 Total Shoulder Rotation ROM Test|12|0|1|Total Shoulder Rotation Arc (external + internal rotation, smartphone-measured)
 Towel Doorframe Row|1|0|0
@@ -2346,7 +2346,7 @@ Towel Hang|6|18|1
 Towel Isometric Curl|2|0|1|Towel Isometric Curls
 Towel Pull-Up|1|18|0
 Towel Row|1|0|0
-Towel Slide Leg Curl|8|15|0
+Towel Slide Leg Curl|8|0|0
 Towel Wring|6|0|0
 Trail Running/Walking|4|0|2
 Trap Bar Carry|7|26|1
@@ -2443,19 +2443,20 @@ Warrior Lunge|8|0|0|Warrior Lunges
 Weighted Ball Back Extension|1|16|0|Weighted Ball Hyperextension
 Weighted Ball Side Bend|0|16|0
 Weighted Bench Dip|13|6|0
-Weighted Crunch|0|0|0|Weighted Crunches
+Weighted Crunch|0|16|0|Weighted Crunches
 Weighted Crunch / Sit-Up|0|0|0
 Weighted Dip|13|8|0
-Weighted Glute Bridge|8|0|0|Glute Bridge (Weighted)
-Weighted Jump Squat|8|0|0
+Weighted Glute Bridge|8|9|0|Glute Bridge (Weighted)
+Weighted Jump Squat|8|4|0
 Weighted Parallel-Bar Straight-Leg Raise|0|8|0
 Weighted Pull-Up|1|18|0|Weighted Pull Ups
-Weighted Sissy Squat|8|0|0
+Weighted Sissy Squat|8|9|0
 Weighted Sit-Up with Bands|0|3|0|Weighted Sit-Ups - With Bands
 Weighted Squat|8|0|0
 Weighted Step-Up|8|6|0|Weighted Step Ups
 Wheelbarrow Push-Up|7|0|0
 Wheelbarrow Walk|7|0|1
+Wide Neutral-Grip Lat Pulldown|1|15|0
 Wide Push-Up|5|0|0
 Wide Stance Barbell Squat|8|4|0
 Wide-Grip Barbell Bench Press|5|4|0
@@ -2463,24 +2464,24 @@ Wide-Grip Barbell Curl|2|4|0
 Wide-Grip Bench Press|5|4|0
 Wide-Grip Decline Barbell Bench Press|5|4|0
 Wide-Grip Decline Barbell Pullover|1|4|0
-Wide-Grip Incline Push-Up|5|0|0|Incline Push-Up Wide
+Wide-Grip Incline Push-Up|5|6|0|Incline Push-Up Wide
 Wide-Grip Pull-Up|1|18|0
 Wide-Grip Pulldown Behind-the-Neck|1|15|0
 Wide-Grip Rear Pull-Up|1|18|0
 Wide-Grip Seated Cable Row|1|7|0
 Wide-Grip Standing Barbell Curl|2|4|0
-Wide-Stance Stiff Legs|8|0|0
+Wide-Stance Stiff Legs|8|4|0
 Wind Wipers|0|0|0
 Windmills|7|0|0
 Windshield Wipers|0|0|0
-Wood Chop|0|0|0|Woodchops
+Wood Chop|0|9|0|Woodchops
 World's Greatest Stretch|12|0|1
 Wrist Circles|12|0|1
 Wrist Curl|6|0|0
 Wrist Extensor Stretch|12|0|1
 Wrist Flexor Stretch|12|0|1
-Wrist Roller|6|0|0
-Wrist Rotations with Straight Bar|6|0|0
+Wrist Roller|6|17|0
+Wrist Rotations with Straight Bar|6|4|0
 X Band Walk|8|3|1|X Band Walks
 X-Drill|4|0|0
 Y-Drill|4|0|0

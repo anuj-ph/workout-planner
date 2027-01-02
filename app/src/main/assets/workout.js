@@ -91,7 +91,7 @@ function renderLog(){
  const label=(isToday()?'Today · ':'')+fmt(day,{weekday:'short',day:'numeric',month:'short',...(day.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})})
  const done=p?count(p):0
  main.innerHTML='<div class="wp-hero"><img src="hero.webp" alt="">'
-   +'<button type="button" class="round-btn" aria-label="Back" onclick="go(\'home\')">'+ICONS.back+'</button>'
+   +'<button type="button" class="round-btn" aria-label="Back" onclick="leaveLog()">'+ICONS.back+'</button>'
    +'<button type="button" class="round-btn right" aria-label="Workout options" onclick="openWorkoutMenu()">'+ICONS.more+'</button>'
    +(p?'<button type="button" class="wp-go" onclick="startLogging()">'+(p.start&&!p.end&&isToday()?'Continue':(done?'Edit Log':'Log Workout'))+'</button>':'')
   +'</div>'
@@ -133,6 +133,51 @@ function openWorkoutMenu(){
   p&&['Delete this day’s workout',()=>openSheet('Delete this workout?',count(p)?plural(count(p),'logged set')+' will be deleted with it.':'It is removed from this day only.',[
    ['Delete',()=>{delete plans[key(day)];save()},'danger-btn'],['Keep it']]),'danger-btn']
  ])
+}
+
+/* ---------- History: every workout, newest first, with the best set of each exercise ---------- */
+function leaveLog(){const to=logFrom;logFrom='home';go(to);if(to!=='home')scrollTo(0,historyY)}
+/* Heaviest set, then most reps. Without weights, just the most reps or the longest time. */
+function bestSet(sets){return sets.reduce((a,b)=>{const x=a.w||0,y=b.w||0;return y>x||(y===x&&b.r>a.r)?b:a})}
+function bestText(name,s){return (s.w==null?'':kg(s.w)+'kg x ')+s.r+(unitOf(name)==='reps'?'reps':' '+UNIT_SHORT[unitOf(name)])}
+const loggedDays=()=>Object.keys(plans).filter(k=>count(plans[k])).sort((a,b)=>parseDate(b)-parseDate(a))
+function renderHistory(){
+ const days=loggedDays()
+ const head='<div class="hs-head"><button type="button" aria-label="Back" onclick="go(\'home\')">'+ICONS.back+'</button><h1>Workout History</h1>'+(days.length?'<button type="button" id="hsCal" aria-label="Calendar" onclick="openCalendar()">'+ICONS.calendar+'</button>':'')+'</div>'
+ if(!days.length){
+  main.innerHTML=head+'<div class="empty">'+emptyHistoryArt+'<p>Tick your first set in Log Workout to see it here.</p><button type="button" class="primary" onclick="day=new Date();go(\'log\')">Go to Log Workout</button></div>'
+  return
+ }
+ main.innerHTML=head+days.map(k=>{
+  const p=plans[k],did=p.items.filter(x=>doneSets(x).length)
+  const when=fmt(parseDate(k),{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(p.start?', '+new Date(p.start).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'')
+  return '<button type="button" class="hs-row" data-day="'+k+'"><span class="hs-main"><strong>'+escapeText(p.title)+'</strong><small>'+escapeText(when)+'</small>'
+   +'<span class="hs-grid"><i>Exercise</i><i>Best set</i>'+did.slice(0,3).map(x=>{const s=doneSets(x);return '<span>'+s.length+' x '+escapeText(x.name)+'</span><span>'+bestText(x.name,bestSet(s))+'</span>'}).join('')+'</span>'
+   +(did.length>3?'<span class="hs-more">+ '+(did.length-3)+' more</span>':'')+'</span><span class="hs-go" aria-hidden="true">›</span></button>'
+ }).join('')
+ main.querySelectorAll('.hs-row').forEach(b=>{b.onclick=()=>openDay(b.dataset.day)})
+}
+/* Months from the first workout to now, with a dot on each day trained. Opens at the latest. */
+function openCalendar(){
+ const days=loggedDays(),has=new Map(days.map(k=>[key(parseDate(k)),k])),now=new Date(),first=parseDate(days[days.length-1]),latest=parseDate(days[0])
+ const last=latest>now?latest:now
+ const bg=document.createElement('div')
+ bg.className='ex-page'
+ const names=Array.from({length:7},(_,i)=>'<i>'+escapeText(fmt(new Date(2023,0,1+i),{weekday:'short'}))+'</i>').join('')
+ let html=''
+ for(let m=new Date(first.getFullYear(),first.getMonth(),1);m<=last;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
+  html+='<h2>'+escapeText(fmt(m,{month:'long',year:'numeric'}))+'</h2><div class="cal-grid">'+names+'<span></span>'.repeat(m.getDay())
+  for(let d=new Date(m);d.getMonth()===m.getMonth();d=move(d,1)){
+   const k=key(d),c=k===key(now)?' class="now"':''
+   html+=has.has(k)?'<button type="button"'+c+' data-day="'+has.get(k)+'" aria-label="'+escapeText(fmt(d,{day:'numeric',month:'long'})+', '+plans[has.get(k)].title)+'">'+d.getDate()+'</button>':'<span'+c+'>'+d.getDate()+'</span>'
+  }
+  html+='</div>'
+ }
+ bg.innerHTML='<div class="ex-box" role="dialog" aria-modal="true" aria-label="Calendar"><div class="cal-head"><button type="button" aria-label="Close calendar">'+ICONS.close+'</button><h1>Calendar</h1></div><div class="cal-scroll">'+html+'</div></div>'
+ bg.querySelector('.cal-head button').onclick=popModal
+ bg.querySelectorAll('[data-day]').forEach(b=>{b.onclick=()=>{popModal();openDay(b.dataset.day)}})
+ pushModal(bg)
+ const box=bg.querySelector('.cal-scroll');box.scrollTop=box.scrollHeight
 }
 
 /* ---------- Logging ---------- */
@@ -435,24 +480,35 @@ function nextUp(item,i,prev){
 
 /* Returns what to call when the page closes, to free the 3D view. */
 function drawInstructions(body,name,entry,opts){
- const guide=entry&&entry.guide
+ const guide=entry&&entry.guide,stage=document.createElement('div'),text=document.createElement('div')
  const info=(k,v)=>v?'<h3>'+k+'</h3><p>'+escapeText(v)+'</p>':''
- const text=document.createElement('div')
+ const para=(t,d)=>'<p>'+(t?'<strong>'+escapeText(t)+':</strong> ':'')+escapeText(d)+'</p>'
  text.className='ex-text'
- const facts=info('Equipment',entry&&entry.equipment)+info('Works',entry&&(guide&&guide.gear.kind==='move'?[...new Set([...guide.primary,...guide.secondary].map(m=>MUSCLE_NAMES[m]))].filter(Boolean).join(', '):entry.muscle))
- if(guide){
-  text.innerHTML=(guide.near?'<p class="near-note">This shows the closest movement we have. Your version may use different equipment or a different position.</p>':'')+facts+'<h3>Instructions</h3>'+guide.steps.map(([t,d])=>'<p><strong>'+escapeText(t)+':</strong> '+escapeText(d)+'</p>').join('')
-  const stage=document.createElement('div')
-  body.append(stage,text)
-  return mountGuide(stage,guide,opts)
+ const draw=()=>{
+  const x=entry&&typeof STEPS!=='undefined'&&STEPS[entry.name]||{},own=entry&&entry.own,near=guide&&guide.near
+  const works=entry&&(guide&&guide.gear.kind==='move'&&(!near||MUSCLE_FIX[entry.name])?[...new Set([...guide.primary,...guide.secondary].map(m=>MUSCLE_NAMES[m]))].filter(Boolean).join(', '):entry.muscle)
+  const note=near?(x.s?'The 3D shows the closest movement we have, not this exact one. Follow the steps below.':'The 3D and steps show the closest movement we have, not this exact one.'):''
+  const steps=x.s&&!own?x.s.map((s,i)=>para(i+1,s)).join('')+(x.t&&x.t.length?'<h3>Tips</h3>'+x.t.map(s=>para('',s)).join(''):''):guide?guide.steps.map(([t,d])=>para(t,d)).join(''):''
+  const from=x.m?'Name matched with '+x.m.join(', ')+'.'+(x.o&&!own?' Steps from Open Exercises Dataset, CC BY 4.0.':''):(entry?'Not matched with a published source.':'')
+  text.innerHTML=(note?'<p class="near-note">'+note+'</p>':'')
+   +(guide||steps?'':'<div class="no-guide"><span class="thumb-custom">'+ICONS.dumbbell+'</span><p>'+(entry?'There is no 3D guide or written steps for this one yet.':'This is your own exercise, so there is no guide for it.')+'</p></div>')
+   +(!guide&&steps?'<p class="near-note">There is no 3D for this one.</p>':'')
+   +info('Equipment',entry&&entry.equipment)+info('Works',works)
+   +(steps?'<h3>'+(near&&!x.s?'Steps for the movement shown':'Instructions')+'</h3>'+steps:'')
+   +(guide&&!near?'':'<button type="button" class="soft-btn find-video">Find a video on YouTube</button>')
+   +(from?'<p class="source-line">'+from+'</p>':'')
+  const b=text.querySelector('.find-video')
+  if(b)b.onclick=()=>{
+   if(window.AndroidAssets&&AndroidAssets.findVideo)AndroidAssets.findVideo(name)
+   else window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('how to '+name),'_blank','noopener')
+  }
  }
- text.innerHTML='<div class="no-guide"><span class="thumb-custom">'+ICONS.dumbbell+'</span><p>'+(entry?'There is no 3D guide or written steps for this one yet.':'This is your own exercise, so there is no guide for it.')+'</p><button type="button" class="primary">Find a video on YouTube</button></div>'+facts
- text.querySelector('button').onclick=()=>{
-  if(window.AndroidAssets&&AndroidAssets.findVideo)AndroidAssets.findVideo(name)
-  else window.open('https://www.youtube.com/results?search_query='+encodeURIComponent('how to '+name),'_blank','noopener')
- }
- body.append(text)
- return null
+ body.append(stage,text)
+ let open=true
+ if(entry)loadSteps().catch(()=>{}).then(()=>{if(open)draw()})
+ else draw()
+ const free=guide?mountGuide(stage,guide,opts):null
+ return ()=>{open=false;if(free)free()}
 }
 
 let progressRange='3m'

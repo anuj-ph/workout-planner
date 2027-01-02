@@ -81,13 +81,15 @@ with sync_playwright() as p:
     assert js("count(current())") == 0 and js("current().items.length") == 5
 
     # An exercise without a guide says so instead of showing the wrong one
-    js("openExercise('Garden Walk')"); assert 'your own exercise' in page.locator('.ex-body').inner_text(); js("popModal()")
-    js("openExercise('Backstroke Swim')"); assert 'no 3D guide' in page.locator('.ex-body').inner_text(); js("popModal()")
+    js("openExercise('Garden Walk')"); page.wait_for_selector('.no-guide'); assert 'your own exercise' in page.locator('.ex-body').inner_text(); js("popModal()")
+    js("openExercise('Backward Traverse')"); page.wait_for_selector('.no-guide'); assert 'no 3D guide' in page.locator('.ex-body').inner_text(); js("popModal()")
     # A listed exercise shows its movement, its steps and the muscles it works; a near match says so
     js("openExercise('Barbell Back Squat')"); page.wait_for_function("activeThreeStage&&activeThreeStage._framePoints", timeout=60000)
-    how = page.locator('.ex-body').inner_text(); assert 'Quads' in how and 'barbell across your upper back' in how and 'closest movement' not in how; js("popModal()")
-    js("openExercise('BOSU Squat')"); assert 'closest movement' in page.locator('.ex-body').inner_text(); js("popModal()")
-    missing = js("LIBRARY.filter(x=>!x.guide).length"); assert missing < 50, missing
+    how = page.locator('.ex-body').inner_text(); assert 'Quads' in how and 'Open Exercises Dataset' in how and 'closest movement' not in how; js("popModal()")
+    js("openExercise('Rucking')"); page.wait_for_selector('.ex-text .near-note'); how = page.locator('.ex-body').inner_text(); assert 'backpack' in how and 'barbell' not in how.lower(); js('popModal()')
+    js("openExercise('BOSU Squat')"); page.wait_for_selector('.near-note'); assert 'closest movement' in page.locator('.ex-body').inner_text(); js("popModal()")
+    missing = js("LIBRARY.filter(x=>!x.guide).length"); assert missing < 90, missing
+    js("openExercise('Dragon Flag')"); page.wait_for_selector('.ex-text h3'); assert 'no 3D' in page.locator('.ex-body').inner_text() and page.locator('canvas').count() == 0; js('popModal()')
 
     # Backup round trip, then a backup from before weights, with older names
     js("units['garden walk']='min';persistAll()")
@@ -140,16 +142,45 @@ with sync_playwright() as p:
 
     # Library search and filters
     js("go('favourites');favTab='all';render()")
-    assert page.locator('.az-letter').first.inner_text() == '0–9'
-    page.locator('.show-all').click(); assert '2,' in page.locator('#libCount').inner_text(); page.locator('.show-all').click()
+    heads = page.locator('.az-letter').all_inner_texts(); assert heads[:2] == ['Recent exercises', '0–9'], heads[:3]
+    page.locator('.show-all').click(); assert f"{js('SHOWN'):,} " in page.locator('#libCount').inner_text(); page.locator('.show-all').click()
+    page.fill('#libSearch', 'squat with chains'); assert page.locator('.az-row').count() == 0, 'left out of the list'
+    js("()=>{plans['2026-1-1']={title:'C',items:[exercise('Squat with Chains')]}}"); page.fill('#libSearch', 'squat with chain'); assert page.locator('.az-row').count() == 1, 'but still found once used'
+    assert js("LADDERS.every(l=>l.steps.every(n=>!findEntry(n).hidden))") and js("LIBRARY.every(x=>!(x.common&&x.hidden))")
     page.fill('#libSearch', 'pushup'); assert 'Push-Up' in page.locator('.az-title').first.inner_text()
     page.fill('#libSearch', 'squat barbell'); assert page.locator('.az-row').count() >= 10
     page.fill('#libSearch', 'hip adductor machine'); assert page.locator('.az-title').count() >= 1
-    page.click('#libClear'); page.locator('#libMuscle button', has_text='Chest').click(); neck = page.locator('.az-row').count()
+    page.click('#libClear'); page.click('#libFilter'); page.locator('#libMuscle button', has_text='Chest').click(); neck = page.locator('.az-row').count()
     page.locator('#libKit button', has_text='Band').click(); assert neck >= 10 and page.locator('.az-row').count() < neck
-    js("go('history')"); assert 'Old' in ' '.join(page.locator('.card').all_inner_texts())
+    page.fill('#libSearch', 'row'); assert not page.locator('#libPanel').is_visible() and page.locator('#libFilter').inner_text() == 'Filters · 2'
+
+    # With the keyboard up, at least five results show in the picker; ticks show on both rows of one exercise
+    js("closeAllModals();openExercisePicker(()=>{})"); page.set_viewport_size({'width': 360, 'height': 480}); page.fill('#pSearch', 'row')
+    assert js("[...document.querySelectorAll('#pList .az-row')].filter(r=>r.getBoundingClientRect().bottom<=innerHeight).length") >= 5
+    page.click('#pClear'); page.locator('#pList .az-check-btn').first.click(); assert page.locator('#pDone').inner_text() == 'Add 1'
+    page.set_viewport_size({'width': 360, 'height': 800}); js('closeAllModals()')
+
+    # History: sets and best set; the calendar opens a day and Back returns to the list
+    js("go('history')"); row = page.locator('.hs-row', has_text='Old'); assert '2 x Barbell Back Squat' in row.inner_text() and '8reps' in row.inner_text()
+    assert '3 x Barbell Row' in page.locator('.hs-row', has_text='8 Nov').inner_text() and '45kg x 10reps' in page.locator('.hs-row', has_text='8 Nov').inner_text()
+    page.click('#hsCal'); assert page.locator('.cal-grid button').count() == page.locator('.hs-row').count()
+    page.get_by_label('8 November, T').click(); assert js('screen') == 'log' and js('key(day)') == '2026-11-8'
+    assert js('handleAndroidBack()') and js('screen') == 'history'
+
+    # Progress report: starting, latest and change; a chart for each workout; body weight, kept in the backup
+    js('''()=>{setAll(plans,{});const U=(d,a,b,n)=>{plans[d]={title:'Upper Body',items:[['Seated Cable Row',a,10],['Machine Chest Press',b,10],['Push-Up',null,n]].map(([x,w,r])=>({...exercise(x,3,r),log:[{r,w,done:true},null,null]}))}}
+      U('2026-9-11',23,29,8);U('2026-10-17',36,43,12);U('2026-10-27',29,29,10);U('2026-10-30',36,36,14);setAll(bodyWeight,{'2026-9-11':91});persistAll();go('report')}''')
+    cells = lambda n: page.locator('.rp-table tbody tr', has_text=n).locator('td').all_inner_texts()
+    assert cells('Seated Cable Row') == ['23 kg', '36 kg', '+57%'] and cells('Push-Up') == ['8 reps', '14 reps', '+6 reps'] and cells('Body weight') == ['91 kg', '91 kg', '–']
+    page.click('#rpWeigh'); page.locator('[data-w]').fill('87,8'); page.locator('.modal .primary').click(); assert cells('Body weight') == ['91 kg', '87.8 kg', '−3.2 kg']
+    page.locator('[data-g="upper body"]').click(); assert page.locator('.rp-card').count() == 2 and 'Machine Chest Press (36 of 43 kg)' in page.locator('.rp-say').inner_text()
+    page.locator('.rp-plot svg').first.focus(); page.keyboard.press('ArrowLeft'); assert page.locator('.rp-key').first.locator('strong').all_inner_texts() == ['29', '29']
+    js("go('home')"); assert page.locator('.pb-row').count() == 3 and '10 x 43 kg' in page.locator('.pb-row', has_text='Machine Chest Press').inner_text() and '14 reps' in page.locator('.pb-row').first.inner_text()
+    saved = js('buildBackupPayload()'); js("()=>{setAll(bodyWeight,{});persistAll()}"); js("t=>applyImportedBackup(parseAndValidateBackup(t),'merge')", saved); page.reload()
+    assert sorted(js('bodyWeight').values()) == [87.8, 91]
+    js("()=>{plans['2025-12-31']={title:'Old',items:[exercise('Push-Up')]};persistAll()}")
     assert js("[...document.images].every(i=>!i.complete||i.naturalWidth>0)")
-    for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history'):
+    for s in ('home', 'templates', 'editTemplate', 'log', 'train', 'favourites', 'history', 'report', 'bests'):
         js("s=>{day=parseDate('2025-12-31');go(s)}", s)
         assert js("document.documentElement.scrollWidth<=innerWidth"), s + ' is wider than the screen'
     assert not page.errors, page.errors
