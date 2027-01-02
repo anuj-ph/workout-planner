@@ -328,15 +328,29 @@
    const eFL = solveLegSole(athlete, 'Left',  new THREE.Vector3(0.16, 0, cal.standZ + cal.stanceSplitZ), new THREE.Vector3(0.04, 0.10, 0.44))
    const eFR = solveLegSole(athlete, 'Right', new THREE.Vector3(-0.16, 0, cal.standZ - cal.stanceSplitZ), new THREE.Vector3(-0.04, 0.10, 0.44))
 
-   const hx = lerp(cal.startHandX, cal.endHandX, st.u)
-   const hz = lerp(cal.startHandZ, cal.endHandZ, st.u)
-   const hy = cal.handY - 0.04 * st.u
+   // Sweep around each shoulder instead of interpolating through the middle
+   // of the arc, which made the elbows bend almost like a press.
+   const shoulder = athlete.bones.LeftArm.getWorldPosition(new THREE.Vector3())
+   const angle = THREE.MathUtils.degToRad(lerp(8, 99, st.u))
+   const radius = athlete.lengths.lUpperArm + athlete.lengths.lForeArm - lerp(0.01, 0.11, st.u)
+   const hx = shoulder.x + radius * Math.cos(angle)
+   const hz = shoulder.z + radius * Math.sin(angle)
+   const hy = shoulder.y - 0.11
    const tL = new THREE.Vector3(hx, hy, hz)
    const tR = new THREE.Vector3(-hx, hy, hz)
    if (machine) global.aimCableCrossoverSinglePass(machine, prof.hole, tL, tR)
 
-   const eHL = solveArmPalm(athlete, 'Left',  tL, new THREE.Vector3(0.45, -0.16, -0.12), 'neutral')
-   const eHR = solveArmPalm(athlete, 'Right', tR, new THREE.Vector3(-0.45, -0.16, -0.12), 'neutral')
+   const grip = (side, tower, target, pole) => {
+    const hang = machine?.userData?.sides?.[tower]?.groups?.hang
+    if (!hang) return solveArmPalm(athlete, side, target, pole, 'neutral')
+    // The stock D-handle has its grip 250 mm below its attachment in local Y.
+    target.copy(hang.localToWorld(new THREE.Vector3(0, -0.25, -0.0165)))
+    const rotation = hang.getWorldQuaternion(new THREE.Quaternion()).multiply(qX(-90))
+    return solvePressGrip(athlete, side, rotation, target, pole)
+     ?? solveArmPalm(athlete, side, target, pole, 'neutral')
+   }
+   const eHL = grip('Left', 'R', tL, new THREE.Vector3(0.45, -0.26, -0.12))
+   const eHR = grip('Right', 'L', tR, new THREE.Vector3(-0.45, -0.26, -0.12))
    st.travelPoint = tL.clone()
    st.contactErrorsMm = { leftHand: eHL, rightHand: eHR, leftFoot: eFL, rightFoot: eFR }
    return st

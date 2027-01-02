@@ -500,47 +500,23 @@
 
  function aimCableCrossoverSinglePass(machine, hole, leftTargetWorld, rightTargetWorld) {
   if (!machine) return
-  const ud = machine.userData || (machine.userData = {})
-  const setHL = ud.setCarriageHeightL || machine.setCarriageHeightL
-  const setHR = ud.setCarriageHeightR || machine.setCarriageHeightR
-  if (ud._core30LastHole !== hole) {
-   if (typeof setHL === 'function') setHL(hole)
-   if (typeof setHR === 'function') setHR(hole)
-   ud._core30LastHole = hole
-   delete ud['_core30Pulley_L_' + hole]
-   delete ud['_core30Pulley_R_' + hole]
+  const { sides, dims } = machine.userData
+  if (!sides || !dims) return
+  const aim = (side, target) => {
+   if (!target) return
+   const tower = side.groups.sideGroup
+   const desired = tower.worldToLocal(target.clone())
+   const origin = side.P(dims.uA, side.carriageY(hole))
+   origin.y += dims.carriage.restLocal[1]
+   const delta = desired.sub(origin)
+   const yaw = THREE.MathUtils.radToDeg(Math.atan2(delta.z, side.inb * delta.x))
+   const pitch = THREE.MathUtils.radToDeg(Math.atan2(delta.y, Math.hypot(delta.x, delta.z)))
+   const pull = THREE.MathUtils.clamp((delta.length() - 0.36) / dims.travel, 0.06, 1)
+   // One bundled control update rebuilds each cable and positions its real handle.
+   side.set({ carriageHeight: hole, pullDirection: yaw, pullPitch: pitch, pull })
   }
-  // Note: In gym3d cable-crossover, L tower is at -X (facing-+Z athlete's RIGHT hand)
-  // and R tower is at +X (facing-+Z athlete's LEFT hand). Positive swivel aims inward.
-  const origNegX = _getCableAnchorApprox(machine, hole, 'L')
-  const origPosX = _getCableAnchorApprox(machine, hole, 'R')
-
-  if (rightTargetWorld) {
-   const dx = rightTargetWorld.x - origNegX.x
-   const dy = rightTargetWorld.y - origNegX.y
-   const dz = Math.max(0.08, rightTargetWorld.z - origNegX.z)
-   const horiz = Math.hypot(dx, dz)
-   const dist = Math.hypot(horiz, dy)
-   const yaw = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(Math.atan2(dx, dz)), -80, 80)
-   const pitch = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(Math.atan2(dy, Math.max(0.08, horiz))), -38, 48)
-   const pull = THREE.MathUtils.clamp((dist - 0.16) / 1.55, 0.04, 0.96)
-   if (typeof ud.setPullDirectionL === 'function') ud.setPullDirectionL(yaw)
-   if (typeof ud.setPullPitchL === 'function') ud.setPullPitchL(pitch)
-   if (typeof ud.setPullL === 'function') ud.setPullL(pull)
-  }
-  if (leftTargetWorld) {
-   const dx = origPosX.x - leftTargetWorld.x
-   const dy = leftTargetWorld.y - origPosX.y
-   const dz = Math.max(0.08, leftTargetWorld.z - origPosX.z)
-   const horiz = Math.hypot(dx, dz)
-   const dist = Math.hypot(horiz, dy)
-   const yaw = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(Math.atan2(dx, dz)), -80, 80)
-   const pitch = THREE.MathUtils.clamp(THREE.MathUtils.radToDeg(Math.atan2(dy, Math.max(0.08, horiz))), -38, 48)
-   const pull = THREE.MathUtils.clamp((dist - 0.16) / 1.55, 0.04, 0.96)
-   if (typeof ud.setPullDirectionR === 'function') ud.setPullDirectionR(yaw)
-   if (typeof ud.setPullPitchR === 'function') ud.setPullPitchR(pitch)
-   if (typeof ud.setPullR === 'function') ud.setPullR(pull)
-  }
+  aim(sides.L, rightTargetWorld)
+  aim(sides.R, leftTargetWorld)
   machine.updateMatrixWorld(true)
  }
 
