@@ -15,7 +15,7 @@
  const HANG = { a: [6, 80, 10], h: [0, 0, 1], g: [0, 0, 1], loose: [-1, 0, 0] }
  const ONHIP = { at: [0.19, -0.42, 0.06], e: [0.6, -0.2, -0.35], open: [-1, 0, 0], d: [-0.4, -0.5, 0.8], soft: 1 }
  const stand = (w, ty) => put(S0, { ...feet(w || 0.12, 0, ty), ...both(HANG) })
- const KNEEL = { a: [0, 0, 90], h: [0, 0, -1], ref: 'world', pt: 75 }
+ const KNEEL = { a: [0, 0, 90], h: [0, 0, -1], ref: 'world', pt: 86 }
  const SQ = [0.2, 0.05, 0.5]
 
  /* ---------- Timing ---------- */
@@ -65,7 +65,7 @@
   dbs: { arms: { a: [5, 90, 6], h: [0, 0, 1], g: [0, 0, 1], ref: 'world' }, gear: [{ t: 'dumbbells' }], t: 'a dumbbell in each hand by your sides' },
   kbs: { arms: { a: [6, 90, 6], h: [0, 0, 1], g: [0, 0, 1], ref: 'world' }, gear: [{ t: 'kettlebells' }], t: 'a kettlebell in each hand by your sides' },
   rackdb: { arms: { at: [0.22, 0.03, 0.12], e: [0.12, -0.5, 0.3], g: [0, 0.35, -1], soft: 1 }, gear: [{ t: 'dumbbells' }], t: 'a dumbbell on each shoulder' },
-  rackkb: { arms: { at: [0.15, -0.07, 0.15], e: [0.1, -0.5, 0.05], g: [-1, 0.2, 0.2], soft: 1 }, gear: [{ t: 'kettlebells', over: 1 }], t: 'a kettlebell in each hand, resting on your forearms at shoulder height' },
+  rackkb: { arms: { at: [0.18, 0, 0.15], e: [0.2, -0.5, 0.16], g: [-1, 0, 0], soft: 1 }, gear: [{ t: 'kettlebells', over: 1 }], t: 'a kettlebell in each hand, resting on your forearms at shoulder height' },
   over: { arms: { at: [0.42, 0.44, -0.02], e: [0.5, 0, -0.3], g: [-1, 0, 0] }, gear: [{ t: 'barbell' }], t: 'a barbell locked out overhead' },
   overdb: { arms: { at: [0.24, 0.53, 0], e: [0.5, 0, -0.1], g: [0, 0, -1] }, gear: [{ t: 'dumbbells' }], t: 'the weights locked out overhead' },
   zercher: { arms: { a: [22, 20, 118], h: [-0.25, 0.2, 1], g: [1, 0, 0], soft: 1, loose: [0, 0, -1] }, gear: [{ t: 'crookbar' }], t: 'a barbell in the crooks of your elbows' },

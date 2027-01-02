@@ -18,6 +18,14 @@
   }
   return t < 0.5 || b === undefined ? a : b
  }
+ /* Limbs described in different ways (planted foot and free leg, say) are each solved, then blended. */
+ const limbKind = l => !l ? '' : (l.f ? 'f' : l.at ? 'p' + (l.ref || '') : 'a' + (l.ref || '')) + (l.open ? 'o' + (l.ow || '') : l.loose ? 'l' : '')
+ const mixState = (A, B, t) => {
+  const S = mix(A, B, t)
+  for (const k of ['L', 'R', 'l', 'r']) if (A[k] && B[k] && limbKind(A[k]) !== limbKind(B[k])) S[k] = t <= 0 ? A[k] : t >= 1 ? B[k] : { from: A[k], to: B[k], t }
+  if (A.pin && B.pin) for (const k of ['l', 'r']) if (!A.pin[k] !== !B.pin[k]) { S.pin[k] = A.pin[k] || B.pin[k]; S.pin[k + 'w'] = A.pin[k] ? 1 - t : t }
+  return S
+ }
  const clone = o => JSON.parse(JSON.stringify(o))
  /* Left becomes right: limbs swap and sideways numbers change sign. */
  const mirror = S => {
@@ -46,6 +54,12 @@
  }
  function applyLeg(a, side, leg, kit) {
   const { V, rad, sgn } = kit, s = sgn(side), b = a.bones
+  if (leg.from) {
+   const names = ['UpLeg', 'Leg', 'Foot'].map(n => side + n)
+   applyLeg(a, side, leg.from, kit); const q = names.map(n => b[n].quaternion.clone())
+   applyLeg(a, side, leg.to, kit); names.forEach((n, i) => b[n].quaternion.copy(q[i].slerp(b[n].quaternion, leg.t))); b[names[0]].updateMatrixWorld(true)
+   return 0
+  }
   if (leg.f) {
    const { toe, up, ankle } = footPlan(side, leg, kit), sole = ankle.addScaledVector(up, -0.072), k = leg.k || DOWN
    return kit.foot(a, side, sole, V(...k), toe, up)
@@ -61,7 +75,7 @@
   a.aimBoneToDir(b[side + 'UpLeg'], b[side + 'Leg'], w(thigh))
   a.aimBoneToDir(b[side + 'Leg'], b[side + 'Foot'], w(shin))
   // Foot at right angles to the shin, or pointed.
-  const up = shin.clone().negate(), fwd = h.clone().negate().addScaledVector(up, 0)
+  const up = shin.clone().negate(), fwd = h.clone().multiplyScalar(-Math.cos(rad(bend))).addScaledVector(thigh, Math.sin(rad(bend)))
   const point = rad(leg.pt || 0)
   const toe = fwd.clone().multiplyScalar(Math.cos(point)).addScaledVector(shin, Math.sin(point))
   const u2 = up.clone().multiplyScalar(Math.cos(point)).addScaledVector(fwd, Math.sin(point))
@@ -76,6 +90,12 @@
  const GRIPR = 0.0145
  /* Where an arm spec puts the hand, its elbow, and the directions it uses. */
  function armPlan(a, side, arm, kit, Qt) {
+  if (arm.from) {
+   const A = armPlan(a, side, arm.from, kit, Qt), B = armPlan(a, side, arm.to, kit, Qt), t = arm.t, near = t < 0.5 ? A : B
+   const pole = A.pole.lerp(B.pole, t); pole.isVector3World = true
+   if (A.g.dot(B.g) < -0.9) A.g.add(new THREE.Vector3(0.1, 0.1, 0.3).applyQuaternion(kit.facing()))
+   return { at: A.at.lerp(B.at, t), pole, g: A.g.lerp(B.g, t).normalize(), w: near.w, fore: near.fore }
+  }
   const { V, rad, sgn } = kit, s = sgn(side)
   const Q = arm.ref === 'chest' || !arm.ref ? Qt : (arm.ref === 'body' ? a.root.quaternion : kit.facing())
   const w = (v, q) => V(v[0] * s, v[1], v[2]).applyQuaternion(q || Q)
@@ -116,22 +136,23 @@
   const arms = { Left: S.l, Right: S.r }
   // Hands fixed to something solid: move the body so they land there.
   if (S.pin) {
-   for (let k = 0; k < (S.pin.feet ? 9 : 2); k++) {
+   for (let k = 0; k < (S.pin.feet ? 4 : 2); k++) {
     const Qt = chestFrame(a), off = V(0, 0, 0); let n = 0
     SIDES.forEach((s, i) => {
-     const to = i ? S.pin.r : S.pin.l
-     if (!to) return
+     const to = i ? S.pin.r : S.pin.l, w = i ? S.pin.rw : S.pin.lw
+     if (!to || w !== undefined) return
      off.add(V(...to)).sub(armPlan(a, s, arms[s], kit, Qt).at); n++
     })
     off.multiplyScalar(1 / n)
     hip = [hip[0] + (S.pin.free ? 0 : off.x), hip[1] + off.y, hip[2] + off.z]
     if (S.pin.feet) {
      // Turn about the hands until the legs are straight down to the feet.
-     const ankle = S.L.f ? footPlan('Left', S.L, kit).ankle.setX(0) : S.R.f ? footPlan('Right', S.R, kit).ankle.setX(0) : V(...S.pin.feet), h = V(0, hip[1], hip[2])
-     const want = S.pin.leg || 0.855, d = h.distanceTo(ankle), hand = S.pin.l || S.pin.r
-     const arm = V(0, hip[1] - hand[1], hip[2] - hand[2]), dirn = h.clone().sub(ankle).normalize()
-     const perp = V(0, -arm.z, arm.y), rate = perp.dot(dirn)
-     if (Math.abs(rate) > 0.02) pitch += Math.max(-9, Math.min(9, (want - d) / rate * 57.3 * 0.8))
+     const ankle = S.L.f ? footPlan('Left', S.L, kit).ankle : S.R.f ? footPlan('Right', S.R, kit).ankle : V(...S.pin.feet), hand = S.pin.l || S.pin.r
+     const ry = hip[1] - hand[1], rz = hip[2] - hand[2], want = S.pin.leg || 0.855
+     const gap = d => { const c = Math.cos(d), q = Math.sin(d); return Math.hypot(hand[1] + ry * c - rz * q - ankle.y, hand[2] + ry * q + rz * c - ankle.z) - want }
+     let best = 0, score = 9
+     for (let d = -45; d <= 45; d += 0.5) { const e = Math.abs(gap(kit.rad(d))) + Math.abs(d) * 0.0004; if (e < score) { score = e; best = d } }
+     pitch += best
     }
     place()
    }
@@ -141,10 +162,11 @@
   const Qt = chestFrame(a), held = {}
   a._held = {}
   SIDES.forEach((s, i) => {
-   const arm = arms[s]
+   let arm = arms[s]
    if (!arm) return
    const plan = armPlan(a, s, arm, kit, Qt), pinned = S.pin && (i ? S.pin.r : S.pin.l)
-   if (pinned) plan.at.set(...pinned)
+   if (pinned) { const w = i ? S.pin.rw : S.pin.lw; if (w === undefined) plan.at.set(...pinned); else plan.at.lerp(V(...pinned), w) }
+   if (arm.from) arm = { ...(arm.t < 0.5 ? arm.from : arm.to), soft: 1 }
    if (arm.open) {
     const palm = plan.w(arm.open, arm.ow ? kit.facing() : null).normalize(), fingers = plan.w(arm.d || [0, 0, 1], arm.ow ? kit.facing() : null)
     const e = kit.rest(a, s, plan.at, fingers, palm, plan.pole, arm.cl == null ? 0.15 : arm.cl)
@@ -161,7 +183,7 @@
     held[s] = a._held[s]
    }
   })
-  return { miss, held, Qt }
+  return { miss, held, Qt, hip, pitch }
  }
 
  /* ---------- Equipment ---------- */
@@ -334,6 +356,7 @@
   doorway: P => { for (const x of [-0.58, 0.58]) P.box(0.1, 2.2, 0.14, 'grey', x, 1.1, 0.16); P.box(1.26, 0.1, 0.14, 'grey', 0, 2.2, 0.16); return null },
   hammer: P => { const h = P.line(0.016, 'wood'), d = P.add(new THREE.CylinderGeometry(0.05, 0.05, 0.17, 24), 'steel'); return f => { const A = f.held.Left.at, B = f.held.Right.at, u = A.clone().sub(B).normalize(), tip = A.clone().addScaledVector(u, 0.5); between(h, B.clone().addScaledVector(u, -0.12), tip); d.position.copy(tip); d.quaternion.setFromUnitVectors(V3(0, 1, 0), V3(1, 0, 0).cross(u).normalize()) } },
   kneeweight: P => { const g = P.gym(() => GYM3D.buildSingleDumbbell()); g.scale.setScalar(1.3); return f => { const k = f.a.bones.LeftLeg.getWorldPosition(V3(0, 0, 0)).add(f.a.bones.RightLeg.getWorldPosition(V3(0, 0, 0))).multiplyScalar(0.5); g.position.copy(k).add(V3(0, 0.15, -0.09)) } },
+  feetball: P => { const b = P.ball(0.12, 'dark'); return f => { const L = f.a.bones.LeftFoot.getWorldPosition(V3(0, 0, 0)); b.position.copy(L.add(f.a.bones.RightFoot.getWorldPosition(V3(0, 0, 0))).multiplyScalar(0.5)) } },
   smallball: P => { const b = P.ball(0.045, 'green'); return f => { if (f.S.ball) b.position.set(f.S.ball[0], 0.045, f.S.ball[2]) } },
   machine: (P, o) => { const g = P.gym(() => GYM3D.build(o.id, o.opts || {})); g.updateMatrixWorld(true); const y = new THREE.Box3().setFromObject(g).min.y; g.position.set(o.x || 0, -y, o.z || 0); g.rotation.y = (o.turn || 0) * Math.PI / 180; return f => { if (f.S.mc) for (const k in f.S.mc) g.userData[k](f.S.mc[k]) } }
  }
@@ -348,15 +371,19 @@
  /* ---------- Playing a move ---------- */
  const moves = {}
  function buildMove(id) { return moves[id] || (moves[id] = global.makeMove(id)) }
- function stateAt(mv, p) {
+ /* A pose held by its hands, rewritten as a plain one so it can blend with poses that are not. */
+ const unpin = (S, a) => S._plain || Object.defineProperty(S, '_plain', { enumerable: false, value: (() => { const o = poseState(a, S), n = clone(S); delete n.pin; n.hip = o.hip; n.pitch = o.pitch; for (const [k, s] of [['l', 'Left'], ['r', 'Right']]) if (S.pin[k] && n[k]) { n[k] = { ...n[k], at: S.pin[k].slice(), ref: 'world', e: [0.35, -0.1, -0.35], soft: 1 }; delete n[k].a } return n })() })._plain
+ function stateAt(mv, p, a) {
   const k = mv.keys
   let i = 0
   while (i < k.length - 2 && p >= k[i + 1][0]) i++
-  const [t0, A] = k[i], [t1, B] = k[i + 1], t = Math.max(0, Math.min(1, (p - t0) / Math.max(1e-6, t1 - t0)))
-  return mix(A, B, mv.linear ? t : K().ease(t))
+  let [t0, A] = k[i], [t1, B] = k[i + 1]
+  if (a && !A.pin !== !B.pin) { if (A.pin) A = unpin(A, a); else B = unpin(B, a) }
+  const t = Math.max(0, Math.min(1, (p - t0) / Math.max(1e-6, t1 - t0)))
+  return mixState(A, B, mv.linear ? t : K().ease(t))
  }
  global.poseMove = (a, machine, p, ctx, prof, id) => {
-  const mv = buildMove(id), S = stateAt(mv, p), out = poseState(a, S)
+  const mv = buildMove(id), S = stateAt(mv, p, a), out = poseState(a, S)
   const w = v => V3(...v).applyQuaternion(out.Qt), f = { held: out.held, a, S, Qt: out.Qt, w, p }
   ;(machine && machine.userData.updaters || []).forEach(u => u(f))
   const e = mv.effort ? mv.effort(p) : 0.5 - 0.5 * Math.cos(p * Math.PI * 2)

@@ -20,7 +20,7 @@ def sheet(ids, out, phases=(0.0, 0.5), cols=8, names=None, size=230):
                 print('FAILED', id, str(e).split('\n')[0][:200], page.errors[-1:]); continue
             im = Image.new('RGB', (size * len(phases), size + 16), 'white')
             for k, d in enumerate(pics): im.paste(Image.open(io.BytesIO(base64.b64decode(d.split(',')[1]))).convert('RGB').resize((size, size)), (k * size, 16))
-            note = (f' MISS{worst:.0f}' if worst > 25 else '') + (f' LOW{low*100:.0f}' if low < 0.01 else '')
+            note = (f' MISS{worst:.0f}' if worst > 25 else '') + (f' LOW{low*100:.0f}' if low < 0 else '')
             ImageDraw.Draw(im).text((3, 2), ((names or ids)[i])[:size * len(phases) // 6 - 10] + note, fill='red' if note else 'black'); cells.append(im)
         per = max(1, cols // len(phases)); w, h = cells[0].size; rows = -(-len(cells) // per)
         o = Image.new('RGB', (per * (w + 4), rows * (h + 4)), '#999')

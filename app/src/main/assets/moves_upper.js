@@ -221,21 +221,21 @@
  }
 
  F.invrow = o => {
-  const H = o.trx ? 1.0 : 0.95, w = o.trx ? 0.18 : 0.3, g = o.grip === 'under' ? [1, 0, 0] : o.trx ? [0, 1, 0] : [-1, 0, 0], legs = feet(0.1, 1.27, 6, { hl: -58, k: [0.02, 0.5, 0.1] })
-  const A = put(S0, { hip: [0, 0.4, 0.45], pitch: -72, nk: [6, 0, 0], ...legs, ...both({ at: [w, -0.02, 0.53], e: [0.4, -0.3, 0], g }), pin: { l: [w, H, 0], r: [-w, H, 0], feet: [0, 0, 0], free: 1 }, sh: [8, 0] }), B = put(A, { pitch: -56, ...both({ at: [w, -0.2, 0.15], e: [0.25, -0.3, -0.5], g }), sh: [-12, 0] })
+  const H = o.trx ? 1.0 : 0.95, w = o.trx ? 0.18 : 0.3, g = o.grip === 'under' ? [1, 0, 0] : o.trx ? [0, 1, 0] : [-1, 0, 0], legs = feet(0.1, 0.94, 6, { hl: -58, k: [0.02, 0.5, 0.1] })
+  const A = put(S0, { hip: [0, 0.4, 0.45], pitch: -72, nk: [6, 0, 0], ...legs, ...both({ at: [w, -0.28, 0.43], e: [0.4, -0.3, 0], g }), pin: { l: [w, H, 0], r: [-w, H, 0], feet: [0, 0, 0], free: 1 }, sh: [8, 0] }), B = put(A, { pitch: -56, ...both({ at: [w, -0.2, 0.15], e: [0.25, -0.3, -0.5], g }), sh: [-12, 0] })
   return { ...lift(A, B, ['Pull up', 'Squeeze', 'Lower slowly']), gear: [o.trx ? { t: 'lines', from: [[0.05, 2.3, 0], [-0.05, 2.3, 0]], handle: 'D', kind: 'rubber', r: 0.007 } : { t: 'pullupbar', h: H }], cam: [1.2, 0.14], how: [['Set up', 'Hang under ' + (o.trx ? 'the straps' : 'a bar at about waist height') + ' with your body in a straight line and your heels on the floor.'], ['Pull', 'Bring your chest to your hands, squeezing your shoulder blades together.'], ['Lower', 'Straighten your arms slowly. Keep your hips from sagging.']], pri: ['upper_back', 'lats'], secd: ['biceps', 'shoulders'] }
  }
 
  /* A straight body on hands and toes. Also used by the core moves. */
- const plank = (o = {}) => { const w = o.w || 0.24, hy = o.hy || 0.02, L = feet(0.09, -0.93, 2, { hl: 66, k: [0.02, 0, 0.3] }); L.L.f[1] = L.R.f[1] = o.fy || 0; return put(S0, { hip: [0, 0.62, 0], pitch: 75, nk: [-12, 0, 0], ...L, pin: { l: [w, hy, 0.5], r: [-w, hy, 0.5], free: 1, feet: [0, 0, 0] }, sh: [8, 0] }) }
- const PALM = (y, z, e, d) => ({ at: [0.24, y, z], e, open: [0, -1, 0], ow: 1, d: d || [0, 0, 1], cl: 0.06 })
+ const plank = (o = {}) => { const w = o.w || 0.24, hy = o.hy || 0.02, sh = o.sh || [0.55, 0.47], rise = hy + sh[1] - 0.134 - (o.fy || 0), L = feet(0.09, sh[0] - Math.sqrt(1.7 - rise * rise) - 0.134 + (o.dz || 0), 2, { hl: 66, k: [0.02, 0, 0.3] }); L.L.f[1] = L.R.f[1] = o.fy || 0; return put(S0, { hip: [0, 0.62, 0], pitch: 75, nk: [-12, 0, 0], ...L, pin: { l: [w, hy, 0.5 + (o.dz || 0)], r: [-w, hy, 0.5 + (o.dz || 0)], free: 1, feet: [0, 0, 0] }, sh: [8, 0] }) }
+ const PALM = (y, z, e, d) => ({ at: [0.24, y, z > 0.5 ? 0.465 : z], e, open: [0, -1, 0], ow: 1, d: d || [0, 0, 1], cl: 0.06 })
  Object.assign(global.MoveBase, { plank, PALM })
 
  F.pushup = o => { // w, up (hands raised), feetUp, knees, grip bar/para, pike, style, trx, load, leg
   const w = o.w || 0.27, hy = o.up || 0.02, fy = o.feetUp || 0, H = (y, z, e) => o.grip ? { at: [w, y, z], e, g: o.grip === 'bar' ? [-1, 0, 0] : [0, 1, 0] } : PALM(y, z, e, [o.diamond ? -0.6 : 0, 0, 1])
   const A = put(plank({ w, hy, fy }), both(H(o.pike ? 0.52 : -0.06, o.pike ? 0.1 : 0.53, [0.4, -0.3, 0]))), B = put(A, { ...both(H(o.pike ? 0.2 : -0.13, o.pike ? 0.12 : 0.2, [w < 0.2 ? 0.1 : 0.35, -0.45, -0.3])), sh: [-2, 0] })
   for (const S of [A, B]) {
-   if (o.knees) { S.pin.leg = 0.4275; S.pin.feet = [0, 0.065, -0.43]; S.L = S.R = { a: [0, 0, 34], ref: 'body', pt: 70 } }
+   if (o.knees) { S.pin.leg = 0.4275; S.pin.feet = [0, 0.065, -0.23]; S.L = S.R = { a: [0, 0, 34], ref: 'body', pt: 70 } }
    if (o.pike) { delete S.pin.feet; S.pitch = 130; S.nk = [-4, 0, 0]; S.L.f[2] = S.R.f[2] = -0.72; S.L.hl = S.R.hl = 40 }
    if (o.leg) S.L = { a: [-14, 0, 4], ref: 'body', pt: 20 }
   }
@@ -247,7 +247,7 @@
   const gear = [{ t: 'mat', z: -0.2 }]
   if (o.trx) gear.push({ t: 'lines', from: [[0.05, 2.3, 0.35], [-0.05, 2.3, 0.35]], handle: 'D', kind: 'rubber', r: 0.007 })
   else if (o.up) gear.push(o.on === 'ball' ? { t: 'medball', r: o.up / 2, fix: [0, o.up / 2, 0.5] } : o.on === 'swiss' ? { t: 'swissball', at: [0, 0.3, 0.5], r: 0.3 } : o.grip === 'para' ? { t: 'parallettes', x: w, h: hy, z: 0.5 } : o.grip === 'bar' ? { t: 'pullupbar', h: hy, z: 0.5 } : o.on === 'bosu' ? { t: 'bosu', at: [0, 0.04, 0.5], flat: 1 } : { t: 'box', h: o.up - 0.02, w: 0.9, d: 0.4, z: 0.52 })
-  if (fy) gear.push(o.feetOn === 'swiss' ? { t: 'swissball', at: [0, 0.3, -0.88], r: 0.3 } : o.feetOn === 'trx' ? { t: 'lines', from: [[0.05, 2.2, -0.85], [-0.05, 2.2, -0.85]], to: ['LeftFoot', 'RightFoot'], kind: 'rubber', r: 0.007 } : { t: 'box', h: fy, w: 0.7, d: 0.34, z: -0.96 })
+  if (fy) gear.push(o.feetOn === 'swiss' ? { t: 'swissball', at: [0, 0.3, A.L.f[2] + 0.06], r: 0.3 } : o.feetOn === 'trx' ? { t: 'lines', from: [[0.05, 2.2, -0.85], [-0.05, 2.2, -0.85]], to: ['LeftFoot', 'RightFoot'], kind: 'rubber', r: 0.007 } : { t: 'box', h: fy, w: 0.7, d: 0.34, z: A.L.f[2] - 0.02 })
   if (o.load) gear.push({ t: 'backplate' })
   const scap = o.style === 'scap'
   return { ...go, gear, cam: [1.15, 0.18], how: [['Set up', 'Place your hands ' + (w < 0.2 ? 'close together under your chest' : w > 0.33 ? 'well wider than your shoulders' : 'just wider than your shoulders') + (o.trx ? ' in the straps' : o.up ? ' on the raised support' : '') + (fy ? ', with your feet raised' : '') + (o.knees ? ' and your knees on the floor' : '') + '. Make ' + (o.pike ? 'an upside-down V with your hips high.' : 'a straight line from head to ' + (o.knees ? 'knees.' : 'heels.'))], [o.style === 'hold' ? 'Hold' : 'Lower', o.style === 'hold' ? 'Keep your body straight and breathe.' : scap ? 'Keep your elbows straight and let your chest sink between your shoulder blades.' : 'Bend your elbows and lower ' + (o.pike ? 'the top of your head towards the floor.' : 'until your chest is just above your hands.')], ['Push', scap ? 'Push the floor away and spread your shoulder blades.' : 'Push back to straight arms without letting your hips sag.']], pri: o.pike ? ['shoulders'] : w < 0.2 ? ['triceps', 'chest'] : ['chest'], secd: o.pike ? ['triceps'] : ['triceps', 'shoulders', 'abs'] }
