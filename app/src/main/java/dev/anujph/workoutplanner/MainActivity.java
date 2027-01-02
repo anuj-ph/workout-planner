@@ -310,6 +310,21 @@ public class MainActivity extends Activity {
     }
 
     private final class AssetBridge {
+        /** Opens a YouTube search outside the app, which itself stays offline. */
+        @JavascriptInterface
+        public void findVideo(String exercise) {
+            Uri link = Uri.parse("https://www.youtube.com/results").buildUpon()
+                    .appendQueryParameter("search_query", "how to " + exercise).build();
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, link));
+                } catch (ActivityNotFoundException e) {
+                    android.widget.Toast.makeText(MainActivity.this, "No app found to open the video.",
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
         @JavascriptInterface
         public String appVersion() {
             try {

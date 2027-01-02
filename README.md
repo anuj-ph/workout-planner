@@ -1,19 +1,25 @@
 # Workout Trainer
 
-A single-user, offline Android workout planner. Build workouts, log sets by date, and see 30 exercises demonstrated in 3D.
+A single-user, offline Android workout planner. Build workouts from 2,519 exercises, log weights and reps, follow progress, and see 30 exercises demonstrated in 3D.
 
-The app is a WebView around the files in `app/src/main/assets`. All network access is blocked. Data is kept in the app's local storage, so uninstalling removes it: export a backup first (Home > Backup).
+The app is a WebView around the files in `app/src/main/assets`. All network access is blocked; "Find a video" opens YouTube outside the app. Data is kept in the app's local storage, so uninstalling removes it: export a backup first (Home > Backup).
 
 ## Where things are
 
-- `index.html`: screens, logging, backup
-- `library.js`: the 30 exercises, their steps and which machine each one uses
+- `index.html`: styles, data, planning, library and backup
+- `workout.js`: the workout page, logging, and the progress page of an exercise
+- `library.js`: the 30 guided exercises and their steps, and the lookup over the full list
+- `exercises.js`: the rest of the list. Generated, so don't edit it: see below
 - `guide_poses.js`: how the athlete moves in each guide
 - `guide_props.js`: camera angles, rope, wall and cable aiming
 - `three_asset_pipeline.js`: loads the models and runs the 3D view
-- `thumbs/`: pictures rendered from the guides
+- `thumbs/` and `hero.webp`: pictures rendered from the guides (`tests/make_thumbs.py`, `tests/make_hero.py`)
 
 `asset-library/` holds the full-size source models. They are not shipped.
+
+## The exercise list
+
+`tools/exercises/names.csv` is the list. `python tools/exercises/build_list.py` works out each one's muscle group, equipment and unit from its name and writes `exercises.js`; add `-v` to print the result. To correct one, add it to the overrides in that script. `guided.json` holds the names the 3D guides already cover.
 
 ## Test
 
